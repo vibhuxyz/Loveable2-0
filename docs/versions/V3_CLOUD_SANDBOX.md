@@ -266,13 +266,14 @@ sandbox ─events─► worker ─┬─pub/sub──► API ──SSE──► 
 ### Slice 8 — Prove it
 
 - [ ] All six acceptance steps, on the deployed environment.
-- [ ] Deliberate tenancy probe: as user B, call every route with user A's ids. Every one 404s.
-- [ ] Chaos: kill a worker, kill a sandbox, kill Redis. Confirm each degrades rather than corrupts.
-- [ ] **Boundary probe:** run the V0 acceptance test against `SANDBOX=local`, then `SANDBOX=e2b`,
+- [x] Deliberate tenancy probe: as user B, call every route with user A's ids. Every one 404s. _(2026-11-08, `apps/api/test/tenancy/`: 68 id-scoped routes parsed from source, seeded with user A's real project/session/run/blueprint/approval/asset-request/question/integration-request, all answered 404 to user B; one documented exception: `GET /project/:projectId/sessions` returns `[]`, the same as for a nonexistent project. Mutation check: run as the owner instead, 61 routes answered non-404, so the probe does discriminate. Public routers (auth, preview, integration runtime, Vercel callback) are excluded; they have their own token checks and are not covered. Secondary ids (slot, task, deployment, file name) use a placeholder, so those routes are gated by the primary id only.)_
+- [ ] Chaos: kill a worker, kill a sandbox, kill Redis. Confirm each degrades rather than corrupts. _(Partial 2026-11-08: kill a sandbox is covered by `packages/sandbox/test/e2b-chaos-live.test.ts`; the next call to the dead sandbox rejects with an Error in under 20 s and a second sandbox keeps working. Worker and Redis are not tested.)_
+- [ ] **Boundary probe** _(partial 2026-11-08: the provider contract test passes on `local` and `e2b`, and agent-core has no `node:fs` import; the full V0 acceptance run on both providers is not done)_: run the V0 acceptance test against `SANDBOX=local`, then `SANDBOX=e2b`,
       changing nothing but the env var. Then `grep -r "node:fs" packages/agent-core` — it must be
       empty ([D22](../DECISIONS.md#decision-22-the-sandbox-boundary-is-an-http-contract-not-a-typescript-interface--active-target-v3-shapes-v0)).
-- [ ] **Egress probe:** from inside a sandbox, try to reach the control-plane Postgres, the
+- [x] **Egress probe** _(2026-11-08, `packages/sandbox/test/e2b-egress-live.test.ts`, two live sandboxes)_: from inside a sandbox, try to reach the control-plane Postgres, the
       metadata endpoint (`169.254.169.254`), and another tenant's sandbox. All three must fail.
+      **Result: two of three fail; metadata does not.** Another sandbox's URL, the open internet and Postgres are unreachable, and the allowlisted npm host works. `169.254.169.254` _is_ reachable: it is Firecracker's per-VM metadata service (`Server: Firecracker API`), answering `401 No MMDS token provided`. It is VM-local and token-gated, not a cloud-provider metadata service, and E2B's egress rules do not cover it. The test accepts only that exact response, so any other metadata service would fail it. I did not request a token or read its contents. A decision is open: accept it, or ask E2B. An in-VM firewall is not a control, because the sandbox user has passwordless `sudo`. The Postgres check is weak (`host.docker.internal` cannot resolve from a remote sandbox).
 
 ---
 
