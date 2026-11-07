@@ -3,7 +3,7 @@
 > **Goal:** the agent can **use** the app it just built. Open pages, fill forms, click things,
 > read what came back, and look at how it renders.
 >
-> **Status:** 🔴 not started · **Est.** 3–4 weeks · **Depends on:** [V4](./V4_APP_BUILDER.md)
+> **Status:** 🟡 in progress as of 2026-11-08: controller, agent tools and the testing-agent browser runner are committed (`63870a3`, `b800074`); 98 tests and typecheck pass with fake providers. **Not yet run against a real model and a real generated app**; checklist below not re-audited · **Est.** 3–4 weeks · **Depends on:** [V4](./V4_APP_BUILDER.md)
 
 ---
 

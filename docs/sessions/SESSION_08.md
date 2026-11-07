@@ -1,0 +1,65 @@
+# Session 08
+
+> **Update, later the same day:** the user asked to work through their priority list. Items 1, 2 (backend half) and 4 were done; see the section at the end. The text below was written before that and describes the audit.
+
+**Date:** 2026-11-08
+**Goal of the Session:** Read all the docs and the repo and answer: what is built, what is not, how it works, and which features exist. A state-of-the-project audit. No code was written.
+
+## What We Built
+
+Nothing. No source file was created or changed this session. The output was an audit, recorded here and in the doc corrections below.
+
+**Findings (checked against `git log`, `git status` and the files the docs name):**
+
+- **Docs behind code.** `docs/README.md` still said "Now: V1.2" and "53 decisions". `DECISIONS.md` runs to D88. The last session note was Session 07 (2026-10-25), but commits run to 2026-10-31 (planner/playbook work, testing agent, Auto model router, and others).
+- **V5 label wrong.** `versions/V5_BROWSER_AGENT.md` said "not started". The working tree holds uncommitted V5 work: `packages/browser/src/controller/` (about 1,000 lines), `agent-tools/`, `apps/agent/src/worker/browser-agent/`, three new test files, and `BROWSER_AGENT`, `BROWSER_HEADED`, `BROWSER_SLOW_MO_MS` in `.env.example`.
+- **Version status** as the docs and code stand: V0, V1, V1.1, V1.2 done; V2 and V3 implemented but acceptance not run; V4 mostly built and live; V4.5 first slice only; V5 in progress and uncommitted; V6 not started.
+- **Doc edits made:** README status block and decision count, V5 status line. No V5 checkboxes were ticked, because I did not verify each item.
+
+## What I Implemented Myself
+
+- **I wrote no code.** The user asked for a read-through and a summary.
+- **The audit was done by the tool (Claude Code).** I read the docs and ran `git log`, `git status`, `git diff --stat`, and listed directories. I did **not** run `bun test`, typecheck, or the app. So "built" in the summary means "docs and code say so", not "verified live".
+- **The uncommitted browser-agent work was written before this session.** Its author is not recorded in the docs. I did not touch it.
+
+## New Concepts Learned
+
+None. No concept was taught this session, so nothing is promoted in `LEARNING.md`, `CRASH_COURSE.md` or `~/.ai/SKILLS.md`.
+
+## Engineering Decisions Made
+
+None. No new D-number.
+
+## Mistakes I Made
+
+- **Docs drifted again.** The repo's own rule is "if a doc disagrees with the code, the code wins, then fix the doc that session". It was not applied for Sessions after 07: about a week of commits had no session note.
+- **Stale Known-broken table.** The README "Known broken" table is dated 2026-08-16. I did not re-verify its rows this session, so treat them as unchecked.
+
+## Homework Before Next Session
+
+- Run `bun test` and `bun run check-types` on the working tree to learn whether the uncommitted browser-agent work passes. Nobody has verified it.
+- Decide how to commit the V5 work (controller, agent-tools, browser-agent runner, testing-agent changes) as separate commits.
+- Write the missing note for the 2026-10-27 to 10-31 commits (D79 to D88 are recorded in `DECISIONS.md`, but no session note covers them).
+- Still open from Session 07: a live run where the model calls `ask_user`; Razorpay and Brevo managed keys in `.env`; splitting `job-worker.ts` (392 lines) and `ChatPane.tsx`.
+
+## Next Session Plan
+
+- Verify and commit the browser agent, then update `V5_BROWSER_AGENT.md` against what exists (tools, limits, snapshots).
+- Decide whether V5 needs its own D-number (the controller's origin policy, network guard and redaction are design choices with no decision record yet).
+- Run the V2 acceptance test, which has stayed pending the longest.
+
+## Follow-up work, same day (2026-11-08)
+
+- **V5 committed.** `bun test` on browser and agent tests: 98 pass, 0 fail. `tsc --noEmit` clean in `packages/browser` and `apps/agent`. No file over 250 lines, no comments or `any`. Only dependency change: `@repo/agent-core` and `@repo/tools` as workspace deps of `@repo/browser` (no external package, no cycle). Two commits: `63870a3` (browser package) and `b800074` (agent wiring and `.env.example`). The tests use fake providers; no live model or real generated app was driven.
+- **V2 backend acceptance run.** OrbStack and Postgres/Redis/Mongo were started with `docker compose up -d postgres redis mongo`. The five V2 test files: 25 pass, 0 fail. The UI and live-model walk-through was not done.
+- **Regression baseline.** `bun run test`: 1395 pass, 0 fail across 254 files. `bun run check-types`: 28/28 tasks.
+- **V3 boundary probe: could not run.** `packages/sandbox` contract tests run the `e2b` variant only when `E2B_API_KEY` is visible to the test process. A run from the repo root still executed 5 tests, the same as with the key removed, so the e2b variant did not run and no usable key reached the tests. I did not read `.env` values to find out why. The `node:fs` check on `packages/agent-core` passes (only comments mention it; the contract test enforces the import ban). Egress probe and deploy acceptance: not run.
+- **V4 Task-DAG failures, diagnosed offline** from `packages/agent-evals/results/site-results/baseline-3flash-2026-10-29` (no spend; model `gemini-3-flash-preview`; one attempt per task, no repair loop; run on 2026-10-29, before the commits below):
+  - **A-saas (task path):** the `scaffold` task failed `tsc` (`NEXT_PHASE` and `MONGODB_URI` "comes from an index signature"). 12 dependent tasks were then blocked, so one early failure ended the whole run.
+  - **A-fashion (task path):** `scaffold`, `theme`, `typography`, `layout`, `app-shell` passed. `components` failed `tsc` because props did not match the shipped pattern components (`MediaProps`, others); 7 tasks blocked.
+  - **B-saas (single-pass):** the same class of error: wrong props on `TiltCardProps`.
+  - **Pattern:** 3 of the 3 failures were `tsc` errors from using shipped components with the wrong props, or an env access style, and the failing task is a gate that blocks everything after it.
+  - **Likely already addressed, not re-measured:** `cdceb78` (pattern props shown in the section brief, Oct 30), `ae8a2c7` (fix-only retry after verification fails, Oct 29), `9d6b652` (resume without re-planning). No eval has been run since, so there is no number showing they fixed it.
+  - **Open question:** `templates/nextjs-fullstack/tsconfig.json` has only `"strict": true`, so I could not find where the `noPropertyAccessFromIndexSignature` error in A-saas came from (eval harness settings or a model-written tsconfig). Not determined.
+  - **To measure the fix:** run `bun run eval:site --repair --confirm-spend` with a spend cap, and compare to this baseline. That is the paid step you deferred.
+- **Left running:** OrbStack with Postgres, Redis and Mongo containers (started for the V2 tests). Stop with `bun run infra:down`.

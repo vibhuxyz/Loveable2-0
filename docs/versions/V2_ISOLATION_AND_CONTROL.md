@@ -3,7 +3,7 @@
 > **Goal:** the agent works in its own branch, asks permission before doing anything dangerous,
 > shows you exactly what it changed, and cannot hand you code that doesn't compile.
 >
-> **Status:** 🟡 implemented, acceptance not yet run · **Est.** 2 weeks · **Depends on:** [V1](./V1_WEB_APP.md)
+> **Status:** 🟡 implemented; backend acceptance proven by automated tests 2026-11-08, UI + live-model walk-through still pending · **Est.** 2 weeks · **Depends on:** [V1](./V1_WEB_APP.md)
 
 ---
 
@@ -207,7 +207,7 @@ Known gaps:
 - Files, editor and preview panes still read the project's `main` workspace, not the session worktree.
 - "Always allow this tool in this session" needs a new column (migration).
 - Conflicts are reported and the merge aborted; there is no pick-a-side UI.
-- Slice 6 is not run: the five acceptance steps, kill-API-while-approval-pending, and two sessions editing the same file.
+- Slice 6, backend level: **run 2026-11-08, 25 pass / 0 fail** (`v2-acceptance`, `v2-approval-diff`, `v2-slice6-proof`, `worktree`, `worktree-busy`) against local Postgres. Covers two isolated sessions, approvals surviving a dead parked loop, per-file diff and merge, conflict surfacing, and the `tsc` error parser. **Not covered:** the same steps driven through the web UI with a real model (e.g. a live `rm -rf node_modules` approval prompt).
 
 ---
 

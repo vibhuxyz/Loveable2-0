@@ -16,7 +16,16 @@ what must always hold: [INVARIANTS.md](./INVARIANTS.md).
 
 ## Status
 
-**Now:** V1.2 — done 2026-09-23, all 7 slices ([D64](./DECISIONS.md)–[D70](./DECISIONS.md)).
+**Now (audit 2026-11-08, [Session 08](./sessions/SESSION_08.md)):** V4 app builder is live and
+mostly built (plan → blueprint → task DAG → agent → verify → browser check/repair, through D88).
+**🚧 Current task:** V5 browser agent — committed 2026-11-08 (`63870a3`, `b800074`), tests and typecheck
+pass with fake providers; still needs one live run (`BROWSER_AGENT=true`, real model, real app).
+**📌 Next up:** V2 UI + live-model walk-through (backend acceptance already passes, 25/25); V3 deploy
+acceptance and the `local` vs `e2b` boundary probe; V4 Task-DAG reliability (site eval); V4.5 exact
+edits; V6 untouched. Baseline 2026-11-08: `bun run test` 1395 pass / 0 fail, `check-types` 28/28. **🚫 Blocked:** nothing.
+The "Now" entries below this one are older history and were not rewritten.
+
+**Earlier — V1.2:** done 2026-09-23, all 7 slices ([D64](./DECISIONS.md)–[D70](./DECISIONS.md)).
 `POST /conversation` classifies every request into a `Decision` (intent/changeType/risk/route/
 component/complexity/ambiguity) and actually branches on the resulting five-mode policy —
 `"blocked"` never reaches the model, `"direct"` skips `planTasks()`. A live eval suite
@@ -276,7 +285,7 @@ Every version has **one** acceptance test. No partial credit. Never skip a rung.
 | **[ARCHITECTURE.md](./ARCHITECTURE.md)**     | The system. Diagrams, data model, every layer, where we deviate from the deck         |
 | **[VERSIONS.md](./VERSIONS.md)**             | The ladder: eight rungs, ship criteria, estimates, sequencing rules                   |
 | **[versions/](./versions/)**                 | The actual TODO list per version, with traps and definition of done                   |
-| **[DECISIONS.md](./DECISIONS.md)**           | 53 decisions with trade-offs, plus 14 open questions that block work when reached     |
+| **[DECISIONS.md](./DECISIONS.md)**           | 88 decisions (D1–D88) with trade-offs, plus 14 open questions that block work when reached     |
 | **[ENGINEERING_STANDARD.md](./ENGINEERING_STANDARD.md)** | Lab identity, the four engineering questions, benchmark/failure/invariant rules, engineering gate (D71) |
 | **[INVARIANTS.md](./INVARIANTS.md)**         | What must always be true, what enforces it, and whether it's actually tested          |
 | **[EVALS.md](./EVALS.md)**                   | Which eval to use where (no key vs live), what exists, the eval → fix → record loop (D78) |
