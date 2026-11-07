@@ -1,0 +1,47 @@
+{
+  "evidence": [
+    {
+      "provider": "local",
+      "model": "deepseek-v4-flash",
+      "stopReason": "fatalError",
+      "toolSequence": [],
+      "errors": [
+        "OpenAI request failed: 402 {\"error\":{\"message\":\"Insufficient Balance (request_id: 3ff25c08-083f-47f4-8a4e-46658165370a)\",\"type\":\"insufficient_balance_error\",\"param\":null,\"code\":\"invalid_request_error\"}}"
+      ],
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "costUsd": 0,
+      "estimatedInputTokens": 60000,
+      "estimatedOutputTokens": 2000,
+      "packageJson": {
+        "name": "v0-fixture",
+        "version": "1.0.0",
+        "scripts": {
+          "build": "echo build"
+        }
+      }
+    },
+    {
+      "provider": "e2b",
+      "model": "deepseek-v4-flash",
+      "stopReason": "fatalError",
+      "toolSequence": [],
+      "errors": [
+        "OpenAI request failed: 402 {\"error\":{\"message\":\"Insufficient Balance (request_id: c95de9e5-83a8-4fdc-adf3-3c5222f6d7ab)\",\"type\":\"insufficient_balance_error\",\"param\":null,\"code\":\"invalid_request_error\"}}"
+      ],
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "costUsd": 0,
+      "estimatedInputTokens": 60000,
+      "estimatedOutputTokens": 2000,
+      "packageJson": {
+        "name": "v0-fixture",
+        "version": "1.0.0",
+        "scripts": {
+          "build": "echo build"
+        }
+      }
+    }
+  ],
+  "totalCostUsd": 0
+}

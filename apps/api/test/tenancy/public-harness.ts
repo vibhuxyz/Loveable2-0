@@ -4,6 +4,8 @@ import { integrationRuntimeRouter, saveIntegrationRawBody } from "../../src/rout
 import { previewRouter } from "../../src/routes/preview";
 import { vercelCallbackRouter } from "../../src/routes/vercel";
 
+const DEFAULT_TIMEOUT_MS = 5_000;
+
 export function buildPublicApp(): express.Express {
   const app = express();
   app.use(express.json({ verify: (req, _res, buffer) => saveIntegrationRawBody(req, buffer) }));
@@ -21,13 +23,13 @@ export interface HttpResult {
 
 export async function send(
   baseUrl: string,
-  input: { readonly method: string; readonly path: string; readonly headers?: Record<string, string>; readonly body?: unknown },
+  input: { readonly method: string; readonly path: string; readonly headers?: Record<string, string>; readonly body?: unknown; readonly timeoutMs?: number },
 ): Promise<HttpResult> {
   const response = await fetch(`${baseUrl}${input.path}`, {
     method: input.method,
     headers: { "content-type": "application/json", ...input.headers },
     ...(input.body === undefined || input.method === "GET" ? {} : { body: JSON.stringify(input.body) }),
-    signal: AbortSignal.timeout(5_000),
+    signal: AbortSignal.timeout(input.timeoutMs ?? DEFAULT_TIMEOUT_MS),
     redirect: "manual",
   });
   return { status: response.status, body: (await response.text()).slice(0, 400) };

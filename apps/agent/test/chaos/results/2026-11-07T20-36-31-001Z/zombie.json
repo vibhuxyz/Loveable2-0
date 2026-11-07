@@ -1,0 +1,162 @@
+{
+  "evidence": {
+    "atStall": {
+      "jobStatus": "RUNNING",
+      "retryCount": 0,
+      "workerId": "w1",
+      "error": null,
+      "assistantReplies": 0,
+      "messageCount": 1,
+      "creditsSpent": 0,
+      "sessionCostUsd": 0,
+      "sessionStatus": "RUNNING",
+      "agentCommits": 0
+    },
+    "takenOver": {
+      "jobStatus": "SUCCEEDED",
+      "retryCount": 1,
+      "workerId": "w2",
+      "error": null,
+      "assistantReplies": 1,
+      "messageCount": 10,
+      "creditsSpent": 270000,
+      "sessionCostUsd": 0.27,
+      "sessionStatus": "IDLE",
+      "agentCommits": 1
+    },
+    "after": {
+      "jobStatus": "SUCCEEDED",
+      "retryCount": 1,
+      "workerId": "w2",
+      "error": null,
+      "assistantReplies": 1,
+      "messageCount": 10,
+      "creditsSpent": 270000,
+      "sessionCostUsd": 0.27,
+      "sessionStatus": "IDLE",
+      "agentCommits": 1
+    },
+    "baseline": {
+      "jobStatus": "SUCCEEDED",
+      "retryCount": 0,
+      "workerId": "w-control",
+      "error": null,
+      "assistantReplies": 1,
+      "messageCount": 10,
+      "creditsSpent": 270000,
+      "sessionCostUsd": 0.27,
+      "sessionStatus": "IDLE",
+      "agentCommits": 1
+    }
+  },
+  "timeline": [
+    {
+      "atMs": 634,
+      "event": "redis stopped before the run"
+    },
+    {
+      "atMs": 805,
+      "event": "seeded redis-down-whole-run job=cmw6v61fc0003i9nnhihm147d"
+    },
+    {
+      "atMs": 808,
+      "event": "spawn w1"
+    },
+    {
+      "atMs": 3914,
+      "event": "seeded redis-restart-control job=cmw6v63tr0007i9nnu33k33fg"
+    },
+    {
+      "atMs": 3915,
+      "event": "spawn w-control"
+    },
+    {
+      "atMs": 5589,
+      "event": "seeded redis-restart-mid-run job=cmw6v6548000bi9nnbc073xr3"
+    },
+    {
+      "atMs": 5589,
+      "event": "spawn w1"
+    },
+    {
+      "atMs": 6726,
+      "event": "redis stopped mid-run"
+    },
+    {
+      "atMs": 13525,
+      "event": "redis restarted"
+    },
+    {
+      "atMs": 17261,
+      "event": "seeded redis-after-restart job=cmw6v6e4k000fi9nn2ta7hzl5"
+    },
+    {
+      "atMs": 17261,
+      "event": "spawn w1"
+    },
+    {
+      "atMs": 19137,
+      "event": "seeded control job=cmw6v6fkn000ji9nnckt4efbz"
+    },
+    {
+      "atMs": 19138,
+      "event": "spawn w-control"
+    },
+    {
+      "atMs": 20839,
+      "event": "seeded kill-mid-run job=cmw6v6gvw000ni9nn0j9fwb3f"
+    },
+    {
+      "atMs": 20840,
+      "event": "spawn w1"
+    },
+    {
+      "atMs": 21644,
+      "event": "SIGKILL w1"
+    },
+    {
+      "atMs": 21645,
+      "event": "spawn w2"
+    },
+    {
+      "atMs": 34373,
+      "event": "requeued after 12729 ms"
+    },
+    {
+      "atMs": 35049,
+      "event": "seeded kill-after-commit job=cmw6v6rum000ri9nnin4uwedr"
+    },
+    {
+      "atMs": 35050,
+      "event": "spawn w1"
+    },
+    {
+      "atMs": 36290,
+      "event": "SIGKILL w1"
+    },
+    {
+      "atMs": 36307,
+      "event": "spawn w2"
+    },
+    {
+      "atMs": 48694,
+      "event": "seeded zombie job=cmw6v72d9000vi9nn9ji2ijnh"
+    },
+    {
+      "atMs": 48695,
+      "event": "spawn w1"
+    },
+    {
+      "atMs": 49658,
+      "event": "SIGSTOP w1"
+    },
+    {
+      "atMs": 49673,
+      "event": "spawn w2"
+    },
+    {
+      "atMs": 62442,
+      "event": "SIGCONT w1"
+    }
+  ]
+}
