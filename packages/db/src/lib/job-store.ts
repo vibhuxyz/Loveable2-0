@@ -1,4 +1,5 @@
 import { prisma } from "./prisma";
+import { StaleLeaseError } from "./job-fence";
 import type { Job, Prisma } from "../../generated/prisma/client";
 
 const TERMINAL_STATUSES: Job["status"][] = ["SUCCEEDED", "FAILED", "CANCELLED"];
@@ -40,6 +41,7 @@ export async function claimNextJob(
       data: {
         status: "PROVISIONING",
         workerId,
+        fencingToken: { increment: 1 },
         leaseExpiresAt: new Date(Date.now() + leaseDurationMs),
       },
     });
@@ -49,23 +51,30 @@ export async function claimNextJob(
 export async function renewJobLease(
   jobId: string,
   workerId: string,
+  fencingToken: number,
   leaseDurationMs: number,
 ): Promise<void> {
-  await prisma.job.updateMany({
-    where: { id: jobId, workerId },
+  const renewed = await prisma.job.updateMany({
+    where: { id: jobId, workerId, fencingToken },
     data: { leaseExpiresAt: new Date(Date.now() + leaseDurationMs) },
   });
+  if (renewed.count === 0) throw new StaleLeaseError(jobId, fencingToken);
 }
 
 export async function setJobStatus(
   jobId: string,
   status: Job["status"],
-  fields?: { error?: string },
+  fields: { error?: string; fencingToken: number },
 ): Promise<void> {
-  await prisma.job.update({
-    where: { id: jobId },
-    data: { status, error: fields?.error },
+  const updated = await prisma.job.updateMany({
+    where: { id: jobId, fencingToken: fields.fencingToken },
+    data: { status, error: fields.error },
   });
+  if (updated.count === 0) throw new StaleLeaseError(jobId, fields.fencingToken);
+}
+
+export async function setJobStatusUnfenced(jobId: string, status: Job["status"], fields?: { error?: string }): Promise<void> {
+  await prisma.job.update({ where: { id: jobId }, data: { status, error: fields?.error } });
 }
 
 // A worker that dies stops renewing its lease. Any other live worker's poll

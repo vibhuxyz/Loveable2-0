@@ -126,6 +126,8 @@ export type {
   Approval,
   Message,
   Job,
+  TurnRecord,
+  BillingEntry,
   Secret,
   Blueprint,
   Task,
@@ -147,3 +149,6 @@ export type {
   IntegrationAuditEvent,
   ProjectEnvironmentVariable,
 } from "../generated/prisma/client";
+export { StaleLeaseError, assertFenceCurrent, isFenceCurrent, withJobFence, type JobFenceRef } from "./lib/job-fence";
+export { chargeUsage, ledgerTotalForJob, type ChargeResult, type LedgerReconciliation, type UsageCharge } from "./lib/billing-ledger";
+export { getTurnRecord, markTurnCommitted, markTurnCompleted, startTurnRecord, type TurnStatus } from "./lib/turn-record";

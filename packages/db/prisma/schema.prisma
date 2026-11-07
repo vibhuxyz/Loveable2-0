@@ -496,12 +496,57 @@ model Job {
   // past due and requeues the job. This is the cross-process lease: the
   // in-memory LeaseManager only protects against a stall inside one process.
   leaseExpiresAt DateTime?
+  // Incremented on every claim. A worker that holds an older token has lost
+  // the job: every state change, message, commit and charge is validated
+  // against the current value, so a resumed stale worker cannot mutate
+  // authoritative state.
+  fencingToken Int      @default(0)
   error      String?
   analysis   Json?
+  turnRecord     TurnRecord?
+  billingEntries BillingEntry[]
   createdAt  DateTime  @default(now())
   updatedAt  DateTime  @default(now()) @updatedAt
 
   @@index([status])
+  @@index([sessionId])
+}
+
+// One row per job (the turn's idempotency key is the job id). Written when the
+// turn's commit lands, so a replay after a crash finds the committed result
+// instead of running and billing the turn again.
+model TurnRecord {
+  id                 String   @id @default(cuid()) @db.VarChar(30)
+  jobId              String   @unique
+  job                Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  sessionId          String
+  status             String   @default("STARTED")
+  stopReason         String?
+  baseSha            String?
+  commitSha          String?
+  verificationPassed Boolean  @default(false)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @default(now()) @updatedAt
+
+  @@index([sessionId])
+}
+
+// Append-only billing ledger. The unique key makes a duplicate charge for the
+// same usage event impossible even if the same event is delivered twice.
+model BillingEntry {
+  id           String   @id @default(cuid()) @db.VarChar(30)
+  jobId        String
+  job          Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  userId       String
+  sessionId    String
+  fencingToken Int
+  sequence     Int
+  costUsd      Float
+  credits      Int
+  createdAt    DateTime @default(now())
+
+  @@unique([jobId, fencingToken, sequence], map: "uq_billing_entries__job_token_sequence")
+  @@index([userId])
   @@index([sessionId])
 }
 
