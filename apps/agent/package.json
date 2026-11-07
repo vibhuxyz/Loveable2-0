@@ -9,7 +9,8 @@
     "dev": "bun run --watch src/index.ts",
     "check-types": "tsc --noEmit",
     "test": "bun test",
-    "chaos": "bun test/chaos/run-chaos.ts"
+    "chaos": "bun test/chaos/run-chaos.ts",
+    "v0:live": "V0_LIVE=1 bun test test/v0"
   },
   "devDependencies": {
     "@types/bun": "latest"
