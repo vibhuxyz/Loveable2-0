@@ -19,7 +19,19 @@ import {
 import { loadMissingAssetsNotice } from "@repo/assets";
 import { applyTheme, chosenThemeFromRows } from "@repo/blueprint";
 import { AGENT_LOOP_LIMITS, creditsToUsd, isResumePrompt, loopSpendLimits, type Attachment, type VerificationResult } from "@repo/contracts";
-import { loadProjectMemoryRows, prisma, type Job } from "@repo/db";
+import {
+  assertFenceCurrent,
+  getTurnRecord,
+  isFenceCurrent,
+  loadProjectMemoryRows,
+  markTurnCommitted,
+  markTurnCompleted,
+  prisma,
+  StaleLeaseError,
+  startTurnRecord,
+  type Job,
+  type JobFenceRef,
+} from "@repo/db";
 import { classify, type VerifyOutcome } from "@repo/decision-engine";
 import { createLogger } from "@repo/logger";
 import { SandboxRuntime, type SandboxProvider } from "@repo/sandbox";
@@ -46,7 +58,8 @@ import { reportSandboxStartFailure } from "./report-sandbox-start-failure";
 import { runBlueprintPath } from "./run-blueprint-path";
 import { shouldRunBlueprintPath } from "./should-run-blueprint";
 import { freshStoredAnalysis } from "./stored-analysis";
-import type { AgentJobResult } from "./types";
+import { adoptCommitIfPresent, isCommittedTurn, replayCommittedTurn, worktreeHeadSha } from "./replay-turn";
+import { STALE_LEASE_STOP_REASON, type AgentJobResult } from "./types";
 import { runHandoffAgent } from "./handoff-agent";
 import { reviewAfterVerification } from "./testing-agent";
 import { autoRouteFields, effortLoopBudget, runModelFor, sessionEffort } from "./session-run-model";
@@ -74,13 +87,27 @@ export async function executeAgentJob(
     return { jobId: job.id, sessionId: job.sessionId, stopReason: "fatalError" };
   }
   const userId = session.project.userId;
+  const fence: JobFenceRef = { jobId: job.id, fencingToken: job.fencingToken };
+
+  const worktreeSessionId = worktreeSessionIdOf(session);
+  const worktreeDir = sessionWorktreePath(job.projectId, worktreeSessionId);
+  const storedTurn = await getTurnRecord(job.id);
+  const previousTurn = storedTurn ? ((await adoptCommitIfPresent({ fence, record: storedTurn, worktreeDir })) ?? storedTurn) : null;
+  if (isCommittedTurn(previousTurn)) {
+    const replayedStopReason = await replayCommittedTurn({
+      fence, record: previousTurn, sessionId: session.id, projectId: job.projectId, worktreeSessionId,
+    }).catch((error: unknown) => (error instanceof StaleLeaseError ? STALE_LEASE_STOP_REASON : Promise.reject(error)));
+    return { jobId: job.id, sessionId: job.sessionId, stopReason: replayedStopReason };
+  }
+  await assertFenceCurrent(fence);
+  await startTurnRecord({ jobId: job.id, sessionId: session.id, baseSha: await worktreeHeadSha(worktreeDir) });
 
   const priorRows = await prisma.message.findMany({
     where: { sessionId: session.id },
     orderBy: { seq: "asc" },
   });
   const seqStart = (priorRows.at(-1)?.seq ?? -1) + 1;
-  const persist = createPersist(session.id, seqStart);
+  const persist = createPersist(session.id, seqStart, fence);
 
   const user = await prisma.user.findUnique({
     where: { id: userId },
@@ -103,8 +130,6 @@ export async function executeAgentJob(
   await prisma.session.update({ where: { id: session.id }, data: { status: "RUNNING" } });
   publishStatus(session.id, "RUNNING", "Analyzing request…");
 
-  const worktreeSessionId = worktreeSessionIdOf(session);
-  const worktreeDir = sessionWorktreePath(job.projectId, worktreeSessionId);
   const controller = new AbortController();
   const sandboxStartedAt = Date.now();
 
@@ -128,8 +153,15 @@ export async function executeAgentJob(
     sandboxId: sandbox.id,
   });
 
+  let isStale = false;
+  const loseLease = (): void => {
+    isStale = true;
+    controller.abort();
+  };
   const heartbeat = setInterval(() => {
-    renewLease().catch(() => {});
+    renewLease().catch((error: unknown) => {
+      if (error instanceof StaleLeaseError) loseLease();
+    });
   }, HEARTBEAT_MS);
 
   const cancelPoll = setInterval(() => {
@@ -173,7 +205,15 @@ export async function executeAgentJob(
     const systemMessage: CoreMessage = { role: "user", type: "text", content: systemPrompt };
     const messages: CoreMessage[] = [systemMessage, ...historyMessages(effectiveRows)];
 
-    const { emit } = createEmitAdapter({ sessionId: session.id, userId, persist });
+    const adapter = createEmitAdapter({ sessionId: session.id, userId, persist, fence });
+    const emit: typeof adapter.emit = async (event) => {
+      try {
+        await adapter.emit(event);
+      } catch (error) {
+        if (!(error instanceof StaleLeaseError)) throw error;
+        loseLease();
+      }
+    };
 
     let verificationPassed = false;
     let verifyGaveUp = false;
@@ -395,8 +435,15 @@ export async function executeAgentJob(
 
     const triggeringPrompt = priorRows.at(-1)?.content ?? "";
     await runtime.flush();
+    if (isStale) throw new StaleLeaseError(fence.jobId, fence.fencingToken);
+    await assertFenceCurrent(fence);
     const turnCommit = await recordTurnCommit({ sessionId: session.id, worktreeDir, prompt: triggeringPrompt });
     log.info("turn commit", { sessionId: session.id, ...turnCommit });
+    await markTurnCommitted(fence, {
+      commitSha: turnCommit.kind === "committed" ? turnCommit.sha : null,
+      stopReason,
+      verificationPassed,
+    });
 
     if (stopReason !== "fatalError") {
       try {
@@ -428,12 +475,17 @@ export async function executeAgentJob(
       }
     }
 
+    await assertFenceCurrent(fence);
     await prisma.session.update({
       where: { id: session.id },
       data: { status: stopReason === "fatalError" ? "ERROR" : "IDLE" },
     });
+    await markTurnCompleted(fence);
   } catch (err) {
-    if (controller.signal.aborted) {
+    if (err instanceof StaleLeaseError || isStale) {
+      stopReason = STALE_LEASE_STOP_REASON;
+      log.warn("lease lost; stopping without writing or publishing a result", { jobId: job.id, sessionId: session.id });
+    } else if (controller.signal.aborted) {
       stopReason = "cancelled";
       const notice = resolveStopNotice("cancelled");
       await prisma.session.update({ where: { id: session.id }, data: { status: "IDLE" } });
@@ -467,12 +519,15 @@ export async function executeAgentJob(
   } finally {
     clearInterval(heartbeat);
     clearInterval(cancelPoll);
-    publishStatus(session.id, stopReason === "fatalError" ? "ERROR" : "IDLE", undefined, stopReason);
+    const isStillOwner = stopReason !== STALE_LEASE_STOP_REASON && (await isFenceCurrent(fence).catch(() => false));
+    if (isStillOwner) publishStatus(session.id, stopReason === "fatalError" ? "ERROR" : "IDLE", undefined, stopReason);
     await sandboxProvider.destroy(sandbox.id);
     const sandboxSeconds = Math.round((Date.now() - sandboxStartedAt) / 1000);
-    await prisma.session
-      .update({ where: { id: session.id }, data: { sandboxSeconds: { increment: sandboxSeconds } } })
-      .catch(() => {});
+    if (isStillOwner) {
+      await prisma.session
+        .update({ where: { id: session.id }, data: { sandboxSeconds: { increment: sandboxSeconds } } })
+        .catch(() => {});
+    }
     await cacheDel(cancelFlagKey(session.id)).catch(() => {});
   }
 

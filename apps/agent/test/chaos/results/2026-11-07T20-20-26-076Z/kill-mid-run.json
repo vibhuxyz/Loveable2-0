@@ -1,0 +1,46 @@
+{
+  "evidence": {
+    "jobStatus": "SUCCEEDED",
+    "retryCount": 1,
+    "workerId": "w2",
+    "error": null,
+    "assistantReplies": 1,
+    "messageCount": 10,
+    "creditsSpent": 270000,
+    "sessionCostUsd": 0.27,
+    "sessionStatus": "IDLE",
+    "agentCommits": 1,
+    "killToTerminalMs": 13219,
+    "leaseMs": 12000
+  },
+  "timeline": [
+    {
+      "atMs": 218,
+      "event": "seeded control job=cmw6ulcfm000343nnhrr5voi6"
+    },
+    {
+      "atMs": 219,
+      "event": "spawn w-control"
+    },
+    {
+      "atMs": 2218,
+      "event": "seeded kill-mid-run job=cmw6uldz6000743nny034wckk"
+    },
+    {
+      "atMs": 2218,
+      "event": "spawn w1"
+    },
+    {
+      "atMs": 2977,
+      "event": "SIGKILL w1"
+    },
+    {
+      "atMs": 2978,
+      "event": "spawn w2"
+    },
+    {
+      "atMs": 15658,
+      "event": "requeued after 12681 ms"
+    }
+  ]
+}

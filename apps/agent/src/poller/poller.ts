@@ -3,11 +3,12 @@ import {
   reapExpiredLeases,
   renewJobLease,
   setJobStatus,
+  StaleLeaseError,
   type Job,
 } from "@repo/db";
 import { createLogger } from "@repo/logger";
 import type { SandboxProvider } from "@repo/sandbox";
-import { executeAgentJob } from "../worker";
+import { executeAgentJob, STALE_LEASE_STOP_REASON } from "../worker";
 import { jobStatusFor } from "./job-outcome";
 import type { Poller, PollerOptions } from "./types";
 
@@ -40,22 +41,30 @@ export function startPoller(
   const runClaimedJob = async (job: Job): Promise<void> => {
     running++;
     try {
-      await setJobStatus(job.id, "RUNNING");
+      await setJobStatus(job.id, "RUNNING", { fencingToken: job.fencingToken });
       const result = await executeAgentJob(
         job,
         sandboxProvider,
-        () => renewJobLease(job.id, workerId, leaseDurationMs),
+        () => renewJobLease(job.id, workerId, job.fencingToken, leaseDurationMs),
         opts?.provider,
       );
-      await setJobStatus(job.id, jobStatusFor(result.stopReason));
+      if (result.stopReason === STALE_LEASE_STOP_REASON) {
+        log.warn("worker lost the job lease; it did not acknowledge or publish a result", { jobId: job.id, fencingToken: job.fencingToken });
+        return;
+      }
+      await setJobStatus(job.id, jobStatusFor(result.stopReason), { fencingToken: job.fencingToken });
       log.info("job finished", { jobId: job.id, stopReason: result.stopReason });
     } catch (err) {
+      if (err instanceof StaleLeaseError) {
+        log.warn("worker lost the job lease; its write was rejected", { jobId: job.id, fencingToken: job.fencingToken });
+        return;
+      }
       const message = formatJobError(err);
       const sandboxId =
         err instanceof Error && "sandboxId" in err && typeof err.sandboxId === "string"
           ? err.sandboxId
           : undefined;
-      await setJobStatus(job.id, "FAILED", { error: message }).catch(() => {});
+      await setJobStatus(job.id, "FAILED", { error: message, fencingToken: job.fencingToken }).catch(() => {});
       log.error("job crashed", { jobId: job.id, sessionId: job.sessionId, sandboxId, err: message });
     } finally {
       running--;

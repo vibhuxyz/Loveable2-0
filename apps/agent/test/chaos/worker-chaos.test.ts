@@ -11,6 +11,7 @@ const TEST_TIMEOUT_MS = 180_000;
 const SANDBOX_ATTACHED = "job sandbox attached";
 const TURN_COMMITTED = "turn commit";
 const JOB_FINISHED = "job finished";
+const LEASE_LOST = "lost the job lease";
 const TERMINAL: ReadonlySet<string> = new Set(["SUCCEEDED", "FAILED", "CANCELLED"]);
 
 const live: ChaosWorker[] = [];
@@ -92,7 +93,7 @@ describe.skipIf(!process.env.CHAOS)("worker chaos (real processes, real Postgres
     const takenOver = await snapshot(scenario);
     expect(takenOver.workerId, "precondition: the lease must have been taken over by w2").toBe("w2");
     signalWorker(stalled, "SIGCONT");
-    await waitUntil(() => stalled.lines.some((line) => line.includes(JOB_FINISHED)), RECOVERY_TIMEOUT_MS, "stalled worker to finish");
+    await waitUntil(() => stalled.lines.some((line) => line.includes(JOB_FINISHED) || line.includes(LEASE_LOST)), RECOVERY_TIMEOUT_MS, "stalled worker to finish or be fenced out");
     const after = await snapshot(scenario);
     saveEvidence("zombie", { atStall, takenOver, after, baseline });
     expect(after.assistantReplies).toBe(1);

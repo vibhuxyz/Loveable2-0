@@ -3,7 +3,7 @@ import {
   sessionChannel,
   type SseMessageFrame,
 } from "@repo/cache";
-import { Prisma, prisma, type Message } from "@repo/db";
+import { Prisma, prisma, withJobFence, type JobFenceRef, type Message } from "@repo/db";
 
 const UNIQUE_CONSTRAINT_VIOLATION = "P2002";
 
@@ -24,22 +24,21 @@ export interface PersistFields {
 // Same idempotency key as apps/api's message repo: (sessionId, seq) is
 // unique in the database, so a requeued job replaying this write lands on
 // the row that's already there instead of throwing.
-export function createPersist(sessionId: string, startSeq: number) {
+export function createPersist(sessionId: string, startSeq: number, fence?: JobFenceRef) {
   let seq = startSeq;
 
   return async function persist(fields: PersistFields): Promise<Message> {
     const thisSeq = seq++;
     let row: Message;
+    const data = {
+      sessionId,
+      seq: thisSeq,
+      ...fields,
+      content: fields.content.replaceAll("\u0000", ""),
+      data: fields.data as Prisma.InputJsonValue | undefined,
+    };
     try {
-      row = await prisma.message.create({
-        data: {
-          sessionId,
-          seq: thisSeq,
-          ...fields,
-          content: fields.content.replaceAll("\u0000", ""),
-          data: fields.data as Prisma.InputJsonValue | undefined,
-        },
-      });
+      row = fence ? await withJobFence(fence, (tx) => tx.message.create({ data })) : await prisma.message.create({ data });
     } catch (error) {
       if (!isUniqueConstraintViolation(error)) throw error;
       const existing = await prisma.message.findUnique({

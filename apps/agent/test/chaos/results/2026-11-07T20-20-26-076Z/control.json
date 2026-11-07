@@ -1,0 +1,24 @@
+{
+  "evidence": {
+    "jobStatus": "SUCCEEDED",
+    "retryCount": 0,
+    "workerId": "w-control",
+    "error": null,
+    "assistantReplies": 1,
+    "messageCount": 10,
+    "creditsSpent": 270000,
+    "sessionCostUsd": 0.27,
+    "sessionStatus": "IDLE",
+    "agentCommits": 1
+  },
+  "timeline": [
+    {
+      "atMs": 218,
+      "event": "seeded control job=cmw6ulcfm000343nnhrr5voi6"
+    },
+    {
+      "atMs": 219,
+      "event": "spawn w-control"
+    }
+  ]
+}

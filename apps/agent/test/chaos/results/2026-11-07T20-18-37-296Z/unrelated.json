@@ -1,0 +1,119 @@
+{
+  "evidence": {
+    "unrelatedAfter": {
+      "jobStatus": "SUCCEEDED",
+      "retryCount": 0,
+      "workerId": "w2",
+      "error": null,
+      "assistantReplies": 1,
+      "messageCount": 10,
+      "creditsSpent": 270000,
+      "sessionCostUsd": 0.27,
+      "sessionStatus": "IDLE",
+      "agentCommits": 1
+    },
+    "doomedWhileUnrelatedFinished": "RUNNING",
+    "baseline": {
+      "jobStatus": "SUCCEEDED",
+      "retryCount": 0,
+      "workerId": "w-control",
+      "error": null,
+      "assistantReplies": 1,
+      "messageCount": 10,
+      "creditsSpent": 270000,
+      "sessionCostUsd": 0.27,
+      "sessionStatus": "IDLE",
+      "agentCommits": 1
+    }
+  },
+  "timeline": [
+    {
+      "atMs": 300,
+      "event": "seeded control job=cmw6uj0jv0003r4nn2yx54f03"
+    },
+    {
+      "atMs": 302,
+      "event": "spawn w-control"
+    },
+    {
+      "atMs": 2518,
+      "event": "seeded kill-mid-run job=cmw6uj29s0007r4nnug9bl95s"
+    },
+    {
+      "atMs": 2519,
+      "event": "spawn w1"
+    },
+    {
+      "atMs": 3333,
+      "event": "SIGKILL w1"
+    },
+    {
+      "atMs": 3333,
+      "event": "spawn w2"
+    },
+    {
+      "atMs": 15447,
+      "event": "requeued after 12114 ms"
+    },
+    {
+      "atMs": 16350,
+      "event": "seeded kill-after-commit job=cmw6ujcy3000br4nnmck4og34"
+    },
+    {
+      "atMs": 16350,
+      "event": "spawn w1"
+    },
+    {
+      "atMs": 17607,
+      "event": "SIGKILL w1"
+    },
+    {
+      "atMs": 17623,
+      "event": "spawn w2"
+    },
+    {
+      "atMs": 30032,
+      "event": "seeded zombie job=cmw6ujni1000fr4nn5l8jb6cp"
+    },
+    {
+      "atMs": 30032,
+      "event": "spawn w1"
+    },
+    {
+      "atMs": 31247,
+      "event": "SIGSTOP w1"
+    },
+    {
+      "atMs": 31263,
+      "event": "spawn w2"
+    },
+    {
+      "atMs": 44397,
+      "event": "SIGCONT w1"
+    },
+    {
+      "atMs": 92740,
+      "event": "seeded doomed job=cmw6ukzvz000jr4nnobxamyfe"
+    },
+    {
+      "atMs": 92742,
+      "event": "spawn w1"
+    },
+    {
+      "atMs": 94246,
+      "event": "SIGKILL w1"
+    },
+    {
+      "atMs": 94380,
+      "event": "seeded unrelated job=cmw6ul15h000nr4nnzl4hp85i"
+    },
+    {
+      "atMs": 94381,
+      "event": "spawn w2"
+    },
+    {
+      "atMs": 95663,
+      "event": "unrelated finished"
+    }
+  ]
+}

@@ -6,7 +6,7 @@ import {
 } from "@repo/agent-core";
 import { publishChannel, sessionChannel } from "@repo/cache";
 import { usdToCredits } from "@repo/contracts";
-import { prisma } from "@repo/db";
+import { chargeUsage, prisma, type JobFenceRef } from "@repo/db";
 import { createLogger } from "@repo/logger";
 import { publishDelta, publishStatus, type PersistFields } from "./persist";
 
@@ -16,6 +16,7 @@ export interface EmitAdapterOptions {
   sessionId: string;
   userId: string;
   persist: (fields: PersistFields) => Promise<unknown>;
+  fence?: JobFenceRef;
 }
 
 // Mirrors apps/api's createAgentEventHandler — same AgentEvent -> persisted
@@ -25,8 +26,9 @@ export interface EmitAdapterOptions {
 export function createEmitAdapter(opts: EmitAdapterOptions): {
   emit: AgentEventSink;
 } {
-  const { sessionId, userId, persist } = opts;
+  const { sessionId, userId, persist, fence } = opts;
   let textBuffer = "";
+  let usageSequence = 0;
 
   const flushText = async (): Promise<void> => {
     const text = textBuffer.trim();
@@ -72,26 +74,15 @@ export function createEmitAdapter(opts: EmitAdapterOptions): {
         });
         break;
       case "usage": {
-        const [updatedSession, updatedUser] = await prisma.$transaction([
-          prisma.session.update({
-            where: { id: sessionId },
-            data: {
-              cost: { increment: event.costUsd },
-              tokenIn: { increment: event.inputTokens },
-              tokenOut: { increment: event.outputTokens },
-            },
-            select: { cost: true, tokenIn: true, tokenOut: true },
-          }),
-          prisma.user.update({
-            where: { id: userId },
-            data: { credits: { decrement: usdToCredits(event.costUsd) } },
-            select: { credits: true },
-          }),
-        ]);
+        const credits = usdToCredits(event.costUsd);
+        const charged = fence
+          ? await chargeUsage({ fence, sequence: usageSequence++, userId, sessionId, costUsd: event.costUsd, credits, inputTokens: event.inputTokens, outputTokens: event.outputTokens })
+          : await chargeWithoutLedger({ userId, sessionId, event, credits });
+        if (charged.kind === "duplicate") break;
         await publishChannel(sessionChannel(sessionId), {
           kind: "usage",
-          ...updatedSession,
-          creditsRemaining: Math.max(0, updatedUser.credits),
+          ...charged.session,
+          creditsRemaining: Math.max(0, charged.creditsRemaining),
         });
         break;
       }
@@ -119,4 +110,21 @@ export function createEmitAdapter(opts: EmitAdapterOptions): {
   };
 
   return { emit };
+}
+
+async function chargeWithoutLedger(input: {
+  userId: string;
+  sessionId: string;
+  credits: number;
+  event: Extract<AgentEvent, { type: "usage" }>;
+}) {
+  const [session, user] = await prisma.$transaction([
+    prisma.session.update({
+      where: { id: input.sessionId },
+      data: { cost: { increment: input.event.costUsd }, tokenIn: { increment: input.event.inputTokens }, tokenOut: { increment: input.event.outputTokens } },
+      select: { cost: true, tokenIn: true, tokenOut: true },
+    }),
+    prisma.user.update({ where: { id: input.userId }, data: { credits: { decrement: input.credits } }, select: { credits: true } }),
+  ]);
+  return { kind: "charged", session, creditsRemaining: user.credits } as const;
 }

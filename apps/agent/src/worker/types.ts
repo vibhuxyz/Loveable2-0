@@ -3,3 +3,5 @@ export interface AgentJobResult {
   sessionId: string;
   stopReason: string;
 }
+
+export const STALE_LEASE_STOP_REASON = "staleLease";
