@@ -1,6 +1,7 @@
 import { prisma } from "@repo/db";
 import { signToken } from "@repo/auth";
 import type { OwnerIds } from "./resolve-path";
+import { PROBE_SLOT, removeSecondaryFiles, seedSecondaryResources } from "./seed-secondary";
 
 const FUTURE_MS = 60 * 60 * 1000;
 
@@ -28,14 +29,16 @@ export async function seedTenancyFixture(stamp: number): Promise<TenancyFixture>
   const [run, approval, assetRequest, agentQuestion, integrationRequest] = await Promise.all([
     prisma.run.create({ data: { sessionId: session.id, blueprintVersion: 1, trigger: "INITIAL", budgetUsd: 1 } }),
     prisma.approval.create({ data: { sessionId: session.id, toolName: "bash", args: {} } }),
-    prisma.assetRequest.create({ data: { sessionId: session.id, blueprintId: blueprint.id, slots: [] } }),
+    prisma.assetRequest.create({ data: { sessionId: session.id, blueprintId: blueprint.id, slots: [PROBE_SLOT] } }),
     prisma.agentQuestion.create({ data: { sessionId: session.id, questions: [], expiresAt: new Date(Date.now() + FUTURE_MS) } }),
     prisma.integrationRequest.create({
       data: { sessionId: session.id, projectId: project.id, provider: "razorpay", reason: "probe", expiresAt: new Date(Date.now() + FUTURE_MS) },
     }),
   ]);
+  const secondary = await seedSecondaryResources({ projectId: project.id, sessionId: session.id, blueprintId: blueprint.id });
   return {
     ids: {
+      ...secondary,
       projectId: project.id,
       sessionId: session.id,
       runId: run.id,
@@ -52,6 +55,7 @@ export async function seedTenancyFixture(stamp: number): Promise<TenancyFixture>
 }
 
 export async function removeTenancyFixture(fixture: TenancyFixture): Promise<void> {
+  removeSecondaryFiles(fixture.ids.projectId, fixture.ids.sessionId);
   const users = await prisma.user.findMany({ where: { email: { in: [...fixture.emails] } }, select: { id: true } });
   const userIds = users.map((user) => user.id);
   await prisma.project.deleteMany({ where: { userId: { in: userIds } } });

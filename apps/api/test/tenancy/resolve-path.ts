@@ -7,15 +7,32 @@ export interface OwnerIds {
   readonly assetRequestId: string;
   readonly agentQuestionId: string;
   readonly integrationRequestId: string;
+  readonly slotId: string;
+  readonly taskId: string;
+  readonly attachmentId: string;
+  readonly integrationProvider: string;
+  readonly screenshotFileName: string;
 }
 
 const PROJECT_SEGMENTS: ReadonlySet<string> = new Set(["project", "projects", "files"]);
 const SESSION_SEGMENTS: ReadonlySet<string> = new Set(["session", "sessions", "conversations", "conversation", "approvals", "stream"]);
-const SECONDARY_PARAMETERS: ReadonlySet<string> = new Set(["slotId", "taskId", "deploymentId", "fileName", "attachmentId", "provider", "environment", "name"]);
-const SECONDARY_PLACEHOLDER = "secondary-id";
+const ENVIRONMENT_NAME = "development";
+const COLLECTION_NAME = "items";
+const DEPLOYMENT_PLACEHOLDER = "dpl_not_seedable_remote_vercel_id";
 
 function resolveParameter(name: string, previousSegment: string, ids: OwnerIds): string | undefined {
-  if (SECONDARY_PARAMETERS.has(name)) return SECONDARY_PLACEHOLDER;
+  const secondary: Readonly<Record<string, string>> = {
+    slotId: ids.slotId,
+    taskId: ids.taskId,
+    attachmentId: ids.attachmentId,
+    provider: ids.integrationProvider,
+    fileName: ids.screenshotFileName,
+    environment: ENVIRONMENT_NAME,
+    name: COLLECTION_NAME,
+    deploymentId: DEPLOYMENT_PLACEHOLDER,
+  };
+  const secondaryValue = secondary[name];
+  if (secondaryValue !== undefined) return secondaryValue;
   if (name === "projectId" || PROJECT_SEGMENTS.has(previousSegment)) return ids.projectId;
   if (name === "sessionId" || SESSION_SEGMENTS.has(previousSegment)) return ids.sessionId;
   const byPreviousSegment: Readonly<Record<string, string>> = {
