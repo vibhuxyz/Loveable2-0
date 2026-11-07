@@ -41,8 +41,11 @@ export function startPoller(
     running++;
     try {
       await setJobStatus(job.id, "RUNNING");
-      const result = await executeAgentJob(job, sandboxProvider, () =>
-        renewJobLease(job.id, workerId, leaseDurationMs),
+      const result = await executeAgentJob(
+        job,
+        sandboxProvider,
+        () => renewJobLease(job.id, workerId, leaseDurationMs),
+        opts?.provider,
       );
       await setJobStatus(job.id, jobStatusFor(result.stopReason));
       log.info("job finished", { jobId: job.id, stopReason: result.stopReason });
