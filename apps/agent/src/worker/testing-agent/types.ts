@@ -1,5 +1,6 @@
 import type { AgentEventSink, Message, Provider, Runtime } from "@repo/agent-core";
 import type { EffortLevel, PlanId, VerificationResult } from "@repo/contracts";
+import type { BrowserAgentDeps } from "../browser-agent";
 import type { PersistFields } from "../persist";
 
 export interface TestingEvidence {
@@ -42,6 +43,9 @@ export interface ReviewInput {
   readonly persist: (fields: PersistFields) => Promise<unknown>;
   readonly messages: Message[];
   readonly browserEnabled?: boolean;
+  readonly browserAgentEnabled?: boolean;
+  readonly browserAgentDeps?: BrowserAgentDeps;
+  readonly reportDir?: string;
   readonly publish?: (detail: string) => void;
   readonly repairTurn?: (prompt: string) => Promise<boolean>;
 }

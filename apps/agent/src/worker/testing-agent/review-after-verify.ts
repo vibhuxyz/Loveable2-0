@@ -9,11 +9,12 @@ import { DELEGATED_STATUS, FINISHED_STATUS } from "./constants";
 import { measuredMustFix, testingEvidence } from "./evidence";
 import { decideRepair } from "./parse-review";
 import { formatTestingRepairPrompt } from "./prompt";
-import { runTestingAgent } from "./run-testing-agent";
+import { recheckEvidence, runReview } from "./run-review";
 import type { ReviewInput, ReviewOutcome, TestingReview } from "./types";
 
 const log = createLogger("testing-agent");
 const SUMMARY_NOTE_CHARS = 180;
+const RECHECK_NOTE_CHARS = 600;
 
 interface BrowserBundle {
   readonly check: BrowserCheckResult | undefined;
@@ -76,6 +77,24 @@ async function repairOnce(input: ReviewInput, mustFix: readonly string[], measur
   return passed;
 }
 
+async function recheckRepair(input: ReviewInput, mustFix: readonly string[], changedPaths: readonly string[]): Promise<boolean> {
+  const rerun = await runReview(input, recheckEvidence(mustFix, changedPaths), "recheck");
+  if (!rerun.usedBrowser || !rerun.review) {
+    await input.persist({ role: "assistant", type: "text", content: "⚠️ The repaired items were not re-verified in the browser (recheck did not run)." });
+    return true;
+  }
+  const decision = decideRepair(rerun.review, []);
+  const passed = decision.status === "pass";
+  const detail = passed ? rerun.review.notes : decision.mustFix.join("; ");
+  await input.persist({
+    role: "assistant",
+    type: "text",
+    content: `${passed ? "✅ Browser recheck passed" : "❌ Browser recheck still failing"}: ${detail}`.slice(0, RECHECK_NOTE_CHARS),
+    data: { browserRecheck: { passed, mustFix: decision.mustFix } },
+  });
+  return passed;
+}
+
 export async function reviewAfterVerification(input: ReviewInput): Promise<ReviewOutcome> {
   if (input.signal.aborted) return { passed: false, notes: "" };
   const publish = input.publish ?? ((detail: string) => publishStatus(input.sessionId, "RUNNING", detail));
@@ -83,7 +102,8 @@ export async function reviewAfterVerification(input: ReviewInput): Promise<Revie
   const browser = await loadBrowser(input);
   publish(DELEGATED_STATUS);
   const evidence = testingEvidence({ verifyResults: input.verifyResults, check: browser.check, issues: browser.issues, changedPaths });
-  const review = input.signal.aborted ? undefined : await runTestingAgent({ evidence, review: input, nowMs: Date.now() });
+  const ran = input.signal.aborted ? { review: undefined, usedBrowser: false } : await runReview(input, evidence, "verify");
+  const review = ran.review;
   publish(FINISHED_STATUS);
   const measured = measuredMustFix(browser.check, browser.issues);
   const decision = decideRepair(review, measured);
@@ -97,5 +117,7 @@ export async function reviewAfterVerification(input: ReviewInput): Promise<Revie
   if (input.signal.aborted) return { passed: false, notes };
   if (decision.mustFix.length === 0) return { passed: true, notes };
   const repaired = await repairOnce(input, decision.mustFix, measured, browser, changedPaths);
-  return { passed: repaired && !input.signal.aborted, notes };
+  if (!repaired || input.signal.aborted) return { passed: false, notes };
+  if (!ran.usedBrowser) return { passed: true, notes };
+  return { passed: await recheckRepair(input, decision.mustFix, changedPaths), notes };
 }

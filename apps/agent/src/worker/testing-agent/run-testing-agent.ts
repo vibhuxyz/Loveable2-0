@@ -6,6 +6,7 @@ import {
   type AgentEventSink,
   type Message,
   type Provider,
+  type Tool,
 } from "@repo/agent-core";
 import { createLogger } from "@repo/logger";
 import { grep, readFile } from "@repo/tools";
@@ -14,7 +15,9 @@ import { parseTestingReview } from "./parse-review";
 import { testingPrompt } from "./prompt";
 import type { ReviewInput, TestingEvidence, TestingReview } from "./types";
 
-const READ_ONLY_TOOLS = [readFile, grep];
+const READ_ONLY_TOOLS: Tool[] = [readFile, grep];
+
+type TestingBudget = ReturnType<typeof testingBudget>;
 
 function testingBudget(nowMs: number) {
   return {
@@ -56,16 +59,19 @@ export async function runTestingAgent(input: {
   readonly evidence: TestingEvidence;
   readonly review: Pick<ReviewInput, "provider" | "sessionModel" | "runtime" | "emit" | "signal" | "sessionId">;
   readonly nowMs: number;
+  readonly extraTools?: readonly Tool[];
+  readonly budget?: TestingBudget;
+  readonly brief?: string;
 }): Promise<TestingReview | undefined> {
-  const messages: Message[] = [{ role: "user", type: "text", content: testingPrompt(input.evidence) }];
+  const messages: Message[] = [{ role: "user", type: "text", content: `${testingPrompt(input.evidence)}${input.brief ?? ""}` }];
   const captured = captureFinalText(input.review.emit);
   const stopReason = await runAgentLoop({
     messages,
-    tools: READ_ONLY_TOOLS,
+    tools: [...READ_ONLY_TOOLS, ...(input.extraTools ?? [])],
     provider: reviewProvider(input.review),
     runtime: input.review.runtime,
     emit: captured.emit,
-    budget: testingBudget(input.nowMs),
+    budget: input.budget ?? testingBudget(input.nowMs),
     signal: input.review.signal,
     sessionId: input.review.sessionId,
   });

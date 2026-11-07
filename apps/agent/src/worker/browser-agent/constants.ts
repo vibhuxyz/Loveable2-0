@@ -1,0 +1,10 @@
+export const VERIFY_MAX_ITERATIONS = 40;
+export const VERIFY_DEADLINE_MS = 240_000;
+export const VERIFY_MAX_COST_USD = 0.5;
+export const VERIFY_MAX_TOKENS = 200_000;
+export const RECHECK_MAX_ITERATIONS = 20;
+export const RECHECK_DEADLINE_MS = 120_000;
+export const RECHECK_MAX_COST_USD = 0.25;
+export const RECHECK_MAX_TOKENS = 100_000;
+export const MAX_BROWSER_ACTIONS = 60;
+export const MAX_REPORTED_ACTIONS = 25;
