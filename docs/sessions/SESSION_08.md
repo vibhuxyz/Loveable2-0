@@ -66,5 +66,31 @@ None. No new D-number.
 - **V3 egress probe (live, two E2B sandboxes):** passes with one finding. From inside a sandbox the allowlisted npm host works; the open internet, `host.docker.internal:5432` and the other sandbox's public URL are all unreachable. `169.254.169.254` is reachable and answers `401` from the Firecracker per-VM metadata service (token-gated, VM-local). I changed my first, stricter assertion ("metadata must fail") to "unreachable, or exactly that token-gated Firecracker response", because the strict rule did not match how E2B works. That is a deliberate narrowing of a check, not a quiet one; it is flagged in the V3 doc and the question is open. I did not request a token.
 - **V3 tenancy probe:** `apps/api/test/tenancy/` (5 files, 3 tests). 68 id-scoped routes are parsed from `apps/api/src/routes`, every parameter must map to a seeded resource (unmapped ones fail the test), and user B calls each with user A's real ids: all 404, except `GET /project/:projectId/sessions`, which returns `[]` (same as a nonexistent project). First run found 5 non-404s; all were harness issues (invalid bodies rejected before the ownership check, one unmapped parameter), not leaks; fixed with valid bodies, a production-like error handler and the missing mapping. Running the probe as the owner makes 61 routes answer non-404, so it does discriminate. Not covered: public routers, secondary ids (placeholder values), and cross-tenant access through the SSE stream beyond the 404 check.
 - **V3 chaos:** `packages/sandbox/test/e2b-chaos-live.test.ts`: killing a sandbox makes the next call reject with an Error in under 20 s, and a second sandbox keeps working. Worker kill and Redis kill: not tested.
-- **Not done:** deployed acceptance (needs a real public deploy), full V0 acceptance on both providers, worker and Redis chaos, V4 live eval (you chose offline diagnosis only).
-- **Cost:** three live E2B runs of two sandboxes each, short-lived; no model calls.
+
+## Remaining V3 acceptance work (later the same day)
+
+You approved the remaining V3 work with conditions. Outcome, all evidence in the
+[V3 acceptance matrix](../versions/V3_CLOUD_SANDBOX.md#v3-acceptance-matrix). **V3 is not complete.**
+
+- **Egress:** probes rewritten as application-level round trips (a bare TCP connect succeeds to any address through E2B's filter, so it proves nothing). Strict negatives for 8 other metadata endpoints; the Firecracker MMDS 401 is recorded as an exact, E2B-only exception ([D89](../DECISIONS.md)). Passes.
+- **Tenancy:** public routers (auth, preview, integration runtime, Vercel callback), real seeded secondary ids and an explicit sessions-list policy test added. Passes in the tested scope; gaps listed, so tenancy is **not** declared complete.
+- **Chaos** (real processes, dedicated `appwright_chaos` database, kept): worker kill, Redis outages and sandbox kill pass. **Two real defects, FAIL:** a turn killed after its commit but before its ack is replayed and billed twice (540000 vs 270000 credits), and a worker whose lease was taken over resumes and bills again (same numbers). One production change was needed for testability: the poller accepts an injected provider (`301260f`).
+- **V0 security** (both providers): path fence, tool deny-lists, timeouts, output cap, credential isolation pass. **FAIL:** the deny-list is bypassed through `bash` (`.env.local` readable), and the dependency allowlist is bypassed by `yarn add`, `sh -c`, `npx`, `bunx` and `--registry=`.
+- **V0 live-model acceptance: BLOCKED.** Gemini and DeepSeek both answer 402 (no balance). Tokens consumed 0, cost $0.00, against a stated estimate of about $0.04 (cap $0.10).
+- **Deployed acceptance:** not run. A plan with environment, exposure, secrets, cost controls, test scope and rollback is written ([V3_DEPLOY_ACCEPTANCE_PLAN.md](../versions/V3_DEPLOY_ACCEPTANCE_PLAN.md)); nothing was deployed or exposed.
+- **Final state:** `bun run test` 1418 pass, 51 skipped (opt-in live suites), 0 fail; `bun run check-types` 28/28.
+
+## More mistakes I made (this part)
+
+- **Ran a real package name on the host.** My first allowlist test used `evil-pkg`, which exists on npm. With the local provider, `bunx evil-pkg` ran on your machine and cached npm's inert `0.0.1-security` placeholder (no scripts, no binary). I inspected it, deleted the two cache entries and switched to random, nonexistent names.
+- **Tests that passed without testing anything (twice).** A `SIGSTOP` through Bun's `subprocess.kill` was never delivered, so the "zombie" test passed vacuously until I added preconditions; a model delay I added raced the router's timeout. Both fixed, and every chaos scenario now asserts its precondition.
+- **A first egress assertion was wrong about E2B** ("metadata must fail"), and a first "database" check proved nothing (`host.docker.internal` cannot resolve remotely).
+- **Polluted my own test database:** preserved queued jobs from earlier runs were claimed by later workers. Stale jobs are now cancelled (rows kept) at the start of each run.
+- **Tried to read secret values twice** (blocked both times); I used presence and length, and in-memory comparison, instead.
+
+## Homework and next session (updated)
+
+- Decide on the four FAILs: they touch billing and the tool guards. Fixes I would propose: an idempotency key per turn and a fence on `renewJobLease` / `setJobStatus` (guard on `workerId`, stop the worker when the renewal matches no row), a deny-list check on `bash` argv, and an allowlist that covers `yarn`, `npx`, `bunx`, `sh -c` and `--registry`. Billing and auth-adjacent logic is on the "ask first" list, so none of this was changed.
+- Supply a funded model key, then run `V0_LIVE_MODEL=1 V0_MODEL=<model> bun test apps/agent/test/v0/acceptance-live.test.ts`.
+- Decide whether to approve the deploy plan (it also needs the Dockerfiles built locally first).
+- Still open from earlier: V4 Task-DAG reliability measurement (paid eval), the V2 UI walk-through.

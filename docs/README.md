@@ -16,13 +16,17 @@ what must always hold: [INVARIANTS.md](./INVARIANTS.md).
 
 ## Status
 
-**Now (audit 2026-11-08, [Session 08](./sessions/SESSION_08.md)):** V4 app builder is live and
-mostly built (plan → blueprint → task DAG → agent → verify → browser check/repair, through D88).
-**🚧 Current task:** V5 browser agent — committed 2026-11-08 (`63870a3`, `b800074`), tests and typecheck
-pass with fake providers; still needs one live run (`BROWSER_AGENT=true`, real model, real app).
-**📌 Next up:** V2 UI + live-model walk-through (backend acceptance already passes, 25/25); V3 deploy
-acceptance and the `local` vs `e2b` boundary probe; V4 Task-DAG reliability (site eval); V4.5 exact
-edits; V6 untouched. Baseline 2026-11-08: `bun run test` 1395 pass / 0 fail, `check-types` 28/28. **🚫 Blocked:** nothing.
+**Now (2026-11-08, [Session 08](./sessions/SESSION_08.md)):** V4 app builder is live and mostly
+built (through D89). **🚧 Current task:** V3 acceptance, which is **not complete**:
+[matrix](./versions/V3_CLOUD_SANDBOX.md#v3-acceptance-matrix) has 4 FAIL (turn replayed and billed
+twice after a crash; expired-lease worker not fenced; deny-list bypassed through `bash`; dependency
+allowlist bypassed by `yarn`/`npx`/`bunx`/`sh -c`/`--registry`), 1 BLOCKED (live-model V0 run, both
+model accounts return 402) and deployed acceptance NOT TESTED (plan written, awaiting approval).
+V5 browser agent is committed (`63870a3`, `b800074`), tested with fake providers only.
+**📌 Next up:** decide and fix the four FAILs (billing and guard logic need approval); fund a model
+key; V2 UI walk-through; V4 Task-DAG reliability eval (paid); V4.5 exact edits; V6 untouched.
+**🚫 Blocked:** live-model V0 acceptance (no model balance); deployed acceptance (needs approval).
+Baseline: `bun run test` 1418 pass / 51 skipped (opt-in live suites) / 0 fail, `check-types` 28/28.
 The "Now" entries below this one are older history and were not rewritten.
 
 **Earlier — V1.2:** done 2026-09-23, all 7 slices ([D64](./DECISIONS.md)–[D70](./DECISIONS.md)).
@@ -285,7 +289,7 @@ Every version has **one** acceptance test. No partial credit. Never skip a rung.
 | **[ARCHITECTURE.md](./ARCHITECTURE.md)**     | The system. Diagrams, data model, every layer, where we deviate from the deck         |
 | **[VERSIONS.md](./VERSIONS.md)**             | The ladder: eight rungs, ship criteria, estimates, sequencing rules                   |
 | **[versions/](./versions/)**                 | The actual TODO list per version, with traps and definition of done                   |
-| **[DECISIONS.md](./DECISIONS.md)**           | 88 decisions (D1–D88) with trade-offs, plus 14 open questions that block work when reached     |
+| **[DECISIONS.md](./DECISIONS.md)**           | 89 decisions (D1–D89) with trade-offs, plus 14 open questions that block work when reached     |
 | **[ENGINEERING_STANDARD.md](./ENGINEERING_STANDARD.md)** | Lab identity, the four engineering questions, benchmark/failure/invariant rules, engineering gate (D71) |
 | **[INVARIANTS.md](./INVARIANTS.md)**         | What must always be true, what enforces it, and whether it's actually tested          |
 | **[EVALS.md](./EVALS.md)**                   | Which eval to use where (no key vs live), what exists, the eval → fix → record loop (D78) |
