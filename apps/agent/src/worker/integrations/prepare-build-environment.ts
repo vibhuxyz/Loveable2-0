@@ -14,7 +14,7 @@ import {
   provisionProjectDatabase,
   type OpenedIntegrationRequest,
 } from "@repo/db";
-import { injectProjectRuntimeEnv } from "../inject-project-env";
+import { keepPlatformEnvOutOfWorkspace } from "../keep-platform-env-out";
 import { publishStatus, type PersistFields } from "../persist";
 import { awaitIntegrationRequests } from "./await-integration-requests";
 import { integrationRequestFrame } from "./integration-request-frame";
@@ -103,10 +103,6 @@ export async function prepareBuildEnvironment(input: PrepareBuildEnvironmentInpu
   if (input.needsDatabase && !(await usesOwnDevelopmentDatabase(input.projectId))) {
     await provisionProjectDatabase({ projectId: input.projectId, environment: "development", actorUserId: input.userId });
   }
-  await injectProjectRuntimeEnv({
-    projectId: input.projectId,
-    worktreeSessionId: input.worktreeSessionId,
-    runtime: input.runtime,
-  });
+  await keepPlatformEnvOutOfWorkspace({ projectId: input.projectId, worktreeSessionId: input.worktreeSessionId });
   return "ready";
 }

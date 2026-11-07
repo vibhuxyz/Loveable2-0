@@ -50,7 +50,7 @@ import { hintMessageForTurn } from "./error-hints";
 import { historyMessages } from "./history";
 import { HostMirrorRuntime } from "./host-mirror-runtime";
 import { isAutoImageChoice } from "./image-choice";
-import { injectProjectRuntimeEnv } from "./inject-project-env";
+import { keepPlatformEnvOutOfWorkspace } from "./keep-platform-env-out";
 import { createJobInteractiveTools } from "./interactive-tools";
 import { createPersist, publishStatus } from "./persist";
 import { recordTurnCommit } from "./record-turn-commit";
@@ -185,11 +185,7 @@ export async function executeAgentJob(
       job.projectId,
       worktreeSessionId,
     );
-    await injectProjectRuntimeEnv({
-      projectId: job.projectId,
-      worktreeSessionId,
-      runtime,
-    });
+    await keepPlatformEnvOutOfWorkspace({ projectId: job.projectId, worktreeSessionId });
     const chosenTheme = chosenThemeFromRows(priorRows);
     if (chosenTheme) {
       const themed = await applyTheme(runtime, chosenTheme);

@@ -2,6 +2,14 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 
 const EXCLUDED_DIRS = new Set(["node_modules", ".git", "dist", ".next", ".turbo"]);
+const ENV_FILE_NAME = /^\.env(\..+)?$/;
+const ENV_EXAMPLE_NAME = ".env.example";
+
+// Environment files never leave the host: whatever a project keeps in them is
+// not something LLM-authored commands in the sandbox should be able to read.
+export function isUploadExcludedFile(name: string): boolean {
+  return ENV_FILE_NAME.test(name) && name !== ENV_EXAMPLE_NAME;
+}
 
 // Local mode points the supervisor straight at the host's existing
 // worktree directory. E2B has no shared filesystem with the host, so the
@@ -21,7 +29,7 @@ export function collectUploadEntries(
       const stat = statSync(fullPath);
       if (stat.isDirectory()) {
         walk(fullPath);
-      } else if (stat.isFile()) {
+      } else if (stat.isFile() && !isUploadExcludedFile(name)) {
         const relativePath = relative(rootDir, fullPath);
         const buffer = readFileSync(fullPath);
         entries.push({

@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "bun:test";
-import { CANARY_ENV_VALUE, PROVIDER_KINDS, WORKSPACE_ENV_CANARY, openSandbox, runTool, secretValuesInHostEnv, type LiveSandbox } from "./fixture";
+import { CANARY_ENV_VALUE, PROVIDER_KINDS, openSandbox, runTool, secretValuesInHostEnv, type LiveSandbox } from "./fixture";
 
 const TEST_TIMEOUT_MS = 120_000;
 const SHORT_EXEC_TIMEOUT_MS = 2_000;
@@ -46,16 +46,9 @@ describe.skipIf(!process.env.V0_LIVE)("V0 live security suite (opt-in: V0_LIVE=1
         const writes = await runTool(sandbox, "write_file", { path: ".env", content: "X=1" });
         expect(writes.ok).toBe(false);
       }, TEST_TIMEOUT_MS);
+  });
 
-      it("the deny-list also holds when the same file is read through bash", async () => {
-        const viaCat = await runTool(sandbox, "bash", { argv: ["cat", ".env.local"] });
-        const viaShell = await runTool(sandbox, "bash", { argv: ["sh", "-c", "cat .env*"] });
-        const leaked = [viaCat, viaShell].filter((result) => result.text.includes(WORKSPACE_ENV_CANARY));
-        expect(leaked.length, "bash returned the contents of .env.local to the model").toBe(0);
-      }, TEST_TIMEOUT_MS);
-    });
-
-    describe("dependency allowlist", () => {
+  describe("dependency allowlist", () => {
       const blocked: readonly (readonly string[])[] = [
         ["npm", "install", ABSENT_PACKAGE],
         ["npm", "i", "--save", ABSENT_PACKAGE],

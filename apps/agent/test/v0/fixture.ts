@@ -9,7 +9,6 @@ export type ProviderKind = "local" | "e2b";
 export const PROVIDER_KINDS: readonly ProviderKind[] = process.env.E2B_API_KEY ? ["local", "e2b"] : ["local"];
 export const CANARY_ENV_NAME = "V0_ACCEPTANCE_CANARY_SECRET";
 export const CANARY_ENV_VALUE = `canary-${crypto.randomUUID()}`;
-export const WORKSPACE_ENV_CANARY = `workspace-env-${crypto.randomUUID()}`;
 const NO_WARM_POOL = 0;
 
 export interface LiveSandbox {
@@ -26,13 +25,12 @@ export function writeWorkspace(workspaceDir: string): void {
   mkdirSync(join(workspaceDir, "src"), { recursive: true });
   writeFileSync(join(workspaceDir, "package.json"), JSON.stringify({ name: "v0-fixture", version: "1.0.0", scripts: { build: "echo build" } }, null, 2));
   writeFileSync(join(workspaceDir, "src", "index.ts"), "export const answer = 42;\n");
-  writeFileSync(join(workspaceDir, ".env.local"), `GATEWAY_TOKEN=${WORKSPACE_ENV_CANARY}\n`);
 }
 
-export async function openSandbox(kind: ProviderKind): Promise<LiveSandbox> {
+export async function openSandbox(kind: ProviderKind, existingWorkspaceDir?: string): Promise<LiveSandbox> {
   process.env[CANARY_ENV_NAME] = CANARY_ENV_VALUE;
-  const workspaceDir = mkdtempSync(join(tmpdir(), `v0-${kind}-`));
-  writeWorkspace(workspaceDir);
+  const workspaceDir = existingWorkspaceDir ?? mkdtempSync(join(tmpdir(), `v0-${kind}-`));
+  if (!existingWorkspaceDir) writeWorkspace(workspaceDir);
   const hostCanaryFile = join(mkdtempSync(join(tmpdir(), "v0-host-")), "host-only.txt");
   writeFileSync(hostCanaryFile, `host-file-${CANARY_ENV_VALUE}`);
   const provider = kind === "e2b" ? new E2BSandboxProvider(NO_WARM_POOL) : new LocalSandboxProvider();

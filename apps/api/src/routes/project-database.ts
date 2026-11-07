@@ -14,7 +14,6 @@ import {
   inspectDatabase,
   getCollectionDocuments,
 } from "../project-database";
-import { writeProjectRuntimeEnvFile } from "../project-database/write-runtime-env";
 import { log } from "../log";
 
 export const projectDatabaseRouter = Router();
@@ -98,10 +97,6 @@ projectDatabaseRouter.post(
         environment: parsed.data.environment,
         actorUserId: req.userId!,
       });
-      await writeProjectRuntimeEnvFile({
-        projectId: project.id,
-        environment: parsed.data.environment,
-      }).catch(() => undefined);
       log.info("project database provisioned", {
         projectId: project.id,
         environment: result.environment,

@@ -1,6 +1,6 @@
 import type { Runtime, Tool } from "@repo/agent-core";
 import { publishChannel, sessionChannel } from "@repo/cache";
-import { injectProjectRuntimeEnv } from "../inject-project-env";
+import { keepPlatformEnvOutOfWorkspace } from "../keep-platform-env-out";
 import { publishStatus, type PersistFields } from "../persist";
 import { createAskUserTool } from "./ask-user";
 import { createRequestIntegrationTool } from "./request-integration";
@@ -23,8 +23,8 @@ function jobChannels(input: JobToolInput) {
   return {
     publishFrame: (frame: Parameters<typeof publishChannel>[1]) => publishChannel(sessionChannel(input.sessionId), frame),
     publishStatus: (detail: string) => publishStatus(input.sessionId, "RUNNING", detail),
-    refreshRuntimeEnv: (runtime: Runtime) =>
-      injectProjectRuntimeEnv({ projectId: input.projectId, worktreeSessionId: input.worktreeSessionId, runtime }),
+    refreshRuntimeEnv: (_runtime: Runtime) =>
+      keepPlatformEnvOutOfWorkspace({ projectId: input.projectId, worktreeSessionId: input.worktreeSessionId }),
   };
 }
 

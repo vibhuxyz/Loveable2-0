@@ -11,7 +11,6 @@ import {
   WORKSPACES_DIR,
 } from "@repo/workspace";
 import { PUBLIC_API_URL } from "../env";
-import { writeProjectRuntimeEnvFile } from "../project-database/write-runtime-env";
 import { captureInstallLogs, captureServerLogs, logSystem } from "../dev-logs";
 import { devServerEnv } from "./dev-server-env";
 import {
@@ -172,11 +171,6 @@ export async function startSessionDevServer(
   worktreeSessionId: string,
 ): Promise<number> {
   const cwd = await createSessionWorktree(projectId, worktreeSessionId);
-  await writeProjectRuntimeEnvFile({
-    projectId,
-    environment: "development",
-    worktreeSessionId,
-  }).catch(() => undefined);
   return startServerAt(sessionServerKey(worktreeSessionId), cwd, projectId);
 }
 
