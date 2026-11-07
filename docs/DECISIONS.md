@@ -2930,6 +2930,29 @@ brief cannot fix.
 
 ---
 
+## Decision 89: The Firecracker metadata 401 is a documented E2B-specific egress exception ✅ ACTIVE _(2026-11-08, target: V3 egress)_
+
+**Decision:** the V3 egress rule "the sandbox must not reach `169.254.169.254`" has one
+exception, for E2B only. From inside an E2B sandbox that address answers with Firecracker's own
+per-VM metadata service (MMDS): `HTTP/1.1 401`, header `Server: Firecracker API`, body
+`No MMDS token provided…`. The exception is that exact response and nothing else. Every other
+metadata endpoint (GCP, ECS task credentials, Alibaba, Azure wireserver, Oracle, the AWS IPv6
+address, the VM gateway) must be unreachable, and the test fails on any other response. The
+platform never requests an MMDS token and never reads its contents.
+
+**Why:** E2B's egress rules do not control the VM-local link-local address, and the sandbox user
+has passwordless `sudo`, so an in-VM firewall would not be a control. The first, stricter probe
+failed on this response; the probe was narrowed to the exact response, not loosened to "any 401".
+
+**What we gave up:**
+- A sandbox can still talk to its own MMDS. We have not checked what E2B stores there.
+- The exception does not apply to the `local` provider, which has no network boundary at all.
+
+**Revisit when:** E2B documents or changes what MMDS exposes, offers a way to block it, or a
+probe shows MMDS returning anything other than the token-gated 401.
+
+---
+
 ## Open — not yet decided
 
 These block work when they're reached. Each needs an entry above before the relevant slice starts.

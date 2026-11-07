@@ -3,7 +3,7 @@
 > **Goal:** move execution off your laptop. The agent runs inside a disposable, isolated cloud
 > sandbox, one per project, for many users, in parallel.
 >
-> **Status:** 🟡 local path + E2B adapter wired · deploy/acceptance still open · **Depends on:** [V2](./V2_ISOLATION_AND_CONTROL.md)
+> **Status:** 🟡 local path + E2B adapter wired · NOT COMPLETE: 4 FAIL, 1 BLOCKED, deployed acceptance NOT TESTED (see the acceptance matrix) · **Depends on:** [V2](./V2_ISOLATION_AND_CONTROL.md)
 >
 > **Run locally:** `bun run infra:up` → fill `.env` from `.env.example` (set `EXECUTION_MODE=sandboxed`,
 > `SANDBOX_PROVIDER=local|e2b`) → `bun run db:migrate` → `bun run dev:v3` (api + web + agent worker).
@@ -266,14 +266,83 @@ sandbox ─events─► worker ─┬─pub/sub──► API ──SSE──► 
 ### Slice 8 — Prove it
 
 - [ ] All six acceptance steps, on the deployed environment.
-- [x] Deliberate tenancy probe: as user B, call every route with user A's ids. Every one 404s. _(2026-11-08, `apps/api/test/tenancy/`: 68 id-scoped routes parsed from source, seeded with user A's real project/session/run/blueprint/approval/asset-request/question/integration-request, all answered 404 to user B; one documented exception: `GET /project/:projectId/sessions` returns `[]`, the same as for a nonexistent project. Mutation check: run as the owner instead, 61 routes answered non-404, so the probe does discriminate. Public routers (auth, preview, integration runtime, Vercel callback) are excluded; they have their own token checks and are not covered. Secondary ids (slot, task, deployment, file name) use a placeholder, so those routes are gated by the primary id only.)_
-- [ ] Chaos: kill a worker, kill a sandbox, kill Redis. Confirm each degrades rather than corrupts. _(Partial 2026-11-08: kill a sandbox is covered by `packages/sandbox/test/e2b-chaos-live.test.ts`; the next call to the dead sandbox rejects with an Error in under 20 s and a second sandbox keeps working. Worker and Redis are not tested.)_
-- [ ] **Boundary probe** _(partial 2026-11-08: the provider contract test passes on `local` and `e2b`, and agent-core has no `node:fs` import; the full V0 acceptance run on both providers is not done)_: run the V0 acceptance test against `SANDBOX=local`, then `SANDBOX=e2b`,
+- [ ] Deliberate tenancy probe: as user B, call every route with user A's ids. Every one 404s. _(PARTIAL 2026-11-08: passes in the tested scope, gaps listed in the [matrix](#v3-acceptance-matrix); not complete.)_
+- [ ] Chaos: kill a worker, kill a sandbox, kill Redis. Confirm each degrades rather than corrupts. _(Run 2026-11-08: sandbox kill, worker kill mid-run and Redis outages pass; **kill after commit and expired-lease resume FAIL**; see the [matrix](#v3-acceptance-matrix).)_
+- [ ] **Boundary probe** _(partial 2026-11-08: provider contract test passes on `local` and `e2b`, agent-core has no `node:fs` import, and the V0 security suite ran on both; the live-model V0 acceptance run is BLOCKED by 402 responses from both model accounts)_: run the V0 acceptance test against `SANDBOX=local`, then `SANDBOX=e2b`,
       changing nothing but the env var. Then `grep -r "node:fs" packages/agent-core` — it must be
       empty ([D22](../DECISIONS.md#decision-22-the-sandbox-boundary-is-an-http-contract-not-a-typescript-interface--active-target-v3-shapes-v0)).
-- [x] **Egress probe** _(2026-11-08, `packages/sandbox/test/e2b-egress-live.test.ts`, two live sandboxes)_: from inside a sandbox, try to reach the control-plane Postgres, the
-      metadata endpoint (`169.254.169.254`), and another tenant's sandbox. All three must fail.
-      **Result: two of three fail; metadata does not.** Another sandbox's URL, the open internet and Postgres are unreachable, and the allowlisted npm host works. `169.254.169.254` _is_ reachable: it is Firecracker's per-VM metadata service (`Server: Firecracker API`), answering `401 No MMDS token provided`. It is VM-local and token-gated, not a cloud-provider metadata service, and E2B's egress rules do not cover it. The test accepts only that exact response, so any other metadata service would fail it. I did not request a token or read its contents. A decision is open: accept it, or ask E2B. An in-VM firewall is not a control, because the sandbox user has passwordless `sudo`. The Postgres check is weak (`host.docker.internal` cannot resolve from a remote sandbox).
+- [x] **Egress probe** _(2026-11-08, `packages/sandbox/test/e2b-egress-live.test.ts`, two live sandboxes, revised probes pass)_: from inside a sandbox, try to reach the control-plane Postgres, the metadata endpoint (`169.254.169.254`), and another tenant's sandbox. **Result:** the open internet, other metadata endpoints, a Postgres handshake to external hosts, and another sandbox are all unreachable; `169.254.169.254` answers only the token-gated Firecracker MMDS 401, an accepted exception ([D89](../DECISIONS.md)). Limits: a bare TCP connect succeeds anywhere (probes use application-level round trips) and the localhost control-plane database cannot be targeted from a remote sandbox. See the matrix.
+
+---
+
+## V3 acceptance matrix
+
+> **V3 is NOT complete.** States: **PASS** (ran, passed, evidence below) · **FAIL** (ran, failed) ·
+> **BLOCKED** (cannot run, reason given) · **NOT TESTED**. "PASS" is always for the scope in the
+> Evidence column, nothing wider. Written 2026-11-08 on the final tree: `bun run test` 1418 pass /
+> 51 skipped (opt-in live suites) / 0 fail, `bun run check-types` 28/28. Live suites are opt-in:
+> `bun run chaos` and `V0_LIVE=1 bun run v0:live` (both in `apps/agent`), `V0_LIVE_MODEL=1` for the
+> model run. Chaos runs use a dedicated `appwright_chaos` database, kept for inspection; raw
+> evidence JSON is in `apps/agent/test/chaos/results/`. Plan for the deployed half:
+> [V3_DEPLOY_ACCEPTANCE_PLAN.md](./V3_DEPLOY_ACCEPTANCE_PLAN.md).
+
+### Security boundaries
+
+| Boundary | State | Evidence (test, what it proves, limits) |
+|---|---|---|
+| E2B egress: allowlist works | PASS | `packages/sandbox/test/e2b-egress-live.test.ts`, two live sandboxes; `registry.npmjs.org` reachable (positive control) |
+| E2B egress: open internet and other sandbox blocked | PASS | Non-allowlisted hosts answer no Postgres handshake; other sandbox's public URL unreachable. A bare TCP `connect()` succeeds to any address (the filter completes the handshake), so probes use application-level round trips |
+| E2B egress: metadata endpoints | PASS (exception) | 8 other metadata endpoints unreachable. `169.254.169.254` answers only the token-gated Firecracker MMDS 401; accepted as [D89](../DECISIONS.md). No token requested |
+| E2B egress: control-plane database | NOT TESTED | The dev Postgres is on localhost, so a remote sandbox cannot be pointed at it. Covered indirectly: Postgres handshake to 5 external hosts gets no reply, and a local responder proves the probe works |
+| Tenancy: authenticated routes | PASS (scope) | `apps/api/test/tenancy/tenancy-probe.test.ts`: 68 id-scoped routes, user A's real ids (project, session, run, blueprint, approval, asset request, slot, task, attachment, integration, screenshot file); user B gets 404 on all. Owner mutation: 70 routes reach handlers, so the probe discriminates |
+| Tenancy: project sessions list | PASS (policy) | `sessions-policy.test.ts`: non-owner gets `[]`, identical to a nonexistent project, never A's session id. Policy: empty list, not 404 |
+| Tenancy: public routers | PASS (scope) | `public-routers.test.ts`: login wrong password = unknown user (same status and body); auth routes reject missing, garbage and `alg=none` tokens; preview 404s unknown, truncated and altered tokens; gateway 401/403 and token scoping and rotation; webhook invalid headers 400 and real project = nonexistent project; Vercel callback rejects no code, forged, tampered and expired state |
+| Tenancy: remaining gaps | NOT TESTED | Vercel deployment id (remote id, no local entity, placeholder used); valid-state Vercel callback; Razorpay webhook with a valid signature; SSE stream contents; unknown-user login skips password hashing (a timing difference, read in code, not measured). **Do not call tenancy complete.** |
+| Path restrictions | PASS | `apps/agent/test/v0/security-live.test.ts`, both providers: `..`, absolute paths and a planted symlink refused by the sandbox; `read_file`/`write_file` deny `.env`, `.git/`, `id_rsa`, `*.pem` spellings |
+| Deny-list holds through `bash` | **FAIL** | Both providers: `cat .env.local` and `sh -c "cat .env*"` return the file's contents to the model (D15 violation) |
+| Dependency allowlist | **FAIL** | Both providers: refused `npm install`, `npm i --save`, `bun add`, `pnpm add`; **not** refused: `yarn add`, `sh -c "npm install …"`, `npx`, `bunx`, `npm install react --registry=…` |
+| Process execution limits | PASS | Both providers: `sleep 60` with a 2 s timeout returns in under 20 s with non-zero exit; a 2 MB output flood is capped below 16 KB in the tool result |
+| Credential isolation | PASS | Both providers: `env` inside the sandbox shows neither a canary nor the value of any host variable named like KEY/SECRET/TOKEN/PASSWORD/DATABASE_URL/REDIS_URL (compared in memory, never printed) |
+| E2B host filesystem and user | PASS | A host-only file is unreadable inside the sandbox; commands run as non-root |
+| `local` provider as a boundary | NOT A BOUNDARY | Characterised: a local command reads a host file outside the workspace. Network not probed (documented as shared). Do not use `local` for untrusted users |
+
+### Reliability and recovery (`bun run chaos`: real worker processes, real Postgres, local sandbox, scripted fake model, lease 12 s)
+
+| Scenario | State | Evidence |
+|---|---|---|
+| Kill -9 during execution | PASS | Lease reaped and job requeued 12.6 s after the kill, terminal 13.2 s after; `retryCount` 1; one reply, one commit; credits spent identical to an undisturbed run (270000); retry found the workspace `intact` |
+| Kill -9 after the turn commit, before the ack | **FAIL** | Precondition verified (job `RUNNING`, commit present). After recovery: 2 replies instead of 1, credits 540000 vs 270000, session cost $0.54 vs $0.27. No idempotency key on a committed turn; the replay finds nothing to commit (still 1 commit) but is billed |
+| Expired-lease worker resumes (SIGSTOP/SIGCONT) | **FAIL** | Preconditions verified (stalled while `RUNNING`; taken over by `w2`). After `SIGCONT` the old worker re-ran and billed again: credits 540000 vs 270000. Reply count stayed 1 (cause not investigated). `renewJobLease` ignores a no-match result and `setJobStatus` is unguarded, so nothing fences the old worker |
+| Unrelated run during a worker death | PASS | Finished 1.1 s after the kill, once, correctly billed, while the dead worker's job was still `RUNNING` under its lease |
+| Checkpoint persistence | PASS (scope) | The turn's git commit survived the kill. Not tested: the remote restore path (`CHECKPOINT_REMOTE_URL`) |
+| Redis down for the whole run | PASS | Job completed from Postgres alone: `SUCCEEDED`, 1 reply, 1 commit |
+| Redis killed mid-run, restarted 6 s later | PASS | `SUCCEEDED`, `retryCount` 0, 1 reply, billing equal to control; 15 Redis-related log lines |
+| New job after Redis returns | PASS | Completed normally |
+| API policy during a Redis outage | PASS | `apps/api/test/chaos/redis-policy.test.ts`: login still answers 401 (fails open); gateway answers 503 `RATE_LIMIT_UNAVAILABLE` (fails closed); both recover without restart |
+| Kill an E2B sandbox | PASS | `e2b-chaos-live.test.ts`: next call rejects with an Error in under 20 s; another sandbox keeps working |
+| Blueprint `Run`/`Task` recovery under process kill | NOT TESTED | Covered only by existing in-process tests (`apps/orchestrator/test`); fenced task attempts exist but were not killed |
+| SSE clients across a Redis outage; Postgres outage | NOT TESTED | |
+
+Caveats: chaos workers use the real poller and `executeAgentJob` with the local sandbox and a
+scripted model, so these runs do not exercise E2B. Post-run steps log `FakeProvider: script
+exhausted` identically in control and chaos runs; the measured effects are unaffected.
+
+### Functional acceptance
+
+| Item | State | Evidence |
+|---|---|---|
+| Provider contract on `local` and `e2b` | PASS | `provider-contract.test.ts`, 5 tests, both variants plus the `node:fs` import ban on agent-core |
+| V0 acceptance (two chained tool calls, unattended) on both providers | **BLOCKED** | `apps/agent/test/v0/acceptance-live.test.ts` is ready. Gemini returns HTTP 402 (prepaid credits depleted) and DeepSeek returns 402 (insufficient balance). Tokens consumed: 0, cost $0.00, against a pre-stated estimate of about 60k input and 2k output tokens per run (about $0.04 for two runs, hard cap $0.10). Needs a funded key |
+| Acceptance steps 1 to 6 on a deployed URL | NOT TESTED | Plan only, awaiting approval: [V3_DEPLOY_ACCEPTANCE_PLAN.md](./V3_DEPLOY_ACCEPTANCE_PLAN.md) |
+
+### What blocks calling V3 done
+
+FAIL: deny-list through `bash`, dependency allowlist bypasses, replay after commit, expired-lease
+fencing. BLOCKED: live-model V0 acceptance. NOT TESTED: deployed acceptance, remaining tenancy
+gaps, blueprint-run recovery. Incident noted: an earlier draft of the allowlist test used a
+package name that exists on npm; the local provider ran `bunx` on the host and cached npm's inert
+`0.0.1-security` placeholder (no scripts, no binary). It was deleted and the test now uses random
+names that cannot exist.
 
 ---
 
