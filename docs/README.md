@@ -17,16 +17,19 @@ what must always hold: [INVARIANTS.md](./INVARIANTS.md).
 ## Status
 
 **Now (2026-11-08, [Session 08](./sessions/SESSION_08.md)):** V4 app builder is live and mostly
-built (through D89). **🚧 Current task:** V3 acceptance, which is **not complete**:
-[matrix](./versions/V3_CLOUD_SANDBOX.md#v3-acceptance-matrix) has 4 FAIL (turn replayed and billed
-twice after a crash; expired-lease worker not fenced; deny-list bypassed through `bash`; dependency
-allowlist bypassed by `yarn`/`npx`/`bunx`/`sh -c`/`--registry`), 1 BLOCKED (live-model V0 run, both
-model accounts return 402) and deployed acceptance NOT TESTED (plan written, awaiting approval).
-V5 browser agent is committed (`63870a3`, `b800074`), tested with fake providers only.
-**📌 Next up:** decide and fix the four FAILs (billing and guard logic need approval); fund a model
-key; V2 UI walk-through; V4 Task-DAG reliability eval (paid); V4.5 exact edits; V6 untouched.
-**🚫 Blocked:** live-model V0 acceptance (no model balance); deployed acceptance (needs approval).
-Baseline: `bun run test` 1418 pass / 51 skipped (opt-in live suites) / 0 fail, `check-types` 28/28.
+built (through D92). **🚧 Current task:** V3 acceptance, **not complete**. After four authorised
+fixes ([D90–D92](./DECISIONS.md)): replay and double billing, lease fencing and shell access to
+platform secrets are **fixed with evidence**; the dependency allowlist is **partly** fixed (a registry
+policy proxy governs every package manager, but an explicit `--registry` flag and a direct registry
+fetch still bypass it on both providers). See the
+[matrix](./versions/V3_CLOUD_SANDBOX.md#v3-acceptance-matrix): 2 FAIL (both that network-layer gap),
+1 BLOCKED (live-model V0 run: Gemini and DeepSeek both answer 402), deployed acceptance NOT TESTED
+(plan written, awaiting approval). V5 browser agent is committed, tested with fake providers only.
+**📌 Next up:** a funded model key; decide the out-of-sandbox package proxy or custom E2B template;
+V2 UI walk-through; V4 Task-DAG reliability eval (paid); V4.5 exact edits; V6 untouched.
+**🚫 Blocked:** live-model V0 acceptance (no model balance); network-layer package policy (needs
+infrastructure); deployed acceptance (needs approval). Baseline: `bun run test` 1430 pass / 92
+skipped (opt-in live suites) / 0 fail, `check-types` 28/28.
 The "Now" entries below this one are older history and were not rewritten.
 
 **Earlier — V1.2:** done 2026-09-23, all 7 slices ([D64](./DECISIONS.md)–[D70](./DECISIONS.md)).
@@ -289,7 +292,7 @@ Every version has **one** acceptance test. No partial credit. Never skip a rung.
 | **[ARCHITECTURE.md](./ARCHITECTURE.md)**     | The system. Diagrams, data model, every layer, where we deviate from the deck         |
 | **[VERSIONS.md](./VERSIONS.md)**             | The ladder: eight rungs, ship criteria, estimates, sequencing rules                   |
 | **[versions/](./versions/)**                 | The actual TODO list per version, with traps and definition of done                   |
-| **[DECISIONS.md](./DECISIONS.md)**           | 89 decisions (D1–D89) with trade-offs, plus 14 open questions that block work when reached     |
+| **[DECISIONS.md](./DECISIONS.md)**           | 92 decisions (D1–D92) with trade-offs, plus 14 open questions that block work when reached     |
 | **[ENGINEERING_STANDARD.md](./ENGINEERING_STANDARD.md)** | Lab identity, the four engineering questions, benchmark/failure/invariant rules, engineering gate (D71) |
 | **[INVARIANTS.md](./INVARIANTS.md)**         | What must always be true, what enforces it, and whether it's actually tested          |
 | **[EVALS.md](./EVALS.md)**                   | Which eval to use where (no key vs live), what exists, the eval → fix → record loop (D78) |

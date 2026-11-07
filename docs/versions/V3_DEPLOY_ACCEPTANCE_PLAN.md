@@ -21,14 +21,14 @@ running from images.
 A public deployment puts untrusted users in front of these. They should be fixed or consciously
 accepted before exposure:
 
-| # | Finding | Why it matters publicly |
-|---|---|---|
-| B1 | `bash` reads `.env.local` (bypasses the `read_file` deny-list) | Gateway token and managed test keys enter the model's context |
-| B2 | Allowlist bypass: `yarn add`, `sh -c "npm install …"`, `npx`, `bunx`, `--registry=` | Any npm package can be fetched and run inside the sandbox (the npm registry is egress-allowlisted) |
-| B3 | A turn committed but not acked is replayed: 2 replies, billed twice | Real users would be double-charged on any worker crash |
-| B4 | An expired-lease worker keeps running and billing (no fencing) | Same, on a slow or stalled worker |
-| B5 | V0 live-model acceptance not run (model accounts out of balance) | The agent loop is unproven on the cloud sandbox with a real model |
-| B6 | Egress probe: `169.254.169.254` answers a token-gated Firecracker `401` | Accepted exception unless E2B says otherwise (see V3 matrix) |
+| # | Finding | State | Why it matters publicly |
+|---|---|---|---|
+| B1 | `bash` reads `.env.local` | **Fixed** (`7164e63`, D91) | Gateway token and managed keys no longer enter the workspace or the sandbox upload |
+| B2 | Package allowlist bypass | **Partly fixed** (`dae086f`, D92) | Package-manager and nested-shell installs are refused; an explicit `--registry` flag and a direct registry fetch still bypass it, so arbitrary npm packages can still be fetched inside the sandbox until the proxy is out-of-sandbox |
+| B3 | Committed turn replayed and double billed | **Fixed** (`c453991`, `f0736af`, D90) | Idempotent turns and a unique billing ledger |
+| B4 | Expired-lease worker not fenced | **Fixed** (`f0736af`, D90) | Fencing token on every write, charge and completion |
+| B5 | Live-model V0 acceptance not run | Blocked | No funded model key |
+| B6 | `169.254.169.254` answers a token-gated Firecracker `401` | Accepted (D89) | Unless E2B says otherwise |
 
 Also required: `SANDBOX_PROVIDER=e2b` enforced at boot in the deployed environment. The `local`
 provider shares the host filesystem and network and must never run there.
@@ -107,7 +107,7 @@ or sandbox spend, or an unexplained error rate. Any of them means step 1 of tear
 ## 9. Approvals needed before anything happens
 
 - [ ] Hosting provider, region, domain and spend caps approved
-- [ ] Decision on B1 to B4: fix first, or accept and limit to invited test accounts
+- [ ] Decision on B2 (network-layer package policy): build the out-of-sandbox proxy first, or accept and limit to invited test accounts
 - [ ] A funded model key supplied
 - [ ] Dockerfiles built and smoke-tested locally (no spend)
 - [ ] "Go" for the deploy itself, given separately

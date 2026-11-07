@@ -39,6 +39,12 @@
 | Project memory never contains another project's data | D80 | `loadProjectMemoryRows` scoped by `projectId` | ✅ `apps/agent/test/project-memory.test.ts` |
 | Planned or assumed items are never labelled as confirmed by the user | D80 | label derived from the source table, not a model | ✅ `agent-core/test/project-memory.test.ts` |
 
+| A worker whose lease was taken over cannot write, commit, charge or publish a result | D90 | `Job.fencingToken`, `withJobFence`, fenced `setJobStatus`/`renewJobLease` | ✅ `apps/agent/test/chaos/worker-chaos.test.ts` (zombie), `turn-idempotency.test.ts` |
+| A job's turn is executed, replied to and billed at most once, even after a crash between commit and ack | D90 | `TurnRecord`, `replayCommittedTurn`, `adoptCommitIfPresent` | ✅ chaos kill-after-commit, `turn-idempotency.test.ts` |
+| The same usage event cannot be charged twice | D90 | unique `BillingEntry(jobId, fencingToken, sequence)` in the balance transaction | ✅ `turn-idempotency.test.ts` |
+| No platform credential is written into a workspace or uploaded to the sandbox | D91 | `keepPlatformEnvOutOfWorkspace`, `isUploadExcludedFile` | ✅ `apps/agent/test/v0/secrets-live.test.ts` (opt-in), `package-policy`-independent |
+| Package installs in a sandbox go through an allowlisting registry proxy, whatever command asks | D92 | supervisor `startPackageProxy`, registry env | 🟡 holds for package-manager config; an explicit `--registry` flag and a direct fetch bypass it (`dependency-policy-live.test.ts`, 2 failing by design) |
+
 ## State & events (V1)
 
 | Invariant | Source | Enforced by | Status |

@@ -2953,6 +2953,82 @@ probe shows MMDS returning anything other than the token-gated 401.
 
 ---
 
+## Decision 90: A job turn is idempotent, every write is fenced by a token, and charges go through a unique ledger ✅ ACTIVE _(2026-11-08, target: V3 job runtime, billing; user-authorised)_
+
+**Decision:** `Job.fencingToken` increases on every claim. Lease renewal, status changes, message
+writes, the turn commit, completion and every usage charge validate the current token, either by a
+conditional update or inside a transaction that share-locks the job row; a stale worker gets
+`StaleLeaseError`, stops, and publishes nothing. `TurnRecord` (unique per job, so the job id is the
+turn's idempotency key) records `STARTED`, `COMMITTED` and `COMPLETED`, plus the worktree HEAD at
+the start. A replay finds a committed turn and returns its stored result without calling the model,
+writing replies or billing; a crash between the git commit and the record is recognised from HEAD
+having moved to an `agent:` commit. `BillingEntry` is append-only with a unique key on job, token and
+sequence, written in the same transaction as the balance and session totals. Two additive migrations.
+
+**Why:** chaos tests showed a killed-after-commit turn replayed and billed twice (540000 vs 270000
+credits) and a resumed stale worker billing again. Both came from missing fencing, not from one bad
+call site.
+
+**What we gave up:**
+- No pre-hold of credits: spend is still consumed per usage event, so there is nothing to
+  "reconcile" beyond comparing the ledger with the balance.
+- A replayed turn skips the post-commit tail except the merge; the original merge message and any
+  verification result lost in the crash are not reconstructed (an adopted commit assumes
+  `completed` and "not verified").
+- The git commit itself is not covered by the DB lock, so a worker that loses its lease between the
+  fence check and the commit can still leave one commit.
+- The API's own conversation path has a separate billing handler that was not changed.
+
+**Revisit when:** a second billing path appears, credits need real pre-holds (D45), or turn commits
+need to be atomic with the fence.
+
+---
+
+## Decision 91: Platform credentials never live inside a workspace ✅ ACTIVE _(2026-11-08, target: V3 sandbox boundary; user-authorised)_
+
+**Decision:** the platform stops writing `.env.local` into project worktrees (agent worker and API).
+A project's dev server receives platform environment variables through its process environment at
+spawn, as it already did. Platform-owned lines left by older sessions are removed from `.env.local`
+and `.env` at job start; a user's own variables stay. Files named `.env` or `.env.*` (except
+`.env.example`) are never uploaded to E2B.
+
+**Why:** a `read_file` deny-list does not protect a file the model can `cat`. The boundary has to be
+"the secret is not there", for every execution tool.
+
+**What we gave up:** builds run by the worker no longer see platform runtime variables through a file;
+a dev server already running does not pick up a newly provisioned database until it restarts; the
+`local` provider still lets a command read any host path it can name, because it is not a boundary.
+
+**Revisit when:** generated apps need build-time platform variables, or the `local` provider is
+given real isolation.
+
+---
+
+## Decision 92: Package installs are governed by a registry policy proxy, not by parsing commands ✅ ACTIVE _(2026-11-08, target: V3 dependency policy; user-authorised, partly met)_
+
+**Decision:** the supervisor runs a registry proxy and points every package manager at it through
+environment variables that win over project and user config (npm, pnpm, yarn, bun, corepack). The
+proxy serves only packages on `deps.allow.json` plus those their manifests declare as dependencies
+(git, URL and file dependencies are not followed), refuses search, publish and anything else, fails
+closed on an empty allowlist, and rewrites tarball URLs through itself. The existing command check in
+the bash tool stays as an early, clearer error and is not the policy.
+
+**Why:** adding a pattern per command (`yarn add`, `npx`, `sh -c`) is endless; the registry is the one
+place all of them go through.
+
+**What we gave up:**
+- It is not a network boundary. An explicit `--registry=<real registry>` flag, or a direct fetch,
+  still reaches the registry on both providers, because E2B's egress allowlist contains it and a
+  process with `sudo` can ignore an in-sandbox proxy. This part of the acceptance is not met.
+- No lockfile or version validation. Packages an approved package depends on are allowed, so an
+  approved package's dependency can be requested directly.
+
+**Revisit when:** the platform has a public API host (then serve the proxy from there and cut the
+sandbox's egress to it) or a custom E2B template exists (proxy as another uid, uid-scoped egress, no
+`sudo`).
+
+---
+
 ## Open — not yet decided
 
 These block work when they're reached. Each needs an entry above before the relevant slice starts.

@@ -3,7 +3,7 @@
 > **Goal:** move execution off your laptop. The agent runs inside a disposable, isolated cloud
 > sandbox, one per project, for many users, in parallel.
 >
-> **Status:** 🟡 local path + E2B adapter wired · NOT COMPLETE: 4 FAIL, 1 BLOCKED, deployed acceptance NOT TESTED (see the acceptance matrix) · **Depends on:** [V2](./V2_ISOLATION_AND_CONTROL.md)
+> **Status:** 🟡 local path + E2B adapter wired · NOT COMPLETE: 2 FAIL (package registry at the network layer), 1 BLOCKED, deployed acceptance NOT TESTED (see the acceptance matrix) · **Depends on:** [V2](./V2_ISOLATION_AND_CONTROL.md)
 >
 > **Run locally:** `bun run infra:up` → fill `.env` from `.env.example` (set `EXECUTION_MODE=sandboxed`,
 > `SANDBOX_PROVIDER=local|e2b`) → `bun run db:migrate` → `bun run dev:v3` (api + web + agent worker).
@@ -267,7 +267,7 @@ sandbox ─events─► worker ─┬─pub/sub──► API ──SSE──► 
 
 - [ ] All six acceptance steps, on the deployed environment.
 - [ ] Deliberate tenancy probe: as user B, call every route with user A's ids. Every one 404s. _(PARTIAL 2026-11-08: passes in the tested scope, gaps listed in the [matrix](#v3-acceptance-matrix); not complete.)_
-- [ ] Chaos: kill a worker, kill a sandbox, kill Redis. Confirm each degrades rather than corrupts. _(Run 2026-11-08: sandbox kill, worker kill mid-run and Redis outages pass; **kill after commit and expired-lease resume FAIL**; see the [matrix](#v3-acceptance-matrix).)_
+- [ ] Chaos: kill a worker, kill a sandbox, kill Redis. Confirm each degrades rather than corrupts. _(Run 2026-11-08: sandbox kill, worker kill mid-run, kill after commit, expired-lease resume and Redis outages all pass after the fencing and idempotency fixes; blueprint-run recovery, SSE and Postgres outages are not tested; see the [matrix](#v3-acceptance-matrix).)_
 - [ ] **Boundary probe** _(partial 2026-11-08: provider contract test passes on `local` and `e2b`, agent-core has no `node:fs` import, and the V0 security suite ran on both; the live-model V0 acceptance run is BLOCKED by 402 responses from both model accounts)_: run the V0 acceptance test against `SANDBOX=local`, then `SANDBOX=e2b`,
       changing nothing but the env var. Then `grep -r "node:fs" packages/agent-core` — it must be
       empty ([D22](../DECISIONS.md#decision-22-the-sandbox-boundary-is-an-http-contract-not-a-typescript-interface--active-target-v3-shapes-v0)).
@@ -277,10 +277,10 @@ sandbox ─events─► worker ─┬─pub/sub──► API ──SSE──► 
 
 ## V3 acceptance matrix
 
-> **V3 is NOT complete.** States: **PASS** (ran, passed, evidence below) · **FAIL** (ran, failed) ·
+> **V3 is NOT complete** (updated after the four authorised fixes: 2 FAIL remain, both network-layer package-registry cases; 1 BLOCKED; deployed acceptance NOT TESTED). States: **PASS** (ran, passed, evidence below) · **FAIL** (ran, failed) ·
 > **BLOCKED** (cannot run, reason given) · **NOT TESTED**. "PASS" is always for the scope in the
-> Evidence column, nothing wider. Written 2026-11-08 on the final tree: `bun run test` 1418 pass /
-> 51 skipped (opt-in live suites) / 0 fail, `bun run check-types` 28/28. Live suites are opt-in:
+> Evidence column, nothing wider. Written 2026-11-08 on the final tree: `bun run test` 1430 pass /
+> 92 skipped (opt-in live suites) / 0 fail, `bun run check-types` 28/28; `bun run chaos` 11 tests; `V0_LIVE=1` suite 58 tests, 4 fail. Live suites are opt-in:
 > `bun run chaos` and `V0_LIVE=1 bun run v0:live` (both in `apps/agent`), `V0_LIVE_MODEL=1` for the
 > model run. Chaos runs use a dedicated `appwright_chaos` database, kept for inspection; raw
 > evidence JSON is in `apps/agent/test/chaos/results/`. Plan for the deployed half:
@@ -299,8 +299,8 @@ sandbox ─events─► worker ─┬─pub/sub──► API ──SSE──► 
 | Tenancy: public routers | PASS (scope) | `public-routers.test.ts`: login wrong password = unknown user (same status and body); auth routes reject missing, garbage and `alg=none` tokens; preview 404s unknown, truncated and altered tokens; gateway 401/403 and token scoping and rotation; webhook invalid headers 400 and real project = nonexistent project; Vercel callback rejects no code, forged, tampered and expired state |
 | Tenancy: remaining gaps | NOT TESTED | Vercel deployment id (remote id, no local entity, placeholder used); valid-state Vercel callback; Razorpay webhook with a valid signature; SSE stream contents; unknown-user login skips password hashing (a timing difference, read in code, not measured). **Do not call tenancy complete.** |
 | Path restrictions | PASS | `apps/agent/test/v0/security-live.test.ts`, both providers: `..`, absolute paths and a planted symlink refused by the sandbox; `read_file`/`write_file` deny `.env`, `.git/`, `id_rsa`, `*.pem` spellings |
-| Deny-list holds through `bash` | **FAIL** | Both providers: `cat .env.local` and `sh -c "cat .env*"` return the file's contents to the model (D15 violation) |
-| Dependency allowlist | **FAIL** | Both providers: refused `npm install`, `npm i --save`, `bun add`, `pnpm add`; **not** refused: `yarn add`, `sh -c "npm install …"`, `npx`, `bunx`, `npm install react --registry=…` |
+| Platform credentials unreachable from sandbox processes | PASS (scope) | `apps/agent/test/v0/secrets-live.test.ts`, 7 tests, real project with a real gateway token (non-vacuity asserted). Fix: the platform no longer writes `.env.local` into workspaces (the dev server gets env through its process environment), legacy platform lines are scrubbed, and `.env*` is never uploaded to E2B ([D91](../DECISIONS.md)). Tried via `cat`, `sh`, `bash`, Node, Python, a symlink, recursive grep, `/proc/self/environ` and the file tools: no secret value visible on `local` or `e2b`. Mutation check: without the scrub, 3 tests fail. Limits: `local` shares the host filesystem, so a path the model already knows outside the workspace is still readable; platform secrets still exist in the DB and in worker and API process environments |
+| Dependency allowlist | **PARTIAL** | Registry policy proxy in the supervisor ([D92](../DECISIONS.md)); `dependency-policy-live.test.ts` (outcome-based, real unapproved package `is-number`, approved `zod` as a control, workspace reset per attempt) and `package-policy.test.ts` (8 tests, fake upstream). **PASS** on both providers: approved install works; `npm install`, `npm i --save`, `yarn add` (e2b), `pnpm add` (local), `bun add` and `bunx` (local), `npx`, `sh -c`, nested shells in another directory, and a project `.npmrc` naming another registry are all refused by the proxy; the bash tool path too. **FAIL** on both: an explicit `--registry=<real registry>` flag installs an unapproved package, and the registry can be fetched directly (`curl`), because E2B's egress allowlist includes the registry and an in-sandbox proxy cannot be a boundary against a process with `sudo`. Not done: lockfile and version validation; packages that approved packages depend on are allowed. Closing the gap needs an out-of-sandbox proxy or a custom E2B template (see the deploy plan) |
 | Process execution limits | PASS | Both providers: `sleep 60` with a 2 s timeout returns in under 20 s with non-zero exit; a 2 MB output flood is capped below 16 KB in the tool result |
 | Credential isolation | PASS | Both providers: `env` inside the sandbox shows neither a canary nor the value of any host variable named like KEY/SECRET/TOKEN/PASSWORD/DATABASE_URL/REDIS_URL (compared in memory, never printed) |
 | E2B host filesystem and user | PASS | A host-only file is unreadable inside the sandbox; commands run as non-root |
@@ -311,14 +311,15 @@ sandbox ─events─► worker ─┬─pub/sub──► API ──SSE──► 
 | Scenario | State | Evidence |
 |---|---|---|
 | Kill -9 during execution | PASS | Lease reaped and job requeued 12.6 s after the kill, terminal 13.2 s after; `retryCount` 1; one reply, one commit; credits spent identical to an undisturbed run (270000); retry found the workspace `intact` |
-| Kill -9 after the turn commit, before the ack | **FAIL** | Precondition verified (job `RUNNING`, commit present). After recovery: 2 replies instead of 1, credits 540000 vs 270000, session cost $0.54 vs $0.27. No idempotency key on a committed turn; the replay finds nothing to commit (still 1 commit) but is billed |
-| Expired-lease worker resumes (SIGSTOP/SIGCONT) | **FAIL** | Preconditions verified (stalled while `RUNNING`; taken over by `w2`). After `SIGCONT` the old worker re-ran and billed again: credits 540000 vs 270000. Reply count stayed 1 (cause not investigated). `renewJobLease` ignores a no-match result and `setJobStatus` is unguarded, so nothing fences the old worker |
+| Kill -9 after the turn commit, before the ack | PASS (fixed) | Was FAIL (2 replies, credits 540000 vs 270000). Now: exactly 1 reply, 270000 credits, 1 commit; the recovered job logs `replayed a committed turn without re-executing or re-billing it`. `turn-idempotency.test.ts`: replaying a committed turn 3 times adds no message, ledger row or commit; a crash between the git commit and the turn record is detected from the worktree and adopted. Evidence: `chaos/results/2026-11-07T20-18-37-296Z` (after) vs `2026-11-07T19-55-17-388Z` (before) |
+| Expired-lease worker resumes (SIGSTOP/SIGCONT) | PASS (fixed) | Was FAIL. Now: the old worker resumes, every write is rejected by the fencing token (`worker lost the job lease; it did not acknowledge or publish a result`), credits stay 270000, owner stays `w2`. `turn-idempotency.test.ts`: a stale token cannot pass the fence or be charged; the ledger refuses a duplicate usage event (unique key) |
 | Unrelated run during a worker death | PASS | Finished 1.1 s after the kill, once, correctly billed, while the dead worker's job was still `RUNNING` under its lease |
 | Checkpoint persistence | PASS (scope) | The turn's git commit survived the kill. Not tested: the remote restore path (`CHECKPOINT_REMOTE_URL`) |
+| Credit reservation reconciliation | NOT IMPLEMENTED | There is no reservation or seat hold: credits are consumed per usage event. What exists is the append-only ledger (`BillingEntry`, unique on job, fencing token and sequence) written in the same transaction as the balance change and the fence check, plus `ledgerTotalForJob` to reconcile a job's charges against the balance. A pre-hold model (D45) remains design only |
 | Redis down for the whole run | PASS | Job completed from Postgres alone: `SUCCEEDED`, 1 reply, 1 commit |
 | Redis killed mid-run, restarted 6 s later | PASS | `SUCCEEDED`, `retryCount` 0, 1 reply, billing equal to control; 15 Redis-related log lines |
 | New job after Redis returns | PASS | Completed normally |
-| API policy during a Redis outage | PASS | `apps/api/test/chaos/redis-policy.test.ts`: login still answers 401 (fails open); gateway answers 503 `RATE_LIMIT_UNAVAILABLE` (fails closed); both recover without restart |
+| API policy during a Redis outage | PASS (1 intermittent failure) | `apps/api/test/chaos/redis-policy.test.ts`: login still answers 401 (fails open, 173 ms measured), gateway answers 503 `RATE_LIMIT_UNAVAILABLE` (fails closed, 1.1 s), both recover. Once in 5 runs, immediately after other Redis restarts, a request exceeded my 5 s timeout; not reproduced in 3 isolated runs. Timeout now 30 s and latency is logged |
 | Kill an E2B sandbox | PASS | `e2b-chaos-live.test.ts`: next call rejects with an Error in under 20 s; another sandbox keeps working |
 | Blueprint `Run`/`Task` recovery under process kill | NOT TESTED | Covered only by existing in-process tests (`apps/orchestrator/test`); fenced task attempts exist but were not killed |
 | SSE clients across a Redis outage; Postgres outage | NOT TESTED | |
@@ -332,17 +333,16 @@ exhausted` identically in control and chaos runs; the measured effects are unaff
 | Item | State | Evidence |
 |---|---|---|
 | Provider contract on `local` and `e2b` | PASS | `provider-contract.test.ts`, 5 tests, both variants plus the `node:fs` import ban on agent-core |
-| V0 acceptance (two chained tool calls, unattended) on both providers | **BLOCKED** | `apps/agent/test/v0/acceptance-live.test.ts` is ready. Gemini returns HTTP 402 (prepaid credits depleted) and DeepSeek returns 402 (insufficient balance). Tokens consumed: 0, cost $0.00, against a pre-stated estimate of about 60k input and 2k output tokens per run (about $0.04 for two runs, hard cap $0.10). Needs a funded key |
+| V0 acceptance (two chained tool calls, unattended) on both providers | **BLOCKED** | `acceptance-live.test.ts` is ready and was re-run on 2026-11-08 under your authorisation (estimate about $0.04, hard cap $0.10, one attempt per provider, no retries). Gemini returned HTTP 402 (prepaid credits depleted), DeepSeek returned 402 (insufficient balance), both before any model turn. Tokens consumed 0, cost $0.00. Tool-execution and provider-specific results cannot be recorded until a funded key is configured locally |
 | Acceptance steps 1 to 6 on a deployed URL | NOT TESTED | Plan only, awaiting approval: [V3_DEPLOY_ACCEPTANCE_PLAN.md](./V3_DEPLOY_ACCEPTANCE_PLAN.md) |
 
 ### What blocks calling V3 done
 
-FAIL: deny-list through `bash`, dependency allowlist bypasses, replay after commit, expired-lease
-fencing. BLOCKED: live-model V0 acceptance. NOT TESTED: deployed acceptance, remaining tenancy
-gaps, blueprint-run recovery. Incident noted: an earlier draft of the allowlist test used a
-package name that exists on npm; the local provider ran `bunx` on the host and cached npm's inert
-`0.0.1-security` placeholder (no scripts, no binary). It was deleted and the test now uses random
-names that cannot exist.
+- **FAIL, network layer:** an explicit `--registry` flag and a direct fetch bypass the package policy on both providers. Needs an out-of-sandbox registry proxy (an authenticated API route, with the sandbox's egress allowlist reduced to that host) or a custom E2B template (proxy as another uid, uid-scoped egress rules, no `sudo`). Both need infrastructure and a decision.
+- **BLOCKED:** live-model V0 acceptance (no funded model key).
+- **NOT TESTED:** deployed acceptance, remaining tenancy gaps, blueprint-run recovery, SSE and Postgres outages, lockfile and version validation.
+- **Fixed with evidence:** replay and double billing, lease fencing, platform secrets reachable from shell. Fixed in `c453991`, `f0736af`, `7164e63`; the registry proxy is `dae086f`.
+- **Changes to know about:** two additive migrations (`20261108120000_add_job_fencing_turn_record_billing_ledger`, `20261108121000_add_turn_record_base_sha`) applied to the dev and chaos databases; host-side builds no longer see platform runtime env through a `.env.local` file (the dev server still gets it through its process environment); after provisioning a project database a running dev server needs a restart to see it; `@repo/sandbox` takes an optional `packageAllowlist`, which the agent worker passes from `@repo/contracts`. Incident noted earlier: an allowlist test once ran a real npm package name on the host (inert placeholder, removed); tests now use `is-number` only inside sandboxes where installs are policy-checked, and random names elsewhere.
 
 ---
 

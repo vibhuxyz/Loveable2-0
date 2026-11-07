@@ -88,9 +88,59 @@ You approved the remaining V3 work with conditions. Outcome, all evidence in the
 - **Polluted my own test database:** preserved queued jobs from earlier runs were claimed by later workers. Stale jobs are now cancelled (rows kept) at the start of each run.
 - **Tried to read secret values twice** (blocked both times); I used presence and length, and in-memory comparison, instead.
 
-## Homework and next session (updated)
+## Homework and next session (superseded by the fixes below)
 
 - Decide on the four FAILs: they touch billing and the tool guards. Fixes I would propose: an idempotency key per turn and a fence on `renewJobLease` / `setJobStatus` (guard on `workerId`, stop the worker when the renewal matches no row), a deny-list check on `bash` argv, and an allowlist that covers `yarn`, `npx`, `bunx`, `sh -c` and `--registry`. Billing and auth-adjacent logic is on the "ask first" list, so none of this was changed.
 - Supply a funded model key, then run `V0_LIVE_MODEL=1 V0_MODEL=<model> bun test apps/agent/test/v0/acceptance-live.test.ts`.
 - Decide whether to approve the deploy plan (it also needs the Dockerfiles built locally first).
 - Still open from earlier: V4 Task-DAG reliability measurement (paid eval), the V2 UI walk-through.
+
+## The four authorised fixes (later the same day)
+
+You authorised fixes for the four FAILs, with two rules: fix the boundary, not the symptom, and keep
+the existing architecture. Details in [D90, D91, D92](../DECISIONS.md) and the
+[matrix](../versions/V3_CLOUD_SANDBOX.md#v3-acceptance-matrix).
+
+- **Replay and double billing: fixed.** Kill after commit, then replay: 1 reply, 270000 credits (was
+  540000), 1 commit; replaying a committed turn 3 times adds nothing. Fencing token, `TurnRecord`
+  and a unique-key billing ledger (`c453991`, `f0736af`). Two additive migrations, applied to the dev
+  and chaos databases.
+- **Lease fencing: fixed.** SIGSTOP the worker, let another take over, SIGCONT: the old worker's
+  writes and charges are all rejected and it publishes nothing. Same commits.
+- **Shell reads of secrets: fixed.** The platform no longer writes `.env.local` into workspaces, scrubs
+  legacy copies, and never uploads `.env*` to E2B (`7164e63`). Eight execution paths on both providers
+  recover no secret; the test fails when the scrub is removed.
+- **Dependency allowlist: partly fixed.** A registry policy proxy in the supervisor governs every
+  package manager (`dae086f`). On E2B and locally, all manager and nested-shell attempts and a
+  project `.npmrc` override are refused and an approved package still installs. Still failing on both
+  providers: an explicit `--registry` flag and a direct registry fetch. Closing that needs
+  infrastructure (an out-of-sandbox proxy or a custom E2B template); I did not add a command regex
+  for it. No lockfile or version validation.
+- **Live-model V0 acceptance: still blocked.** One attempt per provider as authorised: Gemini 402,
+  DeepSeek 402, tokens 0, cost $0.00 (estimate $0.04, cap $0.10). Nothing to report on tool results or
+  provider-specific behaviour until a funded key is configured locally.
+- **Final state:** `bun run test` 1430 pass / 92 skipped / 0 fail; `check-types` 28/28; chaos 11
+  tests (one intermittent timeout in one of five runs on the API Redis test, not reproduced in three
+  isolated runs); `V0_LIVE=1` suite 58 tests, 4 fail (the two network-layer cases on each provider).
+
+### Mistakes in this part
+
+- **The first fencing design still had a crash window** (the commit log line precedes the
+  `COMMITTED` mark, and my kill fires on that log line). Found by reasoning about the test, fixed by
+  recording the worktree HEAD at turn start and adopting a moved HEAD on replay.
+- **A test that asserted the wrong thing:** my zombie test waited for a "job finished" line a fenced
+  worker rightly never writes; fixed the wait, kept every assertion.
+- **A non-vacuity guard saved the secrets test:** my first project had no real secrets, so the six
+  other tests would have passed meaninglessly. Added a connected integration and a mutation check.
+- **Check pollution:** one bypassed install left a file that failed every later check. Each attempt
+  now starts from a reset workspace, and the check looks only inside the workspace (the local
+  provider shares the host filesystem).
+- **A pnpm bypass was real** and fixed by giving the proxy pnpm's own variables, not by a pattern.
+
+### Homework (updated)
+
+- Configure a funded Gemini or DeepSeek key locally (not in chat or files), then
+  `V0_LIVE_MODEL=1 V0_MODEL=<model> bun test apps/agent/test/v0/acceptance-live.test.ts`.
+- Decide how to close the package-registry network gap: an out-of-sandbox proxy served from the API,
+  or a custom E2B template. Either is infrastructure.
+- Restart a running dev server after provisioning a project database (behaviour change in D91).
