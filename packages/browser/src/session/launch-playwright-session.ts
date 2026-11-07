@@ -1,27 +1,17 @@
-import { chromium, type Browser } from "playwright-core";
 import { attachLiveView, type LiveViewOptions } from "../live";
+import { launchChromium } from "./launch-chromium";
 import { PlaywrightPage } from "./playwright-page";
-import { BrowserUnavailableError, type BrowserSession } from "./types";
-
-const INSTALL_HINT = "Run `bun run --cwd packages/browser install-browser` to download Chromium.";
-
-async function launchChromium(): Promise<Browser> {
-  try {
-    return await chromium.launch({ headless: true });
-  } catch (error) {
-    const reason = error instanceof Error ? error.message.split("\n")[0] : String(error);
-    throw new BrowserUnavailableError(`Cannot launch Chromium: ${reason}. ${INSTALL_HINT}`);
-  }
-}
+import type { BrowserSession } from "./types";
 
 export interface SessionOptions {
   readonly live?: LiveViewOptions;
   readonly reducedMotion?: "reduce" | "no-preference";
+  readonly isHeaded?: boolean;
 }
 
 export async function launchPlaywrightSession(options: SessionOptions = {}): Promise<BrowserSession> {
-  const { live, reducedMotion } = options;
-  const browser = await launchChromium();
+  const { live, reducedMotion, isHeaded } = options;
+  const browser = await launchChromium(isHeaded === undefined ? {} : { isHeaded });
   return {
     async openPage(viewport) {
       const context = await browser.newContext({

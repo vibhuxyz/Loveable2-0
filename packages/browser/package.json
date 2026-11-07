@@ -7,9 +7,12 @@
   "scripts": {
     "check-types": "tsc --noEmit",
     "test": "bun test",
-    "install-browser": "bunx playwright-core install chromium"
+    "install-browser": "bunx playwright-core install chromium",
+    "demo:watch": "bun demo/watch-browser.ts"
   },
   "dependencies": {
+    "@repo/agent-core": "workspace:*",
+    "@repo/tools": "workspace:*",
     "playwright-core": "^1.55.0",
     "zod": "^4.4.3"
   },

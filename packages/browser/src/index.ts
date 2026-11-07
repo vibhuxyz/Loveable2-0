@@ -3,7 +3,23 @@ export type { BrowserCheckOptions, BrowserCheckResult, BrowserRecheck, ChangeRis
 export { formatReport, hasErrors } from "./report";
 export type { ExploreReport, PageShot } from "./explore";
 export type { Finding, FindingKind, FindingSeverity } from "./findings";
-export { launchPlaywrightSession } from "./session";
-export { startAppServer } from "./server";
+export { BrowserUnavailableError, launchPlaywrightSession } from "./session";
+export { createBrowserTools } from "./agent-tools";
+export { BrowserController, checkNavigation, checkSubresource, isInternalHost, resolveBrowserMode } from "./controller";
+export type {
+  ActionRecord,
+  ActionReport,
+  BrowserMode,
+  ConsoleEntry,
+  ControllerOptions,
+  FailureCode,
+  ModeInputs,
+  NetworkEntry,
+  Outcome,
+  ScrollDirection,
+  ScrollState,
+  WaitCondition,
+} from "./controller";
+export { AppServerError, startAppServer } from "./server";
 export type { AppServer } from "./server";
 export type { BrowserPage, BrowserSession } from "./session";
