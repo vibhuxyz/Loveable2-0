@@ -1,0 +1,60 @@
+{
+  "evidence": {
+    "jobStatus": "SUCCEEDED",
+    "retryCount": 0,
+    "workerId": "w1",
+    "error": null,
+    "assistantReplies": 1,
+    "messageCount": 10,
+    "creditsSpent": 270000,
+    "sessionCostUsd": 0.27,
+    "sessionStatus": "IDLE",
+    "agentCommits": 1
+  },
+  "timeline": [
+    {
+      "atMs": 414,
+      "event": "redis stopped before the run"
+    },
+    {
+      "atMs": 563,
+      "event": "seeded redis-down-whole-run job=cmw6tp0l6000326nnzfhgmlt4"
+    },
+    {
+      "atMs": 565,
+      "event": "spawn w1"
+    },
+    {
+      "atMs": 2937,
+      "event": "seeded redis-restart-control job=cmw6tp2f6000726nnqkqncs0u"
+    },
+    {
+      "atMs": 2938,
+      "event": "spawn w-control"
+    },
+    {
+      "atMs": 4326,
+      "event": "seeded redis-restart-mid-run job=cmw6tp3hs000b26nnhkm5evg5"
+    },
+    {
+      "atMs": 4327,
+      "event": "spawn w1"
+    },
+    {
+      "atMs": 5308,
+      "event": "redis stopped mid-run"
+    },
+    {
+      "atMs": 11611,
+      "event": "redis restarted"
+    },
+    {
+      "atMs": 15199,
+      "event": "seeded redis-after-restart job=cmw6tpbvt000f26nn7erl5d4f"
+    },
+    {
+      "atMs": 15200,
+      "event": "spawn w1"
+    }
+  ]
+}

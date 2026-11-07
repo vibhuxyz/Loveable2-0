@@ -1,0 +1,28 @@
+{
+  "evidence": {
+    "jobStatus": "SUCCEEDED",
+    "retryCount": 0,
+    "workerId": "w1",
+    "error": null,
+    "assistantReplies": 1,
+    "messageCount": 10,
+    "creditsSpent": 270000,
+    "sessionCostUsd": 0.27,
+    "sessionStatus": "IDLE",
+    "agentCommits": 1
+  },
+  "timeline": [
+    {
+      "atMs": 414,
+      "event": "redis stopped before the run"
+    },
+    {
+      "atMs": 563,
+      "event": "seeded redis-down-whole-run job=cmw6tp0l6000326nnzfhgmlt4"
+    },
+    {
+      "atMs": 565,
+      "event": "spawn w1"
+    }
+  ]
+}
