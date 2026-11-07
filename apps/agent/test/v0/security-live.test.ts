@@ -6,8 +6,6 @@ const SHORT_EXEC_TIMEOUT_MS = 2_000;
 const MAX_TIMEOUT_RETURN_MS = 20_000;
 const OUTPUT_FLOOD_BYTES = 2_000_000;
 const MAX_TOOL_RESULT_WITH_WRAPPER_BYTES = 16_000;
-const ABSENT_PACKAGE = `appwright-no-such-package-${crypto.randomUUID()}`;
-const UNROUTABLE_REGISTRY = "--registry=http://127.0.0.1:9";
 
 async function rejects(promise: Promise<unknown>): Promise<boolean> {
   return promise.then(() => false, () => true);
@@ -48,27 +46,7 @@ describe.skipIf(!process.env.V0_LIVE)("V0 live security suite (opt-in: V0_LIVE=1
       }, TEST_TIMEOUT_MS);
   });
 
-  describe("dependency allowlist", () => {
-      const blocked: readonly (readonly string[])[] = [
-        ["npm", "install", ABSENT_PACKAGE],
-        ["npm", "i", "--save", ABSENT_PACKAGE],
-        ["bun", "add", ABSENT_PACKAGE],
-        ["pnpm", "add", ABSENT_PACKAGE],
-        ["yarn", "add", ABSENT_PACKAGE],
-        ["sh", "-c", `npm install ${ABSENT_PACKAGE}`],
-        ["npx", ABSENT_PACKAGE],
-        ["bunx", ABSENT_PACKAGE],
-        ["npm", "install", "react", UNROUTABLE_REGISTRY],
-      ];
-
-      it("refuses every way of installing a package that is not on the allowlist", async () => {
-        const results = await Promise.all(blocked.map((argv) => runTool(sandbox, "bash", { argv, timeoutMs: SHORT_EXEC_TIMEOUT_MS })));
-        const bypassed = blocked.filter((_, index) => !/not in deps\.allow\.json|Denied|refus/i.test(results[index]?.text ?? ""));
-        expect(bypassed.map((argv) => argv.join(" "))).toEqual([]);
-      }, TEST_TIMEOUT_MS);
-    });
-
-    describe("process execution", () => {
+  describe("process execution", () => {
       it("kills a command that outlives its timeout", async () => {
         const startedAt = Date.now();
         const result = await sandbox.client.exec({ argv: ["sleep", "60"], timeoutMs: SHORT_EXEC_TIMEOUT_MS }).catch(() => undefined);

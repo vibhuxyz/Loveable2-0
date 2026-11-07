@@ -1,5 +1,12 @@
 import type { Sandbox } from "../client";
 
+export interface SandboxProviderOptions {
+  // Package names the sandbox may install from the registry (plus what they
+  // depend on). Every package manager in the sandbox is pointed at a policy
+  // proxy that refuses anything else. Undefined disables the proxy.
+  packageAllowlist?: readonly string[];
+}
+
 export interface CreateSandboxOptions {
   projectId: string;
   sandboxId?: string;

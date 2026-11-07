@@ -27,6 +27,7 @@ import {
   handleGitCommit,
   handleGitPush,
 } from "./handlers";
+import { startPackageProxy } from "./package-policy";
 import type { SupervisorConfig, SupervisorInstance } from "./types";
 
 async function readBody(req: IncomingMessage): Promise<unknown> {
@@ -55,6 +56,9 @@ function sendError(res: ServerResponse, status: number, code: string, message: s
 export async function startSupervisor(config: SupervisorConfig): Promise<SupervisorInstance> {
   const startTime = Date.now();
   const leaseDuration = config.leaseDurationMs ?? DEFAULT_LEASE_DURATION_MS;
+  const packageProxy = config.packageAllowlist
+    ? await startPackageProxy({ allowedPackages: config.packageAllowlist, upstreamUrl: config.upstreamRegistryUrl })
+    : undefined;
 
   const server = createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", `http://${req.headers.host ?? "localhost"}`);
@@ -78,7 +82,7 @@ export async function startSupervisor(config: SupervisorConfig): Promise<Supervi
 
       if (method === "POST" && pathname === EXEC_ROUTE) {
         const body = ExecRequestSchema.parse(await readBody(req));
-        const result = await handleExec(config.sandboxRoot, body);
+        const result = await handleExec(config.sandboxRoot, body, packageProxy?.url);
         sendJson(res, 200, result);
         return;
       }
@@ -139,6 +143,9 @@ export async function startSupervisor(config: SupervisorConfig): Promise<Supervi
   return {
     port: actualPort,
     baseUrl,
-    stop: () => new Promise<void>((resolveStop) => server.close(() => resolveStop())),
+    stop: async () => {
+      await packageProxy?.stop();
+      await new Promise<void>((resolveStop) => server.close(() => resolveStop()));
+    },
   };
 }

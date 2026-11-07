@@ -1,3 +1,5 @@
+import { registryEnv } from "./package-policy";
+
 // LocalSandboxProvider runs the supervisor in the same process as the
 // worker that spawns it, which means `process.env` here is the worker's
 // own environment — DATABASE_URL, AUTH_SECRET, OPENAI_API_KEY, REDIS_URL.
@@ -17,11 +19,12 @@ const INHERITED_ENV_KEYS = [
 
 export function buildExecEnv(
   requestEnv: Record<string, string> | undefined,
+  registryUrl?: string,
 ): Record<string, string> {
   const base: Record<string, string> = {};
   for (const key of INHERITED_ENV_KEYS) {
     const value = process.env[key];
     if (value !== undefined) base[key] = value;
   }
-  return { ...base, ...requestEnv };
+  return { ...base, ...requestEnv, ...(registryUrl ? registryEnv(registryUrl) : {}) };
 }

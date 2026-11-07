@@ -1,6 +1,7 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { ALLOWED_PACKAGES } from "@repo/contracts";
 import { ALL_TOOLS } from "@repo/tools";
 import { E2BSandboxProvider, LocalSandboxProvider, SandboxRuntime, type SandboxClient, type SandboxProvider } from "@repo/sandbox";
 
@@ -33,7 +34,8 @@ export async function openSandbox(kind: ProviderKind, existingWorkspaceDir?: str
   if (!existingWorkspaceDir) writeWorkspace(workspaceDir);
   const hostCanaryFile = join(mkdtempSync(join(tmpdir(), "v0-host-")), "host-only.txt");
   writeFileSync(hostCanaryFile, `host-file-${CANARY_ENV_VALUE}`);
-  const provider = kind === "e2b" ? new E2BSandboxProvider(NO_WARM_POOL) : new LocalSandboxProvider();
+  const policy = { packageAllowlist: ALLOWED_PACKAGES };
+  const provider = kind === "e2b" ? new E2BSandboxProvider(NO_WARM_POOL, policy) : new LocalSandboxProvider(policy);
   const client = await provider.create({ projectId: `v0-${kind}`, workspaceDir });
   return {
     kind, provider, client, runtime: new SandboxRuntime(client), workspaceDir, hostCanaryFile,

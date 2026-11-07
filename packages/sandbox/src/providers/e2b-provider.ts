@@ -5,7 +5,7 @@ import { WarmPool } from "../pool";
 import { getSupervisorBundle } from "./e2b-bundle";
 import { collectUploadEntries } from "./e2b-upload";
 import { readWarmPoolSize } from "./e2b-warm-size";
-import type { CreateSandboxOptions, SandboxProvider } from "./types";
+import type { CreateSandboxOptions, SandboxProvider, SandboxProviderOptions } from "./types";
 
 const log = createLogger("e2b");
 
@@ -106,7 +106,10 @@ export class E2BSandboxProvider implements SandboxProvider {
   private readonly boxes = new Map<string, E2BSandbox>();
   private readonly pool: WarmPool<WarmBox>;
 
-  constructor(warmPoolSize: number = readWarmPoolSize(process.env.SANDBOX_WARM_POOL_SIZE)) {
+  constructor(
+    warmPoolSize: number = readWarmPoolSize(process.env.SANDBOX_WARM_POOL_SIZE),
+    private readonly options: SandboxProviderOptions = {},
+  ) {
     this.pool = new WarmPool<WarmBox>({
       size: warmPoolSize,
       boot: () => this.bootBox(WARM_BOX_TIMEOUT_MS),
@@ -171,7 +174,11 @@ export class E2BSandboxProvider implements SandboxProvider {
       try {
         await box.commands.run(`node ${SUPERVISOR_PATH}`, {
           ...SUPERVISOR_RUN_OPTS,
-          envs: { SUPERVISOR_PORT: String(SUPERVISOR_PORT), SUPERVISOR_ROOT: WORKSPACE_ROOT },
+          envs: {
+            SUPERVISOR_PORT: String(SUPERVISOR_PORT),
+            SUPERVISOR_ROOT: WORKSPACE_ROOT,
+            ...(this.options.packageAllowlist ? { SUPERVISOR_PACKAGE_ALLOWLIST: JSON.stringify(this.options.packageAllowlist) } : {}),
+          },
         });
       } catch (err) {
         throw commandFailure("E2B supervisor start failed", err, box.sandboxId);

@@ -23,6 +23,7 @@ import { resolveSafePath } from "./fence";
 export async function handleExec(
   sandboxRoot: string,
   req: ExecRequest,
+  registryUrl?: string,
 ): Promise<ExecResponse> {
   const binary = req.argv[0];
   if (!binary) {
@@ -37,7 +38,7 @@ export async function handleExec(
   return new Promise((resolveResult) => {
     const child = spawn(binary, req.argv.slice(1), {
       cwd: effectiveCwd,
-      env: buildExecEnv(req.env),
+      env: buildExecEnv(req.env, registryUrl),
       stdio: ["ignore", "pipe", "pipe"] as const,
     });
 

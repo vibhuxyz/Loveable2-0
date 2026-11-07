@@ -51,7 +51,8 @@ export {
   E2BSandboxProvider,
   createSandboxProviderFromEnv,
 } from "./providers";
-export type { CreateSandboxOptions, SandboxProvider } from "./providers";
+export type { CreateSandboxOptions, SandboxProvider, SandboxProviderOptions } from "./providers";
+export { PackagePolicy, parseRegistryRequest, startPackageProxy, registryEnv, type PackageProxy } from "./supervisor/package-policy";
 
 export { startSupervisor, FenceViolationError, resolveSafePath } from "./supervisor";
 export type { SupervisorConfig, SupervisorInstance } from "./supervisor";

@@ -1,3 +1,4 @@
+import { ALLOWED_PACKAGES } from "@repo/contracts";
 import { createLogger } from "@repo/logger";
 import { createSandboxProviderFromEnv, type SandboxProvider } from "@repo/sandbox";
 import { startHealthServer } from "./health";
@@ -15,7 +16,7 @@ export function startAgentWorker(): {
   poller: Poller;
   stop: () => Promise<void>;
 } {
-  const sandboxProvider = createSandboxProviderFromEnv();
+  const sandboxProvider = createSandboxProviderFromEnv({ packageAllowlist: ALLOWED_PACKAGES });
   const poller = startPoller(sandboxProvider);
 
   log.info("agent worker started, polling for jobs");

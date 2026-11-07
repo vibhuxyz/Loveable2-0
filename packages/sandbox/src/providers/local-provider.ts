@@ -1,9 +1,11 @@
 import { SandboxClient } from "../client";
 import { startSupervisor } from "../supervisor";
 import type { SupervisorInstance } from "../supervisor/types";
-import type { CreateSandboxOptions, SandboxProvider } from "./types";
+import type { CreateSandboxOptions, SandboxProvider, SandboxProviderOptions } from "./types";
 
 export class LocalSandboxProvider implements SandboxProvider {
+  constructor(private readonly options: SandboxProviderOptions = {}) {}
+
   private readonly instances = new Map<string, SupervisorInstance>();
   private readonly wallClockTimers = new Map<string, ReturnType<typeof setTimeout>>();
 
@@ -15,6 +17,7 @@ export class LocalSandboxProvider implements SandboxProvider {
     const supervisor = await startSupervisor({
       port: opts.port ?? 0,
       sandboxRoot: opts.workspaceDir,
+      packageAllowlist: this.options.packageAllowlist,
     });
 
     this.instances.set(sandboxId, supervisor);
