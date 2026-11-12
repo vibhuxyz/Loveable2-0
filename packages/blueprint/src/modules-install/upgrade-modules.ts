@@ -1,5 +1,5 @@
 import type { Runtime } from "@repo/agent-core";
-import { APP_CONFIG_PATH, checksumFiles, formatConfigFile, type ModuleDefinition, type ModuleFile } from "@repo/modules";
+import { APP_CONFIG_PATH, checksumFiles, fillMissingSettings, formatConfigFile, parseConfigFile, type ModuleDefinition, type ModuleFile } from "@repo/modules";
 import { MODULE_DEFINITIONS } from "@repo/modules/library";
 import { readModuleSources } from "@repo/modules/server";
 import { readAppConfig } from "@repo/tools";
@@ -10,7 +10,7 @@ import { ModuleInstallError, installedRecord } from "./install-module";
 
 export type UpgradeOutcome =
   | { id: string; status: "current"; version: string }
-  | { id: string; status: "upgraded"; from: string; to: string; obsoleteFiles: readonly string[] }
+  | { id: string; status: "upgraded"; from: string; to: string; obsoleteFiles: readonly string[]; settingsAdded: readonly string[]; settingsNote?: string }
   | { id: string; status: "ejected"; version: string }
   | { id: string; status: "modified"; version: string; changedFiles: readonly string[] }
   | { id: string; status: "unknown"; version: string };
@@ -43,6 +43,23 @@ async function changedFilesOf(runtime: Runtime, record: InstalledModule): Promis
   return checksumFiles(files) === record.coreChecksum ? [] : record.coreFiles.map((relative) => corePath(record.id, relative));
 }
 
+interface SettingsMigration {
+  readonly added: readonly string[];
+  readonly note?: string;
+}
+
+async function migrateSettings(runtime: Runtime, definition: ModuleDefinition, shipped: ModuleFile, appPath: string): Promise<SettingsMigration> {
+  if (!(await fileExists(runtime, appPath))) return { added: [] };
+  const current = parseConfigFile(await runtime.readFile(appPath));
+  const defaults = parseConfigFile(shipped.content);
+  if (!current.ok || !defaults.ok) return { added: [], note: `${appPath} is not in the canonical settings format; new settings were not added` };
+  const filled = fillMissingSettings(current.parts.value, defaults.parts.value);
+  if (filled.added.length === 0) return { added: [] };
+  if (!definition.settingsSchema.safeParse(filled.value).success) return { added: [], note: `${appPath} does not match the new settings schema; review it` };
+  await runtime.writeFile(appPath, formatConfigFile({ ...current.parts, value: filled.value }));
+  return { added: filled.added };
+}
+
 async function upgradeOne(runtime: Runtime, record: InstalledModule, definition: ModuleDefinition, isEjected: boolean): Promise<{ outcome: UpgradeOutcome; next: InstalledModule }> {
   if (isEjected) return { outcome: { id: record.id, status: "ejected", version: record.version }, next: record };
   const changedFiles = await changedFilesOf(runtime, record);
@@ -53,7 +70,9 @@ async function upgradeOne(runtime: Runtime, record: InstalledModule, definition:
   const next = installedRecord(definition, sources);
   const kept = new Set(next.coreFiles);
   const obsoleteFiles = record.coreFiles.filter((relative) => !kept.has(relative)).map((relative) => corePath(record.id, relative));
-  return { outcome: { id: record.id, status: "upgraded", from: record.version, to: next.version, obsoleteFiles }, next };
+  const settings = await migrateSettings(runtime, definition, sources.config, sources.config.path);
+  const outcome: UpgradeOutcome = { id: record.id, status: "upgraded", from: record.version, to: next.version, obsoleteFiles, settingsAdded: settings.added, ...(settings.note ? { settingsNote: settings.note } : {}) };
+  return { outcome, next };
 }
 
 export async function upgradeModules(options: UpgradeModulesOptions): Promise<readonly UpgradeOutcome[]> {

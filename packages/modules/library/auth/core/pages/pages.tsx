@@ -1,42 +1,39 @@
 import { notFound } from "next/navigation";
-import type { ReactNode } from "react";
-import { ForgotPasswordForm, ResetPasswordForm, SignInForm, SignUpForm } from "../ui";
+import { AuthShell, ForgotPasswordForm, ResetPasswordForm, SignInForm, SignUpForm } from "../ui";
 import { authConfig } from "../settings";
 
-function Centered({ children }: { children: ReactNode }) {
-  return <main className="flex min-h-svh items-center justify-center p-6">{children}</main>;
-}
+const { appearance } = authConfig;
 
 export function SignInPage() {
   return (
-    <Centered>
+    <AuthShell appearance={appearance} mode="sign-in">
       <SignInForm redirectTo={authConfig.afterSignInPath} canResetPassword={authConfig.passwordReset} />
-    </Centered>
+    </AuthShell>
   );
 }
 
 export function SignUpPage() {
   return (
-    <Centered>
+    <AuthShell appearance={appearance} mode="sign-up">
       <SignUpForm redirectTo={authConfig.afterSignInPath} minLength={authConfig.passwordMinLength} />
-    </Centered>
+    </AuthShell>
   );
 }
 
 export function ForgotPasswordPage() {
   if (!authConfig.passwordReset) notFound();
   return (
-    <Centered>
+    <AuthShell appearance={appearance} mode="forgot">
       <ForgotPasswordForm />
-    </Centered>
+    </AuthShell>
   );
 }
 
 export function ResetPasswordPage({ token }: { token: string }) {
   if (!authConfig.passwordReset) notFound();
   return (
-    <Centered>
+    <AuthShell appearance={appearance} mode="reset">
       <ResetPasswordForm token={token} minLength={authConfig.passwordMinLength} />
-    </Centered>
+    </AuthShell>
   );
 }

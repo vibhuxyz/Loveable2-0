@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
 import { z } from "zod";
-import { checksumFiles, mergePackageDependencies, resolveInstallOrder } from "../src";
+import { checksumFiles, fillMissingSettings, mergePackageDependencies, resolveInstallOrder } from "../src";
 import type { ModuleDefinition } from "../src";
 
 function definition(id: ModuleDefinition["manifest"]["id"], requires: ModuleDefinition["manifest"]["requires"]): ModuleDefinition {
@@ -55,5 +55,20 @@ describe("checksumFiles", () => {
     expect(checksumFiles([{ path: "a", content: "1" }, { path: "b", content: "3" }])).not.toBe(first);
     expect(checksumFiles([{ path: "a", content: "1" }, { path: "c", content: "2" }])).not.toBe(first);
     expect(first).toMatch(/^[0-9a-f]{64}$/);
+  });
+});
+
+describe("fillMissingSettings", () => {
+  it("adds only keys the current settings lack, at any depth, and never changes existing values", () => {
+    const current = { a: 1, nested: { keep: "mine" }, list: [1] };
+    const defaults = { a: 9, b: 2, nested: { keep: "default", extra: true }, list: [7, 8], deep: { x: { y: 1 } } };
+    const result = fillMissingSettings(current, defaults);
+    expect(result.value).toEqual({ a: 1, nested: { keep: "mine", extra: true }, list: [1], b: 2, deep: { x: { y: 1 } } });
+    expect([...result.added].sort()).toEqual(["b", "deep", "nested.extra"]);
+  });
+
+  it("returns the current value untouched when nothing is missing", () => {
+    const result = fillMissingSettings({ a: 1 }, { a: 2 });
+    expect(result).toEqual({ value: { a: 1 }, added: [] });
   });
 });

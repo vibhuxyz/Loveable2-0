@@ -84,3 +84,15 @@ phase 2), `installModule`, upgrades by checksum.
 - Dev dependencies added to `@repo/modules`: `mongoose` ^9.11.3 and `bcryptjs` ^3.0.3 (tests only). Generated apps gain
   `bcryptjs` (already on the dependency allowlist; 140 KB on disk including docs, 41 KB of code, server-side only).
 - Tests run with `bun test --isolate` because the suites share one mongoose singleton.
+
+### Auth screens redesign (2026-11-13)
+
+- Two layouts, chosen by the `appearance.layout` setting of the auth module: `centered` (gradient sky with rings, icon tile, inputs
+  with leading icons and a show/hide password toggle, dark button) and `split` (brand headline panel beside an image panel
+  holding the form). `brandName`, `headline`, `tagline`, `imageUrl` (https or a local path) and `imageAlt` are settings, so
+  switching layout and copy is one `update_config` call on `src/modules/auth/config.ts`. Colours and fonts come from `theme.config.ts`.
+- Verified in Chrome on the built app: both layouts, sign-up, sign-in and the local image. A remote image host never answered from
+  this machine, so the image path was shown with a local file in `public/`.
+- Not built: Google, Facebook and Apple buttons (OAuth is not implemented, and a button that does nothing is worse than none).
+- `upgradeModules` now fills settings a new version adds (here `appearance`) from the shipped defaults, validates the result
+  against the module schema, never changes values already set, and reports what it added. Auth is at 1.1.0.

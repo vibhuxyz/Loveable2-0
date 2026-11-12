@@ -13,8 +13,8 @@ export type {
   AppPathLayer,
   EjectedLayers,
 } from "./layout";
-export { checksumFiles, mergePackageDependencies, resolveInstallOrder } from "./install";
-export type { InstallOrderRequest, InstallOrderResult, MergeDependenciesResult, ModuleFile } from "./install";
+export { checksumFiles, fillMissingSettings, mergePackageDependencies, resolveInstallOrder } from "./install";
+export type { FilledSettings, InstallOrderRequest, InstallOrderResult, MergeDependenciesResult, ModuleFile } from "./install";
 export { findModuleSettingsSchema } from "./definition";
 export type { ModuleDefinition } from "./definition";
 export { renderExtendStub } from "./extend";

@@ -102,15 +102,30 @@ describe("installModule", () => {
 const AUTH_VERSION = MODULE_DEFINITIONS.find((definition) => definition.manifest.id === "auth")?.manifest.version ?? "";
 
 describe("upgradeModules", () => {
-  const bumped = MODULE_DEFINITIONS.map((definition) => ({ ...definition, manifest: { ...definition.manifest, version: "1.1.0" } }));
+  const bumped = MODULE_DEFINITIONS.map((definition) => ({ ...definition, manifest: { ...definition.manifest, version: "1.2.0" } }));
 
   test("replaces an unmodified core and records the new version", async () => {
     const { runtime, files } = await moduleProject();
     await installModule({ runtime, moduleId: "auth" });
     const outcomes = await upgradeModules({ runtime, definitions: bumped });
-    expect(outcomes).toEqual([{ id: "auth", status: "upgraded", from: AUTH_VERSION, to: "1.1.0", obsoleteFiles: [] }]);
-    expect(installedModules(files)[0]?.version).toBe("1.1.0");
-    expect(await upgradeModules({ runtime, definitions: bumped })).toEqual([{ id: "auth", status: "current", version: "1.1.0" }]);
+    expect(outcomes).toEqual([{ id: "auth", status: "upgraded", from: AUTH_VERSION, to: "1.2.0", obsoleteFiles: [], settingsAdded: [] }]);
+    expect(installedModules(files)[0]?.version).toBe("1.2.0");
+    expect(await upgradeModules({ runtime, definitions: bumped })).toEqual([{ id: "auth", status: "current", version: "1.2.0" }]);
+  }, 30_000);
+
+  test("adds settings introduced by a new version without changing the ones already set", async () => {
+    const { runtime, files } = await moduleProject();
+    await installModule({ runtime, moduleId: "auth" });
+    const settingsPath = "src/modules/auth/config.ts";
+    const parsed = parseConfigFile(files.get(settingsPath) ?? "");
+    if (!parsed.ok) throw new Error(parsed.reason);
+    const { appearance: _removed, ...oldSettings } = parsed.parts.value as Record<string, unknown>;
+    files.set(settingsPath, formatConfigFile({ ...parsed.parts, value: { ...oldSettings, sessionDays: 7 } as never }));
+    const outcomes = await upgradeModules({ runtime, definitions: bumped });
+    expect(outcomes[0]).toMatchObject({ status: "upgraded", settingsAdded: ["appearance"] });
+    const after = parseConfigFile(files.get(settingsPath) ?? "");
+    expect(after.ok && (after.parts.value as { sessionDays: number }).sessionDays).toBe(7);
+    expect(after.ok && (after.parts.value as { appearance: { layout: string } }).appearance.layout).toBe("centered");
   }, 30_000);
 
   test("reports a modified core and leaves it alone", async () => {

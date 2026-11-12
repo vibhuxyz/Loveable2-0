@@ -1,4 +1,4 @@
-export { assertCan, can, listScope, type ResourceRef } from "./access";
+export { assertCan, can, decideAccess, listScope, type AccessDecision, type ResourceRef } from "./access";
 export { evaluateAccess, listScopeFor, type ListScope } from "./evaluate-access";
 export { requireRole } from "./require-role";
 export { rbacConfig } from "./settings";

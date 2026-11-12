@@ -8,5 +8,12 @@ export default {
   "sessionDays": 30,
   "passwordMinLength": 10,
   "defaultRole": "customer",
-  "afterSignInPath": "/"
+  "afterSignInPath": "/",
+  "appearance": {
+    "layout": "centered",
+    "brandName": "Your site",
+    "headline": "Welcome back",
+    "tagline": "Sign in to pick up where you left off.",
+    "imageAlt": ""
+  }
 } satisfies AuthConfig;
