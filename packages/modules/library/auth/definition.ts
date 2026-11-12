@@ -4,7 +4,7 @@ import { AuthConfigSchema } from "./core/schema";
 export const authDefinition: ModuleDefinition = {
   manifest: {
     id: "auth",
-    version: "1.1.0",
+    version: "1.2.0",
     title: "Authentication",
     requires: [],
     provides: {

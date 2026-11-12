@@ -32,7 +32,7 @@ function resultOf(order: OrderRecord & { _id: unknown }): CheckoutResult {
 
 async function replayExisting(existing: OrderRecord & { _id: unknown }, requestHash: string): Promise<CheckoutResult> {
   if (existing.requestHash !== requestHash) throw new HttpError(409, "IDEMPOTENCY_CONFLICT", "This Idempotency-Key was already used for a different checkout");
-  if (existing.status === "failed") throw new HttpError(502, "PAYMENT_GATEWAY_REJECTED", "This checkout could not be started. Try again with a new Idempotency-Key.");
+  if (existing.status === "failed") throw new HttpError(502, "GATEWAY_REJECTED", "This checkout could not be started. Try again with a new Idempotency-Key.");
   if (!existing.providerOrderId) throw new HttpError(409, "REQUEST_IN_PROGRESS", "This checkout is still being set up");
   return resultOf(existing);
 }
@@ -72,7 +72,7 @@ export async function createCheckout(user: AuthUser, input: CheckoutInput): Prom
   try {
     const provider = await createProviderOrder({ amountMinor, currency: paymentsConfig.currency, receipt: orderId, idempotencyKey: `order-${orderId}` });
     if (provider.amountMinor !== String(amountMinor) || provider.currency !== paymentsConfig.currency) {
-      throw new HttpError(502, "PAYMENT_GATEWAY_INVALID_RESPONSE", "The payment service returned a different amount");
+      throw new HttpError(502, "GATEWAY_INVALID_RESPONSE", "The payment service returned a different amount");
     }
     await PaymentOrderModel.updateOne({ _id: orderId }, { $set: { providerOrderId: provider.orderId, providerKeyId: provider.keyId } });
     return { orderId, providerOrderId: provider.orderId, keyId: provider.keyId, amountMinor: String(amountMinor), currency: paymentsConfig.currency };

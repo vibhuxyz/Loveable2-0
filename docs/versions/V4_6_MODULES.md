@@ -147,3 +147,31 @@ phase 2), `installModule`, upgrades by checksum.
   needs more infrastructure), and the `CheckoutButton` that opens Razorpay's `checkout.js` was typechecked but never opened in a
   browser. Subscriptions, refunds and multi-item carts are not built. CRUD is now 1.1.0 (a server-side read for prices).
 - `installModule` over an older CRUD refreshed it first, exercised on the proof app.
+
+## Phase 5: images (built 2026-11-13)
+
+- `library/images` (requires auth and RBAC). Settings: provider (`cloudinary`), upload limits (`maxBytes` up to the platform's 10 MiB,
+  allowed types), who may upload and delete (the RBAC entry grammar, so it is a permission, not code), and named slots
+  (`hero`, `product`, `avatar` shipped), each with an aspect ratio, a list of widths, a `sizes` attribute and a format (AVIF or WebP).
+- `POST /api/images/upload` checks, in order: same origin, the upload right, the body size while reading (a lying
+  `Content-Length` does not help), the slot, the declared type, and the file's own signature (JPEG, PNG, WebP). Only then does it
+  send the file to the platform's Cloudinary route with an Idempotency-Key derived from user, slot and content, so the same file
+  stored twice is one record. The `onImageUploaded` hook runs after saving. Platform failures come back as `GATEWAY_*` errors.
+- `AppImage` renders `srcset` with one Cloudinary transformation per width (format, quality, fill crop in the slot's ratio, and a
+  focal point as gravity coordinates), `sizes`, intrinsic `width` and `height`, `decoding="async"`, lazy loading (eager and high
+  priority with `priority`) and `object-position`. URLs on other hosts are left untouched with no `srcset`. The admin screen
+  (`/admin/images`) is built from Card, Select, Input, Button, Badge, Skeleton and Dialog.
+- The platform's gateway client moved into auth's public API (`callGateway`) so payments and images share it (auth 1.2.0,
+  payments 1.0.1; the error codes are now `GATEWAY_*`).
+- **Evidence:** 19 tests against real Mongo and the gateway mock; a guard test that no module's `ui/` folder imports server-only
+  code. On a real Next server (Node): a 70-byte PNG got 201; a 6 MB PNG 413; a declared PDF 415; text posing as PNG 422; an unknown
+  slot 400; a customer 403; anonymous 401; the same file twice left one record. In Chrome the product images measured 4:3
+  (ratio 1.333); after one `update_config` call on `src/modules/images/config.ts` that changed exactly one file they measured 1:1
+  (300 by 300, attributes 960 by 960).
+- Found while doing it, all fixed with regression tests: the settings schema rejected the colon in `sizes` media conditions and a
+  64 px avatar width; the gallery (a client component) imported a server-only module through `AppImage` and broke the build;
+  an upgrade left a dropped file behind that no longer compiled. Upgrades now overwrite dropped files with an empty module
+  (there is no delete in `Runtime`) and still report them.
+- **Not built, needs the platform:** deleting the stored file. The platform has no Cloudinary delete route, so deleting an image
+  removes its record only, and the dialog says so. **Not proven:** real Cloudinary delivery of the transformed URLs (the mock
+  returns a URL that does not exist), and uploading through the browser file picker (the upload used `curl`).

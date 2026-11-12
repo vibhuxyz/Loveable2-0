@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import type { Runtime } from "@repo/agent-core";
-import { APP_CONFIG_PATH, formatConfigFile, parseConfigFile } from "@repo/modules";
+import { APP_CONFIG_PATH, checksumFiles, formatConfigFile, parseConfigFile } from "@repo/modules";
 import { MODULE_DEFINITIONS } from "@repo/modules/library";
 import { AppConfigSchema } from "@repo/ui-system/app-config";
 import { ModuleInstallError, deliverPageScaffold, installModule, upgradeModules } from "../src";
@@ -132,16 +132,38 @@ describe("installing over older requirements", () => {
   }, 60_000);
 });
 
+describe("files a new version drops", () => {
+  test("are overwritten with an empty module, so they cannot break the app, and are reported", async () => {
+    const { runtime, files } = await moduleProject();
+    await installModule({ runtime, moduleId: "auth" });
+    const parsed = parseConfigFile(files.get(APP_CONFIG_PATH) ?? "");
+    if (!parsed.ok) throw new Error(parsed.reason);
+    const config = AppConfigSchema.parse(parsed.parts.value);
+    const record = config.modules.find((item) => item.id === "auth");
+    if (!record) throw new Error("auth not installed");
+    const legacyPath = "src/modules/auth/core/legacy.ts";
+    files.set(legacyPath, 'import { gone } from "./removed";\nexport const legacy = gone;\n');
+    const coreFiles = [...record.coreFiles, "legacy.ts"].sort();
+    const checksum = checksumFiles(coreFiles.map((relative) => ({ path: `src/modules/auth/core/${relative}`, content: files.get(`src/modules/auth/core/${relative}`) ?? "" })));
+    const modules = config.modules.map((item) => (item.id === "auth" ? { ...item, coreFiles, coreChecksum: checksum, version: "0.9.0" } : item));
+    files.set(APP_CONFIG_PATH, formatConfigFile({ ...parsed.parts, value: { ...config, modules } }));
+    const outcomes = await upgradeModules({ runtime });
+    expect(outcomes[0]).toMatchObject({ status: "upgraded", obsoleteFiles: [legacyPath] });
+    expect(files.get(legacyPath)).toBe("export {};\n");
+    expect(installedModules(files)[0]?.coreFiles).not.toContain("legacy.ts");
+  }, 60_000);
+});
+
 describe("upgradeModules", () => {
-  const bumped = MODULE_DEFINITIONS.map((definition) => ({ ...definition, manifest: { ...definition.manifest, version: "1.2.0" } }));
+  const bumped = MODULE_DEFINITIONS.map((definition) => ({ ...definition, manifest: { ...definition.manifest, version: "9.9.9" } }));
 
   test("replaces an unmodified core and records the new version", async () => {
     const { runtime, files } = await moduleProject();
     await installModule({ runtime, moduleId: "auth" });
     const outcomes = await upgradeModules({ runtime, definitions: bumped });
-    expect(outcomes).toEqual([{ id: "auth", status: "upgraded", from: AUTH_VERSION, to: "1.2.0", obsoleteFiles: [], settingsAdded: [] }]);
-    expect(installedModules(files)[0]?.version).toBe("1.2.0");
-    expect(await upgradeModules({ runtime, definitions: bumped })).toEqual([{ id: "auth", status: "current", version: "1.2.0" }]);
+    expect(outcomes).toEqual([{ id: "auth", status: "upgraded", from: AUTH_VERSION, to: "9.9.9", obsoleteFiles: [], settingsAdded: [] }]);
+    expect(installedModules(files)[0]?.version).toBe("9.9.9");
+    expect(await upgradeModules({ runtime, definitions: bumped })).toEqual([{ id: "auth", status: "current", version: "9.9.9" }]);
   }, 30_000);
 
   test("adds settings introduced by a new version without changing the ones already set", async () => {

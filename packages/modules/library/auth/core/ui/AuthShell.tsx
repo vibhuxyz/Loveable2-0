@@ -39,7 +39,6 @@ function ImagePanel({ appearance, children }: { appearance: AuthConfig["appearan
     <div className="relative flex min-h-176 items-center justify-center overflow-hidden rounded-3xl bg-linear-to-br from-primary to-foreground p-6">
       {appearance.imageUrl && (
         <>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={appearance.imageUrl} alt={appearance.imageAlt} className="absolute inset-0 size-full object-cover" />
           <div aria-hidden="true" className="absolute inset-0 bg-foreground/40" />
         </>

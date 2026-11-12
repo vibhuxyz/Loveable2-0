@@ -4,7 +4,7 @@ import { PaymentsConfigSchema } from "./core/schema";
 export const paymentsDefinition: ModuleDefinition = {
   manifest: {
     id: "payments",
-    version: "1.0.0",
+    version: "1.0.1",
     title: "Payments",
     requires: ["auth", "crud"],
     provides: {

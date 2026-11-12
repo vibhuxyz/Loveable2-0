@@ -143,7 +143,7 @@ describe("checkout", () => {
     gateway.failNextOrder();
     const failingKey = key();
     const failed = await buy(alice, { itemId: lampId }, failingKey);
-    expect([failed.status, failed.json.error.code]).toEqual([502, "PAYMENT_GATEWAY_REJECTED"]);
+    expect([failed.status, failed.json.error.code]).toEqual([502, "GATEWAY_REJECTED"]);
     expect((await PaymentOrderModel.findOne({ idempotencyKey: failingKey }).lean())?.status).toBe("failed");
     expect((await buy(alice, { itemId: lampId }, failingKey)).status).toBe(502);
     expect((await buy(alice, { itemId: lampId })).status).toBe(201);

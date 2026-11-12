@@ -1,4 +1,4 @@
-import { callGateway } from "./call-gateway";
+import { callGateway } from "@/modules/auth/core";
 import { GatewayOrderResponseSchema, GatewayPaymentStatusSchema, type GatewayOrderResponse, type GatewayPaymentStatus } from "./schemas";
 
 export interface ProviderOrderRequest {

@@ -18,6 +18,7 @@ interface StoredOrder {
 
 export interface MockGateway {
   readonly url: string;
+  readonly uploadRequests: { idempotencyKey: string; mimeType: string; bytes: number }[];
   readonly orderRequests: { idempotencyKey: string; body: unknown }[];
   failNextOrder(): void;
   signPayment(orderId: string, paymentId: string): string;
@@ -32,6 +33,8 @@ export function startMockGateway(port = 0): MockGateway {
   const byKey = new Map<string, StoredOrder>();
   const byId = new Map<string, StoredOrder>();
   const orderRequests: MockGateway["orderRequests"] = [];
+  const uploadRequests: MockGateway["uploadRequests"] = [];
+  const uploads = new Map<string, { publicId: string; bytes: number }>();
   let shouldFailNext = false;
   let counter = 0;
 
@@ -63,6 +66,18 @@ export function startMockGateway(port = 0): MockGateway {
     return json(RuntimePaymentStatusResponseSchema.parse({ ...stored, paymentId: parsed.data.paymentId, status: "captured" }));
   }
 
+  async function uploadImage(request: Request): Promise<Response> {
+    const key = request.headers.get("idempotency-key") ?? "";
+    const body = (await request.json()) as { mimeType?: string; dataBase64?: string };
+    const isValid = ["image/jpeg", "image/png", "image/webp"].includes(body.mimeType ?? "") && /^[A-Za-z0-9+/]+={0,2}$/.test(body.dataBase64 ?? "") && /^[A-Za-z0-9._:-]{8,128}$/.test(key);
+    if (!isValid) return json({ error: { code: "INVALID_UPLOAD" } }, 400);
+    const bytes = Buffer.from(body.dataBase64 ?? "", "base64").length;
+    uploadRequests.push({ idempotencyKey: key, mimeType: body.mimeType ?? "", bytes });
+    const stored = uploads.get(key) ?? { publicId: `mock-image-${uploads.size + 1}`, bytes };
+    uploads.set(key, stored);
+    return json({ status: "uploaded", publicId: stored.publicId, secureUrl: `https://res.cloudinary.com/mock/image/upload/v1/${stored.publicId}.jpg`, bytes: stored.bytes }, 201);
+  }
+
   const server = Bun.serve({
     port,
     async fetch(request) {
@@ -70,6 +85,7 @@ export function startMockGateway(port = 0): MockGateway {
       const path = new URL(request.url).pathname;
       if (request.method === "POST" && path === "/v1/integrations/razorpay/orders") return createOrder(request);
       if (request.method === "POST" && path === "/v1/integrations/razorpay/verify") return verifyPayment(request);
+      if (request.method === "POST" && path === "/v1/integrations/cloudinary/upload") return uploadImage(request);
       return json({ error: { code: "NOT_FOUND" } }, 404);
     },
   });
@@ -77,6 +93,7 @@ export function startMockGateway(port = 0): MockGateway {
   return {
     url: `http://localhost:${server.port}`,
     orderRequests,
+    uploadRequests,
     failNextOrder: () => {
       shouldFailNext = true;
     },

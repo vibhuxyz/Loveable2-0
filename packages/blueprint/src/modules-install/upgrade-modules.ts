@@ -8,6 +8,8 @@ import { deliverFile } from "../patterns/deliver-patterns";
 import { fileExists } from "../patterns/file-exists";
 import { ModuleInstallError, installedRecord } from "./module-record";
 
+const OBSOLETE_FILE_CONTENT = "export {};\n";
+
 export type UpgradeOutcome =
   | { id: string; status: "current"; version: string }
   | { id: string; status: "upgraded"; from: string; to: string; obsoleteFiles: readonly string[]; settingsAdded: readonly string[]; settingsNote?: string }
@@ -71,6 +73,7 @@ async function upgradeOne(runtime: Runtime, record: InstalledModule, definition:
   const next = installedRecord(definition, sources);
   const kept = new Set(next.coreFiles);
   const obsoleteFiles = record.coreFiles.filter((relative) => !kept.has(relative)).map((relative) => corePath(record.id, relative));
+  await Promise.all(obsoleteFiles.map((path) => runtime.writeFile(path, OBSOLETE_FILE_CONTENT)));
   const settings = await migrateSettings(runtime, definition, sources.config, sources.config.path);
   const outcome: UpgradeOutcome = { id: record.id, status: "upgraded", from: record.version, to: next.version, obsoleteFiles, settingsAdded: settings.added, ...(settings.note ? { settingsNote: settings.note } : {}) };
   return { outcome, next };
