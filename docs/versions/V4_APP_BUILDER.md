@@ -587,7 +587,9 @@ See [LEARNING.md → V4](../LEARNING.md#v4--planning-systems).
 
 ## Settled: full-stack ([D14](../DECISIONS.md#decision-14-the-generator-produces-full-stack-apps--active-target-v4-closes-o1))
 
-Appwright generates **Next.js + Prisma + Postgres + Auth.js + API routes + migrations + seed data**.
+Appwright generates **Next.js + Mongoose + MongoDB + API routes + seed data**. Auth in generated apps is
+not built yet and arrives with the V4.6 auth module ([D93](../DECISIONS.md)). The Prisma, Postgres and
+Auth.js stack described in older sections of this file is superseded.
 Not frontend-only with mock data. Everything below assumes that.
 
 ### What full-stack adds, over frontend-only

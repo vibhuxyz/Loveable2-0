@@ -3027,6 +3027,58 @@ place all of them go through.
 sandbox's egress to it) or a custom E2B template exists (proxy as another uid, uid-scoped egress, no
 `sudo`).
 
+## Decision 93: Prebuilt modules have three layers, and the agent edits only settings and hooks ✅ ACTIVE _(2026-11-13, target: V4.6 modules; user-approved 2026-11-13)_
+
+**Decision:** every prebuilt module (sections, auth, RBAC, CRUD, payments, images) is split into
+`core/` (tested code, denied to the agent by the write-fence ([D28](#decision-28-workspace-is-the-only-root--active-target-v0-slice-3), [D30](#decision-30-a-task-declares-what-it-owns-and-what-it-reads--and-that-declaration-is-the-graph--active-target-v4)), replaced only by Appwright through
+a version bump), `config.ts` (one typed settings file, a `satisfies`-checked `.ts`, edited only
+through an `update_config(file, patch)` tool that validates the patch with Zod and returns the exact
+error) and `extend.ts` (named hooks such as `onPaymentSucceeded`, written as normal code). Components
+read settings at runtime; nothing is generated from them, so one change touches one file and no edit
+is overwritten. Settings are enums and token values, never free CSS, about 3-5 per section.
+`eject(moduleOrSection)` unlocks one piece for normal edits and records it in `app.config.ts`. Each
+`core/` carries a version and checksum: an unmodified core can be replaced, an ejected one is reported.
+A module manifest in `packages/modules` declares id, version, settings schema, requires and provides.
+
+**Why:** a typical change ("centre the hero", "charge in USD") becomes one validated value change with
+no model-written code, and tested auth, money and upload code is out of the agent's reach.
+
+**What we gave up:**
+- Generated apps may look alike; art direction, settings and the eject path are the mitigation.
+- Page files read as "render from config" rather than hand-written JSX.
+- Licences of the vendored Aceternity and React Bits effects stay unreviewed ([D84](#decision-84-sections-ship-as-real-code-chosen-by-art-direction-and-browser-findings-get-one-repair)); still a blocker for commercial use.
+
+**Gates:** approving this decision does not approve phase 2 (auth, RBAC) or phase 4 (payments); each
+needs its own approval before it starts. Phase 7 needs a funded model key.
+
+**Revisit when:** phase 1 (`hero.cinematic` as settings) fails its acceptance test.
+
+**Amended 2026-11-13 (phase 1 build):**
+- The locked `sections/` layer is `src/components/patterns/`, where the 23 patterns already deliver. A
+  separate `src/sections/` would have needed a second delivery target and a second import alias, and
+  the settings schema could not be one file shared by the app and by Appwright.
+- Settings for pages live in `src/page-configs/`, not `src/pages/`: Next.js serves every file in
+  `src/pages/` as a Pages Router route.
+- A settings file has one canonical form (`import type { T } from "..."; export default {JSON} satisfies T;`).
+  `update_config` parses it with one anchored pattern and rewrites it whole. A file edited out of that
+  form is refused, not guessed at.
+- Page settings are a keyed record plus an `order` list, not an array of sections. Arrays replace on
+  patch, so an array would force the agent to resend whole sections to change one value.
+- `app.config.ts` holds `siteName` and the `ejected` lists. `eject` is the only tool that changes `ejected`:
+  `update_config` refuses that key, so an unlock is always one explicit, auditable call. A section is ejected
+  by its group directory (for example `hero`), which unlocks every file under it; `shared`, `page` and
+  `effects` cannot be ejected. If `app.config.ts` is missing or corrupt, everything stays locked.
+- `theme.config.ts` holds `radius` and `motionSpeed`. A section setting for either is optional and inherits the
+  theme value. Colours and fonts stay with the existing `applyTheme` pipeline, which generates `theme.css`:
+  driving them from settings needs CSS regeneration, so one change would touch two files and `@repo/tools`
+  would depend on `@repo/blueprint`. Open decision for a later phase.
+- `extend.ts` has one convention: `export const hooks = {} satisfies Partial<XHooks>`, with `XHooks` declared in
+  the module's `core/hooks`. The compiler rejects an undeclared hook name, so no custom parser is needed
+  (`renderExtendStub`). Module `config.ts` schemas are registered through `ModuleDefinition`; the first ones
+  arrive with auth (phase 2), so the installed list is empty today.
+- The locked layers apply only to projects that contain the page renderer (the marker file). Existing
+  generated apps, whose repair flow edits pattern code ([D84](#decision-84-sections-ship-as-real-code-chosen-by-art-direction-and-browser-findings-get-one-repair)), are not fenced.
+
 ---
 
 ## Open — not yet decided

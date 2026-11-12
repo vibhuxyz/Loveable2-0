@@ -110,6 +110,10 @@ and every task verified green before the next started.
 
 **Status (2026-10-18): in progress.** Contracts, DB tables, the deterministic planner core and the requirement + architecture engines (`packages/planner`) are built; the LLM intent classifier, the executor and the UI are not. See [the V4 status table](./versions/V4_APP_BUILDER.md#implementation-status--2026-10-18).
 
+### V4.6 — [details →](./versions/V4_6_MODULES.md)
+
+Prebuilt modules the AI changes by editing settings, not code ([D93](./DECISIONS.md)). **Status:** phases 0 and 1 built (`hero.cinematic` as settings); phase 2 (auth) needs its own approval.
+
 ### V4.5 — [details →](./versions/V4_5_VISUAL_EDITOR.md)
 
 Four properties changed across two components by dragging and typing, submitted once, applied in

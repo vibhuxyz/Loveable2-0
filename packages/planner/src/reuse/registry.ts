@@ -22,7 +22,7 @@ export const REUSE_REGISTRY: readonly ReuseCapability[] = [
     label: "Authentication and protected-route module",
     taskTypes: ["auth", "security"],
     action: "configure",
-    evidence: "Reuse @repo/auth's session/auth mechanism; per-resource authorization rules stay project-specific",
+    evidence: "@repo/auth is Appwright's own Express login and cannot be used inside a generated app; generated auth arrives with the V4.6 auth module (D93), until then it is written per project",
   },
   {
     id: "ui-primitive-library",
