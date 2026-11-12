@@ -101,6 +101,37 @@ describe("installModule", () => {
 
 const AUTH_VERSION = MODULE_DEFINITIONS.find((definition) => definition.manifest.id === "auth")?.manifest.version ?? "";
 
+async function setRecordVersion(files: Map<string, string>, id: string, version: string): Promise<void> {
+  const parsed = parseConfigFile(files.get(APP_CONFIG_PATH) ?? "");
+  if (!parsed.ok) throw new Error(parsed.reason);
+  const config = AppConfigSchema.parse(parsed.parts.value);
+  const modules = config.modules.map((record) => (record.id === id ? { ...record, version } : record));
+  files.set(APP_CONFIG_PATH, formatConfigFile({ ...parsed.parts, value: { ...config, modules } }));
+}
+
+describe("installing over older requirements", () => {
+  test("refreshes an outdated, unmodified required module before installing", async () => {
+    const { runtime, files } = await moduleProject();
+    await installModule({ runtime, moduleId: "rbac" });
+    await setRecordVersion(files, "rbac", "0.9.0");
+    const result = await installModule({ runtime, moduleId: "crud" });
+    expect(result.installed).toEqual(["crud"]);
+    const rbacVersion = MODULE_DEFINITIONS.find((definition) => definition.manifest.id === "rbac")?.manifest.version;
+    expect(installedModules(files).find((record) => record.id === "rbac")?.version).toBe(rbacVersion ?? "");
+    expect(files.has("src/modules/crud/core/handlers/list-records.ts")).toBe(true);
+    expect(files.get("src/app/api/crud/[resource]/route.ts")).toContain("@/modules/crud/core/routes/collection");
+  }, 60_000);
+
+  test("stops with a clear message when the outdated required module was modified", async () => {
+    const { runtime, files } = await moduleProject();
+    await installModule({ runtime, moduleId: "rbac" });
+    await setRecordVersion(files, "rbac", "0.9.0");
+    files.set("src/modules/rbac/core/access.ts", "export const changed = true;\n");
+    await expect(installModule({ runtime, moduleId: "crud" })).rejects.toThrow(/rbac \(modified\) must be upgraded first/);
+    expect(files.has("src/modules/crud/core/schema.ts")).toBe(false);
+  }, 60_000);
+});
+
 describe("upgradeModules", () => {
   const bumped = MODULE_DEFINITIONS.map((definition) => ({ ...definition, manifest: { ...definition.manifest, version: "1.2.0" } }));
 

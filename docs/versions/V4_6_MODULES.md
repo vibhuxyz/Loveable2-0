@@ -96,3 +96,27 @@ phase 2), `installModule`, upgrades by checksum.
 - Not built: Google, Facebook and Apple buttons (OAuth is not implemented, and a button that does nothing is worse than none).
 - `upgradeModules` now fills settings a new version adds (here `appearance`) from the shipped defaults, validates the result
   against the module schema, never changes values already set, and reports what it added. Auth is at 1.1.0.
+
+## Phase 3: CRUD with access rules (built 2026-11-13)
+
+- `library/crud` is a settings-driven runtime engine, not generated code: one resource entry (fields, access, owner field,
+  list columns, search and filter fields, page size) gives a dynamic Mongoose model, Zod validation built from the field
+  settings, `GET/POST /api/crud/[resource]`, `GET/PATCH/DELETE /api/crud/[resource]/[id]` and admin pages
+  (`/admin/[resource]`, `/new`, `/[id]`). The older `@repo/admin-crud` generator is untouched and still serves projects
+  without modules.
+- Access uses the RBAC grammar per verb (roles, `owner`, `public`, `authenticated`) and RBAC's `decideAccess`, so the
+  `canAccess` hook applies. Unknown roles in a resource fail at boot with a message naming the setting. A record hidden by an
+  owner rule answers 404, a rule the user simply lacks answers 403. The owner is stamped from the session and cannot be sent.
+- Lists use keyset pagination (`?limit=&cursor=`, max 100), case-insensitive search that treats regex characters literally,
+  and equality filters only on `filterFields`. Hooks: `onRecordCreated`, `onRecordUpdated`, `onRecordDeleted`.
+- UI is assembled from the shared shadcn primitives (Table, Card, Button, Input, Label, Select, Dialog, Badge, Skeleton);
+  the auth screens were moved onto them too. The boolean field uses a native checkbox because there is no Checkbox primitive.
+- **Evidence:** 14 access tests against real Mongo (every verb for anonymous, customer, owner, other customer and admin on an
+  owner-scoped and a public-read resource; validation; paging covers every record once; search and filter; hooks; schema).
+  In a real Next build, one `update_config` call on `src/modules/crud/config.ts` added a `products` resource. In Chrome the
+  admin list showed the records with paging, a record was created through the form (Select, Input, Button) and appeared
+  first, and the delete confirmation opened as a Dialog.
+- Found while doing it: CRUD needs an RBAC function added in RBAC 1.1.0, and the app had 1.0.0. `installModule` now
+  upgrades outdated, unmodified required modules first, and stops with a clear message if one is modified or ejected.
+  Versions: rbac 1.1.0, crud 1.0.1.
+- Not built: image fields, relations between resources, bulk actions, column sorting.

@@ -3,6 +3,8 @@
 import { KeyRound, LogIn, MailCheck, UserPlus, type LucideIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent, type ReactNode } from "react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { IconField } from "./IconField";
 import { useAuthForm } from "./use-auth-form";
 
@@ -35,7 +37,6 @@ export function AuthForm(props: AuthFormProps) {
   const { state, submit } = useAuthForm(endpoint);
   const [values, setValues] = useState<Record<string, string>>({});
   const Icon = AUTH_ICONS[icon];
-  const isPending = state.status === "pending";
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -47,42 +48,39 @@ export function AuthForm(props: AuthFormProps) {
   }
 
   return (
-    <div className="w-full max-w-md rounded-3xl bg-card/85 p-8 shadow-xl ring-1 ring-border backdrop-blur-md motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 motion-safe:duration-500 sm:p-10">
-      <div className="mx-auto flex size-16 items-center justify-center rounded-2xl bg-card text-foreground shadow-md ring-1 ring-border">
-        <Icon aria-hidden="true" className="size-7" />
-      </div>
-      <h1 className="mt-6 text-center text-3xl font-semibold tracking-tight text-foreground">{title}</h1>
-      <p className="mx-auto mt-2 max-w-xs text-center text-base text-muted-foreground">{description}</p>
-      {state.status === "done" && successMessage ? (
-        <p role="status" className="mt-8 rounded-2xl bg-muted p-4 text-center text-foreground">
-          {successMessage}
-        </p>
-      ) : (
-        <form onSubmit={onSubmit} className="mt-8 flex flex-col gap-4">
-          {fields.map((field) => (
-            <IconField
-              key={field.name}
-              {...field}
-              value={values[field.name] ?? ""}
-              onChange={(value) => setValues({ ...values, [field.name]: value })}
-            />
-          ))}
-          {aboveButton}
-          {state.status === "failed" && (
-            <p role="alert" className="rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive">
-              {state.message}
-            </p>
-          )}
-          <button
-            type="submit"
-            disabled={isPending}
-            className="mt-1 h-14 w-full rounded-2xl bg-foreground text-base font-medium text-background shadow-md transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            {isPending ? "Please wait…" : submitLabel}
-          </button>
-        </form>
-      )}
-      {footer && <div className="mt-6 text-center text-sm text-muted-foreground">{footer}</div>}
-    </div>
+    <Card className="w-full max-w-md gap-0 rounded-3xl border-0 bg-card/85 p-8 shadow-xl ring-1 ring-border backdrop-blur-md motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 motion-safe:duration-500 sm:p-10">
+      <CardHeader className="items-center gap-0 px-0 text-center">
+        <div className="flex size-16 items-center justify-center rounded-2xl bg-card text-foreground shadow-md ring-1 ring-border">
+          <Icon aria-hidden="true" className="size-7" />
+        </div>
+        <CardTitle role="heading" aria-level={1} className="mt-6 text-3xl font-semibold leading-tight tracking-tight">
+          {title}
+        </CardTitle>
+        <CardDescription className="mt-2 max-w-xs text-base">{description}</CardDescription>
+      </CardHeader>
+      <CardContent className="px-0">
+        {state.status === "done" && successMessage ? (
+          <p role="status" className="mt-8 rounded-2xl bg-muted p-4 text-center text-foreground">
+            {successMessage}
+          </p>
+        ) : (
+          <form onSubmit={onSubmit} className="mt-8 flex flex-col gap-4">
+            {fields.map((field) => (
+              <IconField key={field.name} {...field} value={values[field.name] ?? ""} onChange={(value) => setValues({ ...values, [field.name]: value })} />
+            ))}
+            {aboveButton}
+            {state.status === "failed" && (
+              <p role="alert" className="rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive">
+                {state.message}
+              </p>
+            )}
+            <Button type="submit" isLoading={state.status === "pending"} className="mt-1 h-14 w-full rounded-2xl bg-foreground text-base text-background shadow-md hover:bg-foreground/90">
+              {submitLabel}
+            </Button>
+          </form>
+        )}
+        {footer && <div className="mt-6 text-center text-sm text-muted-foreground">{footer}</div>}
+      </CardContent>
+    </Card>
   );
 }

@@ -1,7 +1,6 @@
 import type { Runtime } from "@repo/agent-core";
 import {
   APP_CONFIG_PATH,
-  checksumFiles,
   formatConfigFile,
   mergePackageDependencies,
   resolveInstallOrder,
@@ -9,10 +8,12 @@ import {
   type ModuleFile,
 } from "@repo/modules";
 import { MODULE_DEFINITIONS } from "@repo/modules/library";
-import { readModuleSources, type ModuleSources } from "@repo/modules/server";
+import { readModuleSources } from "@repo/modules/server";
 import { readAppConfig } from "@repo/tools";
 import type { AppConfig, InstalledModule } from "@repo/ui-system/app-config";
 import { PatternDeliveryError, deliverFile, type FileOutcome } from "../patterns/deliver-patterns";
+import { ModuleInstallError, installedRecord } from "./module-record";
+import { upgradeModules } from "./upgrade-modules";
 import { fileExists } from "../patterns/file-exists";
 
 const PACKAGE_JSON_PATH = "package.json";
@@ -31,17 +32,6 @@ export interface InstallModuleResult {
   readonly dependenciesAdded: readonly string[];
 }
 
-export class ModuleInstallError extends Error {
-  constructor(reason: string) {
-    super(`Cannot install module: ${reason}`);
-    this.name = "ModuleInstallError";
-  }
-}
-
-function coreRelativePath(file: ModuleFile, moduleId: string): string {
-  return file.path.slice(`src/modules/${moduleId}/core/`.length);
-}
-
 async function writeAlways(runtime: Runtime, files: readonly ModuleFile[]): Promise<FileOutcome[]> {
   return Promise.all(files.map((file) => deliverFile(runtime, file)));
 }
@@ -52,16 +42,6 @@ async function writeIfAbsent(runtime: Runtime, files: readonly ModuleFile[]): Pr
       (await fileExists(runtime, file.path)) ? { path: file.path, isWritten: false } : deliverFile(runtime, file),
     ),
   );
-}
-
-export function installedRecord(definition: ModuleDefinition, sources: ModuleSources): InstalledModule {
-  const moduleId = definition.manifest.id;
-  return {
-    id: moduleId,
-    version: definition.manifest.version,
-    coreChecksum: checksumFiles(sources.core),
-    coreFiles: sources.core.map((file) => coreRelativePath(file, moduleId)).sort(),
-  };
 }
 
 async function addDependencies(runtime: Runtime, dependencies: ModuleDefinition["dependencies"]): Promise<readonly string[]> {
@@ -94,12 +74,36 @@ function withRecords(config: AppConfig, records: readonly InstalledModule[]): Ap
   return { ...config, modules };
 }
 
+async function refreshOutdatedRequirements(options: {
+  runtime: Runtime;
+  definitions: readonly ModuleDefinition[];
+  order: readonly string[];
+  installed: readonly InstalledModule[];
+}): Promise<void> {
+  const { runtime, definitions, order, installed } = options;
+  const byId = new Map(definitions.map((definition) => [definition.manifest.id as string, definition]));
+  const installedById = new Map(installed.map((record) => [record.id, record]));
+  const outdated = [...new Set(order.flatMap((id) => byId.get(id)?.manifest.requires ?? []))].filter((id) => {
+    const record = installedById.get(id);
+    return record !== undefined && record.version !== byId.get(id)?.manifest.version;
+  });
+  if (outdated.length === 0) return;
+  const outcomes = await upgradeModules({ runtime, definitions, onlyIds: outdated });
+  const blocked = outcomes.filter((outcome) => outcome.status === "modified" || outcome.status === "ejected");
+  if (blocked.length > 0) {
+    throw new ModuleInstallError(`${blocked.map((outcome) => `${outcome.id} (${outcome.status})`).join(", ")} must be upgraded first, but cannot be upgraded automatically`);
+  }
+}
+
 export async function installModule(options: InstallModuleOptions): Promise<InstallModuleResult> {
   const { runtime, moduleId, definitions = MODULE_DEFINITIONS } = options;
-  const state = await readAppConfig(runtime);
-  if (state.kind !== "valid") throw new ModuleInstallError(state.kind === "missing" ? `${APP_CONFIG_PATH} does not exist; deliver the page scaffold first` : state.reason);
-  const order = resolveInstallOrder({ definitions, requestedId: moduleId, installedIds: state.config.modules.map((module) => module.id) });
+  const first = await readAppConfig(runtime);
+  if (first.kind !== "valid") throw new ModuleInstallError(first.kind === "missing" ? `${APP_CONFIG_PATH} does not exist; deliver the page scaffold first` : first.reason);
+  const order = resolveInstallOrder({ definitions, requestedId: moduleId, installedIds: first.config.modules.map((module) => module.id) });
   if (!order.ok) throw new ModuleInstallError(order.reason);
+  await refreshOutdatedRequirements({ runtime, definitions, order: order.order, installed: first.config.modules });
+  const state = await readAppConfig(runtime);
+  if (state.kind !== "valid") throw new ModuleInstallError(state.kind === "missing" ? `${APP_CONFIG_PATH} does not exist` : state.reason);
   const byId = new Map(definitions.map((definition) => [definition.manifest.id as string, definition]));
   const results = [];
   for (const id of order.order) {

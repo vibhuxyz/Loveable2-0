@@ -1,6 +1,8 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import type { AuthConfig } from "../schema";
 
 export type AuthMode = "sign-in" | "sign-up" | "forgot" | "reset";
@@ -50,7 +52,7 @@ function ImagePanel({ appearance, children }: { appearance: AuthConfig["appearan
 function BrandPanel({ appearance, mode }: { appearance: AuthConfig["appearance"]; mode: AuthMode }) {
   const switchLink = SWITCH_LINKS[mode];
   return (
-    <div className="hidden flex-col justify-between rounded-3xl bg-card p-10 shadow-sm ring-1 ring-border lg:flex">
+    <Card className="hidden justify-between gap-0 rounded-3xl p-10 lg:flex">
       <span className="text-lg font-semibold tracking-tight text-foreground">{appearance.brandName}</span>
       <div>
         <p className="font-heading text-5xl font-semibold uppercase leading-tight tracking-tight text-balance text-foreground xl:text-6xl">
@@ -60,12 +62,14 @@ function BrandPanel({ appearance, mode }: { appearance: AuthConfig["appearance"]
       </div>
       <div>
         <p className="text-muted-foreground">{switchLink.prompt}</p>
-        <Link href={switchLink.href} className="mt-2 inline-flex items-center gap-2 border-b border-foreground pb-1 font-medium text-foreground">
-          {switchLink.label}
-          <ArrowRight aria-hidden="true" className="size-4" />
-        </Link>
+        <Button asChild variant="link" className="mt-2 h-auto p-0 text-foreground">
+          <Link href={switchLink.href}>
+            {switchLink.label}
+            <ArrowRight aria-hidden="true" />
+          </Link>
+        </Button>
       </div>
-    </div>
+    </Card>
   );
 }
 

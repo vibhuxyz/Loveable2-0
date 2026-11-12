@@ -2,6 +2,9 @@
 
 import { Eye, EyeOff, Lock, Mail } from "lucide-react";
 import { useId, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 export interface IconFieldProps {
   readonly name: string;
@@ -21,11 +24,11 @@ export function IconField({ name, label, type, autoComplete, value, onChange }: 
   const hasToggle = type === "password";
   return (
     <div className="relative">
-      <label htmlFor={id} className="sr-only">
+      <Label htmlFor={id} className="sr-only">
         {label}
-      </label>
+      </Label>
       <Icon aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" />
-      <input
+      <Input
         id={id}
         name={name}
         type={hasToggle && isRevealed ? "text" : type}
@@ -34,18 +37,20 @@ export function IconField({ name, label, type, autoComplete, value, onChange }: 
         required
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="h-14 w-full rounded-2xl bg-muted pl-12 pr-12 text-base text-foreground outline-none transition-shadow placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring/60"
+        className="h-14 rounded-2xl border-0 bg-muted pl-12 pr-12 text-base shadow-none md:text-base"
       />
       {hasToggle && (
-        <button
+        <Button
           type="button"
+          variant="ghost"
+          size="icon"
           onClick={() => setIsRevealed(!isRevealed)}
           aria-label={isRevealed ? "Hide password" : "Show password"}
           aria-pressed={isRevealed}
-          className="absolute right-3 top-1/2 flex size-9 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+          className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full text-muted-foreground"
         >
-          {isRevealed ? <EyeOff aria-hidden="true" className="size-5" /> : <Eye aria-hidden="true" className="size-5" />}
-        </button>
+          {isRevealed ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
+        </Button>
       )}
     </div>
   );

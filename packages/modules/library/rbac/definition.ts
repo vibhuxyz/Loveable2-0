@@ -4,7 +4,7 @@ import { RbacConfigSchema } from "./core/schema";
 export const rbacDefinition: ModuleDefinition = {
   manifest: {
     id: "rbac",
-    version: "1.0.0",
+    version: "1.1.0",
     title: "Roles and permissions",
     requires: ["auth"],
     provides: {

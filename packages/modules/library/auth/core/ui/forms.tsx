@@ -1,10 +1,17 @@
 "use client";
 
 import Link from "next/link";
+import { Button } from "@/components/ui/button";
 import { AuthForm } from "./AuthForm";
 
 const EMAIL_FIELD = { name: "email", label: "Email", type: "email", autoComplete: "email" } as const;
-const LINK_CLASS = "font-medium text-foreground underline-offset-4 hover:underline";
+function TextLink({ href, children }: { href: string; children: string }) {
+  return (
+    <Button asChild variant="link" size="sm" className="h-auto p-0 font-medium text-foreground">
+      <Link href={href}>{children}</Link>
+    </Button>
+  );
+}
 
 export function SignInForm({ redirectTo, canResetPassword }: { redirectTo: string; canResetPassword: boolean }) {
   return (
@@ -19,18 +26,14 @@ export function SignInForm({ redirectTo, canResetPassword }: { redirectTo: strin
       aboveButton={
         canResetPassword ? (
           <div className="-mt-2 text-right text-sm">
-            <Link href="/forgot-password" className={LINK_CLASS}>
-              Forgot password?
-            </Link>
+            <TextLink href="/forgot-password">Forgot password?</TextLink>
           </div>
         ) : undefined
       }
       footer={
         <>
           New here?{" "}
-          <Link href="/sign-up" className={LINK_CLASS}>
-            Create an account
-          </Link>
+          <TextLink href="/sign-up">Create an account</TextLink>
         </>
       }
     />
@@ -50,9 +53,7 @@ export function SignUpForm({ redirectTo, minLength }: { redirectTo: string; minL
       footer={
         <>
           Already have an account?{" "}
-          <Link href="/sign-in" className={LINK_CLASS}>
-            Sign in
-          </Link>
+          <TextLink href="/sign-in">Sign in</TextLink>
         </>
       }
     />
@@ -70,9 +71,7 @@ export function ForgotPasswordForm() {
       submitLabel="Send reset link"
       successMessage="If an account exists for that email, a reset link is on its way."
       footer={
-        <Link href="/sign-in" className={LINK_CLASS}>
-          Back to sign in
-        </Link>
+        <TextLink href="/sign-in">Back to sign in</TextLink>
       }
     />
   );
@@ -90,9 +89,7 @@ export function ResetPasswordForm({ token, minLength }: { token: string; minLeng
       extraBody={{ token }}
       successMessage="Your password has been updated. You can sign in now."
       footer={
-        <Link href="/sign-in" className={LINK_CLASS}>
-          Go to sign in
-        </Link>
+        <TextLink href="/sign-in">Go to sign in</TextLink>
       }
     />
   );

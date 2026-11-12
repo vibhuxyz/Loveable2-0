@@ -6,7 +6,7 @@ import { readAppConfig } from "@repo/tools";
 import type { InstalledModule } from "@repo/ui-system/app-config";
 import { deliverFile } from "../patterns/deliver-patterns";
 import { fileExists } from "../patterns/file-exists";
-import { ModuleInstallError, installedRecord } from "./install-module";
+import { ModuleInstallError, installedRecord } from "./module-record";
 
 export type UpgradeOutcome =
   | { id: string; status: "current"; version: string }
@@ -18,6 +18,7 @@ export type UpgradeOutcome =
 export interface UpgradeModulesOptions {
   readonly runtime: Runtime;
   readonly definitions?: readonly ModuleDefinition[];
+  readonly onlyIds?: readonly string[];
 }
 
 function corePath(moduleId: string, relative: string): string {
@@ -76,20 +77,22 @@ async function upgradeOne(runtime: Runtime, record: InstalledModule, definition:
 }
 
 export async function upgradeModules(options: UpgradeModulesOptions): Promise<readonly UpgradeOutcome[]> {
-  const { runtime, definitions = MODULE_DEFINITIONS } = options;
+  const { runtime, definitions = MODULE_DEFINITIONS, onlyIds } = options;
   const state = await readAppConfig(runtime);
   if (state.kind !== "valid") throw new ModuleInstallError(state.kind === "missing" ? `${APP_CONFIG_PATH} does not exist` : state.reason);
   const byId = new Map(definitions.map((definition) => [definition.manifest.id as string, definition]));
   const ejected = new Set(state.config.ejected.moduleIds);
+  const selected = state.config.modules.filter((record) => onlyIds === undefined || onlyIds.includes(record.id));
   const results = await Promise.all(
-    state.config.modules.map(async (record) => {
+    selected.map(async (record) => {
       const definition = byId.get(record.id);
       if (!definition) return { outcome: { id: record.id, status: "unknown", version: record.version } as UpgradeOutcome, next: record };
       return upgradeOne(runtime, record, definition, ejected.has(record.id));
     }),
   );
   if (results.some((result) => result.outcome.status === "upgraded")) {
-    const modules = results.map((result) => result.next);
+    const upgraded = new Map(results.map((result) => [result.next.id, result.next]));
+    const modules = state.config.modules.map((record) => upgraded.get(record.id) ?? record);
     await runtime.writeFile(APP_CONFIG_PATH, formatConfigFile({ ...state.parts, value: { ...state.config, modules } }));
   }
   return results.map((result) => result.outcome);
