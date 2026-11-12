@@ -4,7 +4,7 @@ import { CrudConfigSchema } from "./core/schema";
 export const crudDefinition: ModuleDefinition = {
   manifest: {
     id: "crud",
-    version: "1.0.1",
+    version: "1.1.0",
     title: "Resources with access rules",
     requires: ["rbac"],
     provides: {

@@ -120,3 +120,30 @@ phase 2), `installModule`, upgrades by checksum.
   upgrades outdated, unmodified required modules first, and stops with a clear message if one is modified or ejected.
   Versions: rbac 1.1.0, crud 1.0.1.
 - Not built: image fields, relations between resources, bulk actions, column sorting.
+
+## Phase 4: payments (built 2026-11-13, test mode only)
+
+- `library/payments` (requires auth and CRUD): the price is read on the server from the CRUD record's integer minor-unit field
+  and multiplied by the quantity; the client sends only an item id and a quantity, and an amount, currency or unknown field is
+  refused. Money is a whole number of minor units, at most 12 digits (the platform's limit), and a total that is not a safe
+  integer is refused.
+- Checkout requires an `Idempotency-Key`. The same key and body returns the same order and makes one provider order; the same
+  key with another body is 409; a provider failure marks the order failed and the replay answers 502. Orders call the platform
+  gateway (`/v1/integrations/razorpay/orders`) with the integration token, as the existing generated-app client does.
+- An order's status is written in exactly one file (`services/transition-order.ts`), only from a webhook that passes the
+  HMAC-SHA256 check (constant-time) or from the platform's verify call confirming a captured payment with the same amount and
+  currency. A test scans the module and fails if any other file writes status. A later capture cannot revive a failed order.
+- Fulfilment (`onPaymentSucceeded`) uses an atomic claim, so five simultaneous deliveries of one webhook fulfil once. If the hook
+  throws, the claim is released and the next delivery retries it. `payments.read` in RBAC settings lets admins read others' orders.
+- The order page polls the server and shows "Paid" only when the server's status is `paid`; a pure function maps every other
+  state to something else, and is tested.
+- **Evidence:** 22 tests against real Mongo and a mock of the platform gateway that validates every request and response with the
+  platform's own contract schemas. In a real Next build: checkout for two units priced 4,900 each gave 9,800; a repeat returned the
+  same order; a client-sent amount got 400; a forged and a wrong-secret webhook got 400; the genuine webhook marked the order paid;
+  the same event and a new event for the same payment changed nothing; the hook ran once; the open order page changed from
+  "Confirming your payment / Pending" to "Payment received / Paid" without a reload; changing `currency` to USD in
+  `src/modules/payments/config.ts` changed exactly one file and the next checkout came back in USD.
+- **Not proven:** a real Razorpay test-mode payment. The platform gateway was simulated (no keys, and running the platform API
+  needs more infrastructure), and the `CheckoutButton` that opens Razorpay's `checkout.js` was typechecked but never opened in a
+  browser. Subscriptions, refunds and multi-item carts are not built. CRUD is now 1.1.0 (a server-side read for prices).
+- `installModule` over an older CRUD refreshed it first, exercised on the proof app.

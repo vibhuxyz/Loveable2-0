@@ -410,6 +410,7 @@
         "zod": "^4.4.3",
       },
       "devDependencies": {
+        "@repo/contracts": "workspace:*",
         "@types/bun": "latest",
         "bcryptjs": "^3.0.3",
         "mongoose": "^9.11.3",
