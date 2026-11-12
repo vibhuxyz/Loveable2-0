@@ -1,0 +1,24 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "verbatimModuleSyntax": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "baseUrl": ".",
+    "types": ["bun"],
+    "paths": {
+      "@/modules/*": ["./*"],
+      "@/components/ui/*": ["../../ui-system/components/*"],
+      "@/lib/mongoose": ["./test-support/mongoose.ts"],
+      "@/env": ["../../../templates/nextjs-fullstack/src/env.ts"],
+      "*": ["../node_modules/*", "../../../templates/nextjs-fullstack/node_modules/@types/*", "../../../templates/nextjs-fullstack/node_modules/*"]
+    }
+  },
+  "include": ["**/*.ts", "**/*.tsx"]
+}

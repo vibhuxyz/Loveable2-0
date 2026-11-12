@@ -2,7 +2,7 @@
 
 > **Goal:** a change like "centre the hero" or "charge in USD" is one validated value in one settings file, with no model-written code.
 >
-> **Status:** 🟡 phase 1 built and proven by hand; LLM-driven run pending a funded model key · **Depends on:** [V4](./V4_APP_BUILDER.md) · **Decision:** [D93](../DECISIONS.md)
+> **Status:** 🟡 phases 0-2 built; later phases in progress; LLM-driven runs pending a funded model key · **Depends on:** [V4](./V4_APP_BUILDER.md) · **Decision:** [D93](../DECISIONS.md)
 
 ## Layers
 
@@ -64,3 +64,23 @@ Image zoom finished about 0.84 s after hydration at `normal` and about 1.44 s at
 **Not proven:** the sentence "centre the hero and slow the animation" has not been run through a model. That needs a
 funded key (Gemini and DeepSeek return HTTP 402), so the tool calls were made directly. Not built: concrete module `config.ts` schemas and `extend.ts` hooks (first ones with
 phase 2), `installModule`, upgrades by checksum.
+## Phase 2: auth and RBAC (built 2026-11-13)
+
+- `library/auth` (Mongoose `User`, `Session`, `PasswordReset`, `RateLimit`; bcryptjs cost 12; opaque session tokens stored as
+  SHA-256 hashes; HttpOnly, SameSite=Lax, Secure in production cookies; same-origin check on every state-changing route;
+  Mongo-backed rate limits on sign-in, sign-up and reset; a reset link works once and ends all sessions; one error shape
+  with a request id; forms and pages as sections). Settings: methods (`email` only; Google and GitHub through the D61
+  gateway are not built), password reset on or off, session days, password minimum, default role, redirect after sign-in.
+- `library/rbac`: `can`, `assertCan`, `listScope`, `requireRole`, a 403 page and a `canAccess` hook. Settings: roles and a
+  permissions map.
+- **Evidence (real Next build, real Mongo, 2026-11-13):** anonymous orders 401; sign-up 201 as `customer`; cross-origin
+  sign-in 403; admin saw all three orders, Alice her two, Bob his one; a customer got 403 and an admin 200 on refund;
+  reset link single-use (second use 400), old password 401, new password 200, old session ended. Adding a `manager`
+  role changed exactly one file (`src/modules/rbac/config.ts`, via `update_config`) and the manager's refund went from
+  403 to 200. In Chrome the sign-up form redirected to `/` and `/api/auth/me` returned the new user.
+- The end-to-end run found a real bug the in-process tests missed (the rate limiter queried before connecting). It is fixed,
+  has a regression test, and was shipped to the test app with `upgradeModules` (auth 1.0.0 to 1.0.1, RBAC current, the app's
+  `extend.ts` hook untouched).
+- Dev dependencies added to `@repo/modules`: `mongoose` ^9.11.3 and `bcryptjs` ^3.0.3 (tests only). Generated apps gain
+  `bcryptjs` (already on the dependency allowlist; 140 KB on disk including docs, 41 KB of code, server-side only).
+- Tests run with `bun test --isolate` because the suites share one mongoose singleton.

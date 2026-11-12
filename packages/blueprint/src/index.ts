@@ -33,6 +33,15 @@ export {
   type PageScaffoldResult,
   type PatternDeliveryResult,
 } from "./patterns";
+export {
+  ModuleInstallError,
+  installModule,
+  upgradeModules,
+  type InstallModuleOptions,
+  type InstallModuleResult,
+  type UpgradeModulesOptions,
+  type UpgradeOutcome,
+} from "./modules-install";
 export { createRunTaskGenerator, type RunTaskGeneratorOptions } from "./run-task-generator";
 export { codingModelFor, codingProfileFor, delegatedStatus, type CodingProfile } from "./coding-agent";
 export { buildTaskDetail, type TaskDetail, type TaskDetailSource } from "./build-task-detail";

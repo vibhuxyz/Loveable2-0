@@ -390,6 +390,6 @@ patterns · cost modelling. See [LEARNING.md → V3](../LEARNING.md#v3--distribu
 
 - [ ] No agent-authored code executes on the API host. Ever.
 - [ ] A stranger can sign up and build something without touching your machine.
-- [ ] Killing any single worker loses no user-visible work.
+- [ ] Killing any single worker loses no user-visible work. _(Evidence 2026-11-08 for local workers with a scripted model: kill mid-run and kill after commit both end with one reply and one charge. Not ticked: not yet shown on E2B with a real model, nor on a deployed environment.)_
 - [ ] Cross-tenant probes all fail.
 - [ ] Sandbox spend per project is measurable.

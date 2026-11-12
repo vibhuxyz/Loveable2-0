@@ -275,6 +275,14 @@ _(Move items here from "Currently Learning" once both conditions above are met. 
 
 ---
 
+### For V3 — added 2026-11-08 (built by the tool at your direction; you have not yet explained or shipped these yourself)
+
+- [ ] **Fencing tokens** — why a lease is not enough; what "stale worker" means in code
+- [ ] **Idempotency at the operation level** — keying a whole turn, not each write; the unique-ledger constraint
+- [ ] **Chaos testing with preconditions** — a fault test must prove the fault happened (SIGSTOP vs `subprocess.kill`)
+- [ ] **A boundary vs a check** — keeping secrets out of reach beats denying paths; a proxy inside the box is not a boundary against a `sudo` process
+- [ ] **Application-level vs TCP-level reachability tests** — a completed handshake proves nothing behind a filtering proxy
+
 ## Concepts Understood (from Sessions 01–02)
 
 Understood in principle, not yet shipped:
@@ -336,6 +344,12 @@ Understood in principle, not yet shipped:
    the audit at the top of [README.md](./README.md) is the correction. Re-check
    at the end of every version.
 
+5. **Repeated: tests that pass without testing anything.** Happened twice on 2026-11-08 (a signal
+   never delivered; a canary secret that did not exist), and a third time in a pre-existing
+   "zombie" assertion. Rule: every fault or security test asserts its own precondition, and has a
+   mutation run that proves it can fail.
+6. **Repeated: reading `.env` values.** Blocked twice on 2026-11-08. Presence and length are enough.
+
 ---
 
 ## Session index
@@ -348,3 +362,5 @@ Understood in principle, not yet shipped:
 | [04](./sessions/SESSION_04.md) | 2026-09-15 | Durable stop reasons & SSE resume cards (O7), dynamic capability prompt enhancer (D60) |
 | [05](./sessions/SESSION_05.md) | 2026-09-15 | Multimodal auth dialog, 4K template showcase, $10 credit grants & root routing (D62) |
 | [06](./sessions/SESSION_06.md) | 2026-10-19 | Intake questions: model-generated multiple-choice options replace fixed yes/no (D72) |
+| [07](./sessions/SESSION_07.md) | 2026-10-25 | Environment truth, test keys, agent questions (D74–D77) |
+| [08](./sessions/SESSION_08.md) | 2026-11-08 | Audit, V3 probes, chaos and security suites; fixes for replay billing, fencing, shell secrets, package policy (D89–D92) |

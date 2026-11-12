@@ -28,7 +28,7 @@ export function appConfigSource(ejected: { moduleIds: string[]; sectionIds: stri
   return formatConfigFile({
     typeName: "AppConfig",
     importPath: "@/components/patterns/page/app-config",
-    value: { siteName: "Shop", ejected },
+    value: { siteName: "Shop", modules: [], ejected },
   });
 }
 

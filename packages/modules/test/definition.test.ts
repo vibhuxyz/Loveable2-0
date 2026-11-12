@@ -15,6 +15,7 @@ const authDefinition: ModuleDefinition = {
   },
   settingsSchema,
   hooksTypeName: "AuthHooks",
+  dependencies: {},
 };
 
 describe("findModuleSettingsSchema", () => {
@@ -28,7 +29,7 @@ describe("findModuleSettingsSchema", () => {
 describe("renderExtendStub", () => {
   it("renders an empty hooks object that the compiler checks against the hooks type", () => {
     expect(renderExtendStub("AuthHooks")).toBe(
-      'import type { AuthHooks } from "./core/hooks";\n\nexport const hooks = {} satisfies Partial<AuthHooks>;\n',
+      'import type { AuthHooks } from "./core/hooks";\n\nexport const hooks: Partial<AuthHooks> = {};\n',
     );
   });
 

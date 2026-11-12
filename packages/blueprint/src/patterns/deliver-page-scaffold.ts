@@ -7,6 +7,7 @@ import { DEFAULT_THEME_CONFIG, type ThemeConfig } from "@repo/ui-system/theme-co
 import { readPatternFiles } from "@repo/ui-system/server";
 import { PatternDeliveryError, deliverFile, type FileOutcome } from "./deliver-patterns";
 import { withThemeStyle } from "../theme";
+import { fileExists } from "./file-exists";
 import { isNextProject } from "./pattern-ids-for-task";
 
 export const HOME_PAGE_CONFIG_PATH = "src/page-configs/home.page.ts";
@@ -62,16 +63,6 @@ function parsePage(page: unknown): PageConfig {
   throw new PageScaffoldError(parsed.error.issues.map((issue) => `${issue.path.join(".") || "(root)"}: ${issue.message}`));
 }
 
-async function fileExists(runtime: Runtime, path: string): Promise<boolean> {
-  try {
-    await runtime.readFile(path);
-    return true;
-  } catch (error) {
-    if (error instanceof Error && /ENOENT|not found|no such file|does not exist/i.test(error.message)) return false;
-    throw error;
-  }
-}
-
 async function deliverSettingsFile(runtime: Runtime, file: SettingsFile): Promise<FileOutcome> {
   if (await fileExists(runtime, file.path)) return { path: file.path, isWritten: false };
   const { typeName, importPath, value } = file;
@@ -85,7 +76,7 @@ function settingsFilesFor(page: PageConfig, options: PageScaffoldOptions): reado
       path: APP_CONFIG_PATH,
       typeName: "AppConfig",
       importPath: "@/components/patterns/page/app-config",
-      value: { siteName: options.siteName ?? DEFAULT_SITE_NAME, ejected: { moduleIds: [], sectionIds: [] } },
+      value: { siteName: options.siteName ?? DEFAULT_SITE_NAME, modules: [], ejected: { moduleIds: [], sectionIds: [] } },
     },
     {
       path: THEME_CONFIG_PATH,

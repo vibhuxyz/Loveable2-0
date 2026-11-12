@@ -31,8 +31,9 @@ Six lines. If a card grows past that, the concept deserved a real session and be
 
 | Concept                                                                                    | Taught     | Version it lands in                | State                  |
 | ------------------------------------------------------------------------------------------ | ---------- | ---------------------------------- | ---------------------- |
-| [Leases vs health checks](#leases-vs-health-checks)                                        | 2026-08-11 | V3                                 | 🟡 taught, not shipped |
-| [At-least-once & idempotency](#at-least-once--idempotency)                                 | 2026-08-11 | V3                                 | 🟡 taught, not shipped |
+| [Leases vs health checks](#leases-vs-health-checks)                                        | 2026-08-11 | V3                                 | ✅ shipped (killed on purpose 2026-11-08) |
+| [At-least-once & idempotency](#at-least-once--idempotency)                                 | 2026-08-11 (re-learned 2026-11-08) | V3 (D90)           | ✅ shipped             |
+| [Fencing tokens](#fencing-tokens)                                                          | 2026-11-08 | V3 (D90)                           | ✅ shipped             |
 | [Sequence numbers & resume](#sequence-numbers--resume)                                     | 2026-08-11 | V1                                 | ✅ shipped             |
 | [Hot path vs durable path](#hot-path-vs-durable-path)                                      | 2026-08-11 | V3                                 | 🟡 taught, not shipped |
 | [An IR, and why the Blueprint is one](#an-ir-and-why-the-blueprint-is-one)                 | 2026-08-11 | V4                                 | 🟡 taught, not shipped |
@@ -89,9 +90,20 @@ version reaches them: backpressure (V1) · DAG scheduling & topological sort (V4
 **What** — a queue guarantees a message is delivered _at least_ once, so your handler will sometimes run twice.
 **Why** — exactly-once _delivery_ is not available in a distributed system. The network can always fail after the work but before the acknowledgement.
 **Like** — UPI. Tap Pay, the screen freezes, you tap again. The bank must not send the money twice — so it keys on the transaction id, not on the tap.
-**Here** — a requeued job re-runs work that partly happened. `INSERT … ON CONFLICT (session_id, seq) DO NOTHING` makes the repeat harmless.
+**Here** — a requeued job re-runs work that partly happened. `(sessionId, seq)` made repeated *messages* harmless, but a chaos test on 2026-11-08 showed a replayed turn was still billed twice: the key covered one write, not the whole turn. D90 keys the turn by job id (`TurnRecord`) and every charge by `(jobId, fencingToken, sequence)`.
 **Costs** — every write needs a natural key and that key has to be designed in from the start. Retrofitting it means migrating history.
-**Go deeper** — V3. Exactly-once _effect_ is the achievable version, and idempotency is the whole technique.
+**Go deeper** — exactly-once _effect_ is the achievable version, and idempotency is the whole technique. The lesson of 2026-11-08: key the *operation*, not each write inside it.
+
+---
+
+### Fencing tokens
+
+**What** — a number that goes up every time a job changes hands; every write carries the number it was given and is refused if it is no longer the current one.
+**Why** — a lease says who *should* be working, but a paused or slow worker can wake up and keep going. It cannot tell it lost the job.
+**Like** — a numbered queue ticket. When your number is called twice, the counter honours only the highest, however loudly the older holder insists.
+**Here** — `Job.fencingToken`, checked by `withJobFence` on messages, charges and completion. A worker we froze with `SIGSTOP` and resumed after takeover had every write rejected (D90).
+**Costs** — one extra check on each write, and non-database effects (a git commit) are not covered by the lock.
+**Go deeper** — the same token should travel to every downstream service that can refuse a stale caller.
 
 ---
 

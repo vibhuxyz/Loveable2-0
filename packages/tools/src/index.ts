@@ -21,6 +21,7 @@ export * from "./shell";
 export * from "./search";
 export * from "./git";
 export { ejectArgs, ejectTool } from "./eject";
+export { isNotFoundError, readAppConfig, type AppConfigState } from "./module-project";
 export { updateConfigArgs, updateConfigTool } from "./update-config";
 export {
   ConflictResolution,

@@ -3084,6 +3084,18 @@ needs its own approval before it starts. Phase 7 needs a funded model key.
   the module's `core/hooks`. The compiler rejects an undeclared hook name, so no custom parser is needed
   (`renderExtendStub`). Module `config.ts` schemas are registered through `ModuleDefinition`; the first ones
   arrive with auth (phase 2), so the installed list is empty today.
+- Module code lives in `packages/modules/library/<id>/{core,mounts,config.ts,extend.ts,definition.ts,test}`,
+  laid out exactly as it lands in the app (`src/modules/<id>/...`, mounts under `src/app/...`). `core/schema.ts`
+  imports only zod and is shared by the app and Appwright. `installModule` (in `@repo/blueprint`) installs required
+  modules first, writes `core/` always, writes mounts, `config.ts` and `extend.ts` only if absent, merges the
+  module's npm dependencies into `package.json` and records `{id, version, coreChecksum, coreFiles}` in
+  `app.config.ts`. `upgradeModules` replaces a core only if its files still match the recorded checksum; a modified,
+  deleted-file or ejected core is reported and left alone. `Runtime` has no delete, so files a new version drops are
+  reported as obsolete, not removed. Dependencies are written to `package.json`; the caller runs the install.
+- Access grammar (auth + RBAC, phase 2): an action maps to entries that are role names or `owner`, `public`,
+  `authenticated`. Unknown actions deny. `owner` needs the resource's owner id. List endpoints use `listScope`
+  (`all`, `own`, `none`). CRUD (phase 3) reuses the same entries. Admins are not created by sign-up: `ensureUser`
+  (seed) makes them, because "admin email" settings would let anyone who signs up first take the role.
 - The locked layers apply only to projects that contain the page renderer (the marker file). Existing
   generated apps, whose repair flow edits pattern code ([D84](#decision-84-sections-ship-as-real-code-chosen-by-art-direction-and-browser-findings-get-one-repair)), are not fenced.
 

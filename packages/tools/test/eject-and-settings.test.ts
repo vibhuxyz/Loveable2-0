@@ -98,9 +98,10 @@ describe("update_config on app, theme and module settings", () => {
       },
       settingsSchema: z.strictObject({ sessionDays: z.number().int().min(1).max(90) }),
       hooksTypeName: "AuthHooks",
+      dependencies: {},
     };
     const file = "src/modules/auth/config.ts";
-    expect(configSchemaFor(file)).toBeUndefined();
+    expect(configSchemaFor("src/modules/unknown/config.ts")).toBeUndefined();
     const schema = configSchemaFor(file, [definition]);
     expect(schema?.safeParse({ sessionDays: 30 }).success).toBe(true);
     expect(schema?.safeParse({ sessionDays: 400 }).success).toBe(false);

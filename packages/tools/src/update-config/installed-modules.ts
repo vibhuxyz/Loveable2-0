@@ -1,3 +1,1 @@
-import type { ModuleDefinition } from "@repo/modules";
-
-export const INSTALLED_MODULES: readonly ModuleDefinition[] = [];
+export { MODULE_DEFINITIONS as INSTALLED_MODULES } from "@repo/modules/library";

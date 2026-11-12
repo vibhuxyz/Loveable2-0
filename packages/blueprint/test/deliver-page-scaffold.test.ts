@@ -61,7 +61,7 @@ describe("deliverPageScaffold", () => {
     await deliverPageScaffold(page, { ...options(runtime), siteName: "Atelier", theme: { ...DEFAULT_THEME_CONFIG, radius: "pill", motionSpeed: "slow" } });
     const app = parseConfigFile(files.get(APP_CONFIG_PATH) ?? "");
     const theme = parseConfigFile(files.get(THEME_CONFIG_PATH) ?? "");
-    expect(app.ok && app.parts.value).toEqual({ siteName: "Atelier", ejected: { moduleIds: [], sectionIds: [] } });
+    expect(app.ok && app.parts.value).toEqual({ siteName: "Atelier", modules: [], ejected: { moduleIds: [], sectionIds: [] } });
     expect(theme.ok && theme.parts.value).toEqual({ ...DEFAULT_THEME_CONFIG, radius: "pill", motionSpeed: "slow" });
   });
 

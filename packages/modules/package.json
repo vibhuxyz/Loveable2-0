@@ -3,14 +3,21 @@
   "version": "0.0.0",
   "type": "module",
   "private": true,
-  "exports": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./server": "./src/server/index.ts",
+    "./library": "./library/index.ts"
+  },
   "scripts": {
     "check-types": "tsc --noEmit",
     "build": "tsup src/index.ts --format esm --dts",
-    "test": "bun test"
+    "test": "bun test --isolate",
+    "check-library": "tsc --noEmit -p library/tsconfig.json"
   },
   "devDependencies": {
     "@types/bun": "latest",
+    "bcryptjs": "^3.0.3",
+    "mongoose": "^9.11.3",
     "tsup": "^8.3.5"
   },
   "peerDependencies": {
