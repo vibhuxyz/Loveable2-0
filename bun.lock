@@ -236,6 +236,7 @@
         "@repo/contracts": "workspace:*",
         "@repo/db": "workspace:*",
         "@repo/logger": "workspace:*",
+        "@repo/modules": "workspace:*",
         "@repo/planner": "workspace:*",
         "@repo/tools": "workspace:*",
         "@repo/ui-system": "workspace:*",
@@ -402,6 +403,20 @@
         "typescript": "^5",
       },
     },
+    "packages/modules": {
+      "name": "@repo/modules",
+      "version": "0.0.0",
+      "dependencies": {
+        "zod": "^4.4.3",
+      },
+      "devDependencies": {
+        "@types/bun": "latest",
+        "tsup": "^8.3.5",
+      },
+      "peerDependencies": {
+        "typescript": "^5",
+      },
+    },
     "packages/planner": {
       "name": "@repo/planner",
       "version": "0.0.0",
@@ -455,6 +470,8 @@
       "dependencies": {
         "@repo/agent-core": "workspace:*",
         "@repo/contracts": "workspace:*",
+        "@repo/modules": "workspace:*",
+        "@repo/ui-system": "workspace:*",
         "zod": "^4.4.3",
       },
       "devDependencies": {
@@ -474,6 +491,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@repo/contracts": "workspace:*",
+        "zod": "^4.4.3",
       },
       "devDependencies": {
         "@types/bun": "latest",
@@ -842,6 +860,8 @@
     "@repo/logger": ["@repo/logger@workspace:packages/logger"],
 
     "@repo/media": ["@repo/media@workspace:packages/media"],
+
+    "@repo/modules": ["@repo/modules@workspace:packages/modules"],
 
     "@repo/planner": ["@repo/planner@workspace:packages/planner"],
 

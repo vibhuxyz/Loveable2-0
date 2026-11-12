@@ -30,6 +30,7 @@ import { generateSeoAttempt } from "./generate-seo-attempt";
 import { generateThemeAttempt } from "./generate-theme-attempt";
 import { loadTaskDetail, type TaskDetail } from "./load-task-detail";
 import { taskTypeFromPrisma } from "./map-task-row";
+import { writtenPathFromToolCall } from "./written-path";
 import { deliverPatterns } from "./patterns";
 
 const DETERMINISTIC_GENERATORS: Partial<
@@ -47,7 +48,6 @@ const DETERMINISTIC_GENERATORS: Partial<
 
 const log = createLogger("blueprint");
 const CENTS_PER_USD = 100;
-const WRITE_TOOL_NAMES = new Set(["write_file", "edit_file"]);
 const EMPTY_SKILLS = { text: "", included: [] as string[], cut: [] as string[] };
 
 export interface RunTaskGeneratorOptions {
@@ -76,10 +76,6 @@ async function withPatterns(task: TaskDetail, runtime: Runtime): Promise<string[
 function providerChain(model: string, plan: PlanId): Provider[] {
   const models = [model, ...bestModelsForPlan(plan).filter((id) => id !== model)];
   return models.map((id) => new OpenAiProvider({ model: id }));
-}
-
-function pathFromToolArgs(args: Record<string, unknown>): string | undefined {
-  return typeof args.path === "string" ? args.path : undefined;
 }
 
 function codingRoute(options: RunTaskGeneratorOptions) {
@@ -119,8 +115,8 @@ function trackAttempt(conversationEmit: AgentEventSink | undefined): { emit: Age
   const emit: AgentEventSink = (event) => {
     if (event.type === "usage") totals.costUsd += event.costUsd;
     if (event.type === "error") totals.lastError = event.message;
-    if (event.type === "tool_call_start" && WRITE_TOOL_NAMES.has(event.toolName)) {
-      const path = pathFromToolArgs(event.args);
+    if (event.type === "tool_call_start") {
+      const path = writtenPathFromToolCall(event.toolName, event.args);
       if (path) totals.writtenPaths.push(path);
     }
     return conversationEmit?.(event);

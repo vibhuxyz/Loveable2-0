@@ -21,9 +21,15 @@ export {
 } from "./single-pass";
 export {
   deliverBlueprintPatterns,
+  deliverPageScaffold,
+  HOME_PAGE_CONFIG_PATH,
+  PageScaffoldError,
   PatternDeliveryError,
   shellSectionIdsFor,
+  THEME_CONFIG_PATH,
   type BlueprintDeliveryOptions,
+  type PageScaffoldOptions,
+  type PageScaffoldResult,
   type PatternDeliveryResult,
 } from "./patterns";
 export { createRunTaskGenerator, type RunTaskGeneratorOptions } from "./run-task-generator";

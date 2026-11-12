@@ -22,7 +22,12 @@ export const CORE_PATTERNS: readonly PatternEntry[] = [
     id: "hero.cinematic",
     file: "hero/cinematic-hero.tsx",
     exportName: "CinematicHero",
-    requires: [],
+    requires: [
+      "hero/cinematic-hero-parts.tsx",
+      "hero/cinematic-hero.classes.ts",
+      "hero/cinematic-hero.settings.ts",
+      "shared/radius.ts",
+    ],
     effects: ["magnet"],
     motion: "subtle",
     usage:

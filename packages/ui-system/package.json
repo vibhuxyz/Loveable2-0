@@ -8,7 +8,10 @@
   "exports": {
     ".": "./src/index.ts",
     "./sections": "./src/sections/index.ts",
-    "./server": "./src/server/index.ts"
+    "./server": "./src/server/index.ts",
+    "./page-config": "./patterns/page/page-config.ts",
+    "./app-config": "./patterns/page/app-config.ts",
+    "./theme-config": "./patterns/page/theme-config.ts"
   },
   "scripts": {
     "emit": "bun bin/emit.ts",
@@ -21,7 +24,8 @@
     "emit:props:check": "bun bin/emit-pattern-props.ts --check"
   },
   "dependencies": {
-    "@repo/contracts": "workspace:*"
+    "@repo/contracts": "workspace:*",
+    "zod": "^4.4.3"
   },
   "devDependencies": {
     "@types/bun": "latest",

@@ -1,6 +1,7 @@
 import { truncate, type Runtime } from "@repo/agent-core";
 import { z } from "zod";
 import { isDenied, isGeneratedUiPrimitive, uiPrimitiveImportPath } from "./fence";
+import { assertModuleWriteAllowed } from "./module-project";
 import { wrapUntrusted } from "./untrusted";
 
 export const readFileArgs = z.object({ path: z.string() });
@@ -69,20 +70,21 @@ export async function readFileTool(
   );
 }
 
-function assertWritable(relPath: string): void {
+async function assertWritable(relPath: string, runtime: Runtime): Promise<void> {
   if (isDenied(relPath)) throw new Error(`Denied path: ${relPath}`);
   if (isGeneratedUiPrimitive(relPath)) {
     throw new Error(
       `Denied: ${relPath} is a generated UI primitive. Import it from ${uiPrimitiveImportPath(relPath)} instead of editing it.`,
     );
   }
+  await assertModuleWriteAllowed(relPath, runtime);
 }
 
 export async function writeFileTool(
   args: z.infer<typeof writeFileArgs>,
   runtime: Runtime,
 ): Promise<string> {
-  assertWritable(args.path);
+  await assertWritable(args.path, runtime);
   await runtime.writeFile(args.path, args.content);
   return wrapUntrusted(
     `write_file:${args.path}`,
@@ -96,7 +98,7 @@ export async function editFileTool(
   args: z.infer<typeof editFileArgs>,
   runtime: Runtime,
 ): Promise<string> {
-  assertWritable(args.path);
+  await assertWritable(args.path, runtime);
   const content = await runtime.readFile(args.path);
 
   const occurrences = content.split(args.oldString).length - 1;

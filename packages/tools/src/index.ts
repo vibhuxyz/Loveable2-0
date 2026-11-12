@@ -9,7 +9,9 @@ import {
   writeFileArgs,
   writeFileTool,
 } from "./fs";
+import { ejectArgs, ejectTool } from "./eject";
 import { grepArgs, grepTool } from "./search";
+import { updateConfigArgs, updateConfigTool } from "./update-config";
 import { bashArgs, execBash } from "./shell";
 
 export * from "./fence";
@@ -18,6 +20,8 @@ export * from "./fs";
 export * from "./shell";
 export * from "./search";
 export * from "./git";
+export { ejectArgs, ejectTool } from "./eject";
+export { updateConfigArgs, updateConfigTool } from "./update-config";
 export {
   ConflictResolution,
   ConflictSide,
@@ -80,6 +84,26 @@ export const editFile: Tool = {
   execute: (args, ctx) => editFileTool(editFileArgs.parse(args), ctx.runtime),
 };
 
+export const updateConfig: Tool = {
+  name: "update_config",
+  description:
+    "Change settings in a prebuilt module's settings file (for example src/page-configs/home.page.ts). Send only the values to change as a patch: objects merge, arrays and values replace. The result is checked against the module's schema and an invalid patch returns the exact path and message.",
+  capabilityHint: "Change layout, style, animation or content of prebuilt sections without editing their code.",
+  args: updateConfigArgs,
+  executionMode: "sequential",
+  execute: (args, ctx) => updateConfigTool(updateConfigArgs.parse(args), ctx.runtime),
+};
+
+export const eject: Tool = {
+  name: "eject",
+  description:
+    'Unlock one prebuilt section group (for example "hero") or module for normal code edits when no setting covers the change. Records it in src/app.config.ts. Appwright stops updating what you eject, so prefer update_config.',
+  capabilityHint: "Escape hatch for changes that prebuilt sections cannot express through settings.",
+  args: ejectArgs,
+  executionMode: "sequential",
+  execute: (args, ctx) => ejectTool(ejectArgs.parse(args), ctx.runtime),
+};
+
 export const grep: Tool = {
   name: "grep",
   description: "Search for a pattern under a workspace-relative path.",
@@ -104,6 +128,8 @@ export const ALL_TOOLS: Tool[] = [
   readFile,
   writeFile,
   editFile,
+  updateConfig,
+  eject,
   grep,
   bash,
 ];

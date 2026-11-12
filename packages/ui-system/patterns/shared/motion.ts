@@ -34,3 +34,17 @@ export const REVEAL_ROOT_MARGIN = "0px 0px -10% 0px";
 export function cssEase(curve: readonly [number, number, number, number]): string {
   return `cubic-bezier(${curve.join(", ")})`;
 }
+
+export const MOTION_SPEEDS = ["slow", "normal", "fast"] as const;
+
+export type MotionSpeed = (typeof MOTION_SPEEDS)[number];
+
+export const SPEED_SCALE = {
+  slow: 1.75,
+  normal: 1,
+  fast: 0.6,
+} as const satisfies Record<MotionSpeed, number>;
+
+export function scaleSeconds(seconds: number, speed: MotionSpeed): number {
+  return seconds * SPEED_SCALE[speed];
+}

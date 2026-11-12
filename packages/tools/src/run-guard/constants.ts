@@ -1,6 +1,6 @@
 export const CACHEABLE_TOOLS: ReadonlySet<string> = new Set(["read_file", "list_files", "grep"]);
 
-export const MUTATING_TOOLS: ReadonlySet<string> = new Set(["write_file", "edit_file", "bash"]);
+export const MUTATING_TOOLS: ReadonlySet<string> = new Set(["write_file", "edit_file", "update_config", "eject", "bash"]);
 
 export const READ_TOOL = "read_file";
 export const WRITE_TOOL = "write_file";

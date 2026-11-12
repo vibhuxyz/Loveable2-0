@@ -32,9 +32,9 @@ async function currentContent(runtime: Runtime, path: string): Promise<string | 
   }
 }
 
-type FileOutcome = { path: string; isWritten: boolean; failure?: string };
+export type FileOutcome = { path: string; isWritten: boolean; failure?: string };
 
-async function deliverFile(runtime: Runtime, file: { path: string; content: string }): Promise<FileOutcome> {
+export async function deliverFile(runtime: Runtime, file: { path: string; content: string }): Promise<FileOutcome> {
   try {
     if ((await currentContent(runtime, file.path)) === file.content) return { path: file.path, isWritten: false };
     await runtime.writeFile(file.path, file.content);

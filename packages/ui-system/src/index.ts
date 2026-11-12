@@ -12,11 +12,13 @@ export {
   EFFECTS,
   PATTERNS,
   PATTERN_PROPS,
+  PAGE_RENDERER_FILES,
   PATTERNS_TARGET_DIR,
   VENDORED_EFFECTS,
   effectById,
   patternById,
   patternImportPath,
+  planPageDelivery,
   planPatternDelivery,
 } from "./patterns";
 export type { ArtDirection, DeliveredFile, EffectEntry, PatternDelivery, PatternEntry, ScrollLevel } from "./patterns";

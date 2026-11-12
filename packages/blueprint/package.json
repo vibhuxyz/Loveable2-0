@@ -22,6 +22,7 @@
     "@repo/contracts": "workspace:*",
     "@repo/db": "workspace:*",
     "@repo/logger": "workspace:*",
+    "@repo/modules": "workspace:*",
     "@repo/planner": "workspace:*",
     "@repo/tools": "workspace:*",
     "@repo/ui-system": "workspace:*",

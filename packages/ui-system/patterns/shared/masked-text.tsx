@@ -6,6 +6,8 @@ import {
   DURATION_S,
   EASE_OUT,
   STAGGER_S,
+  scaleSeconds,
+  type MotionSpeed,
 } from "@/components/patterns/shared/motion";
 import { usePrefersReducedMotion } from "@/components/patterns/shared/reduced-motion";
 
@@ -16,21 +18,26 @@ const MASKED_TAGS = {
   p: motion.p,
 } as const;
 
-const container: Variants = {
-  hidden: {},
-  shown: { transition: { staggerChildren: STAGGER_S.word } },
-};
+function containerVariants(speed: MotionSpeed): Variants {
+  return {
+    hidden: {},
+    shown: { transition: { staggerChildren: scaleSeconds(STAGGER_S.word, speed) } },
+  };
+}
 
-const word: Variants = {
-  hidden: { y: "110%" },
-  shown: { y: "0%", transition: { duration: DURATION_S.hero, ease: EASE_OUT } },
-};
+function wordVariants(speed: MotionSpeed): Variants {
+  return {
+    hidden: { y: "110%" },
+    shown: { y: "0%", transition: { duration: scaleSeconds(DURATION_S.hero, speed), ease: EASE_OUT } },
+  };
+}
 
 export interface MaskedTextProps {
   text: string;
   as?: keyof typeof MASKED_TAGS;
   className?: string;
   playOnMount?: boolean;
+  speed?: MotionSpeed;
 }
 
 export function MaskedText({
@@ -38,6 +45,7 @@ export function MaskedText({
   as = "h2",
   className,
   playOnMount = false,
+  speed = "normal",
 }: MaskedTextProps) {
   const shouldReduceMotion = usePrefersReducedMotion();
   const Tag = MASKED_TAGS[as];
@@ -52,7 +60,7 @@ export function MaskedText({
     <Tag
       className={className}
       aria-label={text}
-      variants={container}
+      variants={containerVariants(speed)}
       initial="hidden"
       {...trigger}
     >
@@ -66,7 +74,7 @@ export function MaskedText({
               aria-hidden="true"
               className="inline-block overflow-hidden pb-1 align-top"
             >
-              <motion.span className="inline-block" variants={word}>
+              <motion.span className="inline-block" variants={wordVariants(speed)}>
                 {part}
               </motion.span>
             </span>

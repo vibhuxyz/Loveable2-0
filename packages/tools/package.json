@@ -18,6 +18,8 @@
   "dependencies": {
     "@repo/agent-core": "workspace:*",
     "@repo/contracts": "workspace:*",
+    "@repo/modules": "workspace:*",
+    "@repo/ui-system": "workspace:*",
     "zod": "^4.4.3"
   }
 }
