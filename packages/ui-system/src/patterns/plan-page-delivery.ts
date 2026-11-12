@@ -7,6 +7,9 @@ export const PAGE_RENDERER_FILES = [
   "page/render-page.tsx",
   "page/resolve-theme.ts",
   "page/theme-config.ts",
+  "page/theme-css.ts",
+  "page/theme-fonts.generated.ts",
+  "page/theme-style.tsx",
 ] as const;
 
 export function planPageDelivery(patternIds: readonly string[]): PatternDelivery {

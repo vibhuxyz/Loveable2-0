@@ -1,7 +1,12 @@
 import { describe, expect, test } from "bun:test";
 import type { Runtime } from "@repo/agent-core";
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { APP_CONFIG_PATH, MODULE_PROJECT_MARKER_PATH, parseConfigFile } from "@repo/modules";
-import { HOME_PAGE_CONFIG_PATH, PageScaffoldError, THEME_CONFIG_PATH, deliverPageScaffold } from "../src";
+import { DEFAULT_THEME_CONFIG } from "@repo/ui-system/theme-config";
+import { APP_LAYOUT_PATH, HOME_PAGE_CONFIG_PATH, PageScaffoldError, THEME_CONFIG_PATH, deliverPageScaffold } from "../src";
+
+const TEMPLATE_LAYOUT = readFileSync(path.resolve(import.meta.dir, "../../../templates/nextjs-fullstack/src/app/layout.tsx"), "utf8");
 
 const page = {
   order: ["hero"],
@@ -53,11 +58,33 @@ describe("deliverPageScaffold", () => {
 
   test("writes app and theme settings, with the given site name and theme", async () => {
     const { runtime, files } = memoryRuntime();
-    await deliverPageScaffold(page, { ...options(runtime), siteName: "Atelier", theme: { radius: "pill", motionSpeed: "slow" } });
+    await deliverPageScaffold(page, { ...options(runtime), siteName: "Atelier", theme: { ...DEFAULT_THEME_CONFIG, radius: "pill", motionSpeed: "slow" } });
     const app = parseConfigFile(files.get(APP_CONFIG_PATH) ?? "");
     const theme = parseConfigFile(files.get(THEME_CONFIG_PATH) ?? "");
     expect(app.ok && app.parts.value).toEqual({ siteName: "Atelier", ejected: { moduleIds: [], sectionIds: [] } });
-    expect(theme.ok && theme.parts.value).toEqual({ radius: "pill", motionSpeed: "slow" });
+    expect(theme.ok && theme.parts.value).toEqual({ ...DEFAULT_THEME_CONFIG, radius: "pill", motionSpeed: "slow" });
+  });
+
+  test("adds the theme style to the app layout, once", async () => {
+    const { runtime, files } = memoryRuntime();
+    files.set(APP_LAYOUT_PATH, TEMPLATE_LAYOUT);
+    const first = await deliverPageScaffold(page, options(runtime));
+    expect(first.written).toContain(APP_LAYOUT_PATH);
+    expect(first.skipped).toEqual([]);
+    expect(files.get(APP_LAYOUT_PATH)).toContain("<ThemeStyle theme={theme} />");
+    const second = await deliverPageScaffold(page, options(runtime));
+    expect(second.written).toEqual([]);
+  });
+
+  test("reports a missing or unrecognised layout instead of failing", async () => {
+    const missing = memoryRuntime();
+    const first = await deliverPageScaffold(page, options(missing.runtime));
+    expect(first.skipped).toEqual([{ path: APP_LAYOUT_PATH, reason: "does not exist, so the theme is not applied" }]);
+    const odd = memoryRuntime();
+    odd.files.set(APP_LAYOUT_PATH, "export default function Layout() { return null; }\n");
+    const second = await deliverPageScaffold(page, options(odd.runtime));
+    expect(second.skipped[0]?.reason).toContain("has no <body> tag");
+    expect(odd.files.get(APP_LAYOUT_PATH)).toBe("export default function Layout() { return null; }\n");
   });
 
   test("a second delivery changes nothing and keeps edited settings", async () => {

@@ -3,6 +3,7 @@ export { deliverBlueprintPatterns, type BlueprintDeliveryOptions } from "./deliv
 export { effectIdsForPage, effectIdsForTask, isNextProject, patternIdsForPage, patternIdsForTask, shellSectionIdsFor } from "./pattern-ids-for-task";
 export {
   APP_HOME_PAGE_PATH,
+  APP_LAYOUT_PATH,
   HOME_PAGE_CONFIG_PATH,
   PageScaffoldError,
   THEME_CONFIG_PATH,

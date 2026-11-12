@@ -21,6 +21,7 @@ export {
 } from "./single-pass";
 export {
   deliverBlueprintPatterns,
+  APP_LAYOUT_PATH,
   deliverPageScaffold,
   HOME_PAGE_CONFIG_PATH,
   PageScaffoldError,

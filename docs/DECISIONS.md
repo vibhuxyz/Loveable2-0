@@ -3068,10 +3068,18 @@ needs its own approval before it starts. Phase 7 needs a funded model key.
   `update_config` refuses that key, so an unlock is always one explicit, auditable call. A section is ejected
   by its group directory (for example `hero`), which unlocks every file under it; `shared`, `page` and
   `effects` cannot be ejected. If `app.config.ts` is missing or corrupt, everything stays locked.
-- `theme.config.ts` holds `radius` and `motionSpeed`. A section setting for either is optional and inherits the
-  theme value. Colours and fonts stay with the existing `applyTheme` pipeline, which generates `theme.css`:
-  driving them from settings needs CSS regeneration, so one change would touch two files and `@repo/tools`
-  would depend on `@repo/blueprint`. Open decision for a later phase.
+- `theme.config.ts` holds `mood`, the 12-colour `palette`, `fonts` (heading, body), `radius` and `motionSpeed`.
+  It is read at runtime: a `ThemeStyle` component in the root layout hoists a Google Fonts `<link>` and a
+  `<style>` built from the file by `runtimeThemeCss`, so one change touches one file and nothing is generated.
+  The style uses `:root:root` so stylesheet order cannot matter. Section settings for radius and speed are
+  optional and inherit the theme. Rejected: regenerating `theme.css` from the settings (two files per change,
+  and `@repo/tools` would depend on `@repo/blueprint`).
+  Cost accepted: `applyTheme` (generated `theme.css`, used by non-module projects) and the runtime CSS are two
+  implementations of the same mapping. A parity test in `packages/blueprint` compares their colour variables and
+  font families for every preset theme, and a test in `packages/ui-system` compares the delivered font table with
+  `THEME_FONTS` in contracts (`bun run emit:fonts` regenerates it). A module project must not also run `applyTheme`.
+  `deliverPageScaffold` edits `src/app/layout.tsx` to add `ThemeStyle`; if the layout has no `<body>` or no
+  import, it is left alone and the result reports why.
 - `extend.ts` has one convention: `export const hooks = {} satisfies Partial<XHooks>`, with `XHooks` declared in
   the module's `core/hooks`. The compiler rejects an undeclared hook name, so no custom parser is needed
   (`renderExtendStub`). Module `config.ts` schemas are registered through `ModuleDefinition`; the first ones

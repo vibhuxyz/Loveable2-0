@@ -1,5 +1,6 @@
 import type { Runtime } from "@repo/agent-core";
 import { APP_CONFIG_PATH, MODULE_PROJECT_MARKER_PATH, formatConfigFile } from "@repo/modules";
+import { DEFAULT_THEME_CONFIG } from "@repo/ui-system/theme-config";
 
 export const SANDBOX_NOT_FOUND = (path: string) => new Error(`[Sandbox sbx_1] File not found: ${path}`);
 
@@ -40,7 +41,7 @@ export function moduleProjectFiles(extra: Record<string, string> = {}): Record<s
     "src/theme.config.ts": formatConfigFile({
       typeName: "ThemeConfig",
       importPath: "@/components/patterns/page/theme-config",
-      value: { radius: "square", motionSpeed: "normal" },
+      value: DEFAULT_THEME_CONFIG,
     }),
     ...extra,
   };

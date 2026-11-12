@@ -48,16 +48,19 @@ after), `tsc` and `next build` passed again, and the served page went from botto
 Image zoom finished about 0.84 s after hydration at `normal` and about 1.44 s at `slow` (ratio 1.7, scale 1.75).
 
 **Phase 1 follow-up (same day):**
-- `theme.config.ts` (`radius`, `motionSpeed`) and `app.config.ts` (`siteName`, `ejected`) are delivered with the
-  scaffold, only if absent. Hero `style.radius` and `animation.speed` are optional and inherit the theme.
+- `theme.config.ts` (mood, palette, fonts, radius, motion speed) and `app.config.ts` (`siteName`, `ejected`) are delivered
+  with the scaffold, only if absent. Hero `style.radius` and `animation.speed` are optional and inherit the theme.
 - Proof on a fresh app: hero buttons took `rounded-none` from the theme; one `update_config` call
   (`radius: "pill"`) changed exactly one file (`src/theme.config.ts`) and the built page then used `rounded-full`.
 - `eject`: a write to `hero/cinematic-hero-parts.tsx` was denied; after `eject section hero` it was allowed
   and a write to `page/page-config.ts` was still denied.
+- **Colours and fonts as settings (2026-11-13):** `ThemeStyle` is added to the app layout by the scaffold. On a fresh app the
+  button was `rgb(37, 99, 235)` and headings Inter. One `update_config` call (`palette.primary = "#16a34a"`,
+  `fonts.heading = "Playfair Display"`) changed exactly one file (`src/theme.config.ts`); after a rebuild the button was
+  `rgb(22, 163, 74)`, headings used Playfair Display (loaded from Google Fonts) and the body stayed Inter.
 - The hero file was split (`cinematic-hero.tsx` 73 lines, `-parts.tsx`, `.classes.ts`, `.settings.ts`).
 - A sandbox-worded missing-file error (`File not found: <path>`, as the supervisor throws) is tested as "not a module project".
 
 **Not proven:** the sentence "centre the hero and slow the animation" has not been run through a model. That needs a
-funded key (Gemini and DeepSeek return HTTP 402), so the tool calls were made directly. Not built: colours and
-fonts as settings (see D93 amendment), concrete module `config.ts` schemas and `extend.ts` hooks (first ones with
+funded key (Gemini and DeepSeek return HTTP 402), so the tool calls were made directly. Not built: concrete module `config.ts` schemas and `extend.ts` hooks (first ones with
 phase 2), `installModule`, upgrades by checksum.

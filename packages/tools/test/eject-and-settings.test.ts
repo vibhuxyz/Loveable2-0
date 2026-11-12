@@ -54,6 +54,25 @@ describe("update_config on app, theme and module settings", () => {
     expect(files.get("src/app.config.ts")).toContain('"siteName": "Atelier"');
   });
 
+  test("changes one colour and one font with a nested patch, leaving the rest of the theme", async () => {
+    const { runtime, files } = memoryRuntime(moduleProjectFiles());
+    const patch = { palette: { primary: "#16a34a" }, fonts: { heading: "Playfair Display" } };
+    await updateConfigTool({ file: "src/theme.config.ts", patch }, runtime);
+    const source = files.get("src/theme.config.ts") ?? "";
+    expect(source).toContain('"primary": "#16a34a"');
+    expect(source).toContain('"heading": "Playfair Display"');
+    expect(source).toContain('"background": "#ffffff"');
+    expect(source).toContain('"body": "Inter"');
+  });
+
+  test("rejects a malformed colour and an unknown font with their exact paths", async () => {
+    const { runtime, files } = memoryRuntime(moduleProjectFiles());
+    const before = files.get("src/theme.config.ts");
+    await expect(updateConfigTool({ file: "src/theme.config.ts", patch: { palette: { primary: "green" } } }, runtime)).rejects.toThrow(/palette\.primary/);
+    await expect(updateConfigTool({ file: "src/theme.config.ts", patch: { fonts: { body: "Comic Sans" } } }, runtime)).rejects.toThrow(/fonts\.body/);
+    expect(files.get("src/theme.config.ts")).toBe(before);
+  });
+
   test("refuses to change the ejected list, which only eject may do", async () => {
     const { runtime, files } = memoryRuntime(moduleProjectFiles());
     const before = files.get("src/app.config.ts");
