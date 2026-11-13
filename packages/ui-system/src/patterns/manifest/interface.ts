@@ -1,6 +1,7 @@
 import type { PatternEntry } from "../types";
 
 const CAROUSEL_FILES = [
+  "carousel/banner-slides.tsx",
   "carousel/circle-slides.tsx",
   "carousel/hero-slides.tsx",
   "carousel/product-rail.tsx",
@@ -26,7 +27,7 @@ const MODAL_FILES = [
   "modal/upload-modal.tsx",
 ] as const;
 const CATEGORY_FILES = ["categories/category-parts.tsx", "categories/category-variants.tsx"] as const;
-const FOOTER_FILES = ["footer/footer-parts.tsx", "footer/footer-variants.tsx"] as const;
+const FOOTER_FILES = ["footer/fit-wordmark.tsx", "footer/footer-parts.tsx", "footer/footer-variants.tsx"] as const;
 const HEADER_FILES = ["nav/header-parts.tsx", "nav/header-variants.tsx"] as const;
 
 export const INTERFACE_PATTERNS: readonly PatternEntry[] = [
@@ -49,7 +50,7 @@ export const INTERFACE_PATTERNS: readonly PatternEntry[] = [
     effects: [],
     motion: "subtle",
     usage:
-      "Slider in five variants: full-bleed hero slides with dots, hero slides with a thumbnail strip, one circular image in focus with neighbours peeking, customer stories with quotes, ratings and a trust strip, and a product rail with badges, prices and a View all end card. Campaign heroes, collections, galleries.",
+      "Slider in six variants: full-bleed hero slides with dots, hero slides with a thumbnail strip, one circular image in focus with neighbours peeking, customer stories with quotes, ratings and a trust strip, promo banner cards with a Powered by sponsor chip and a counter, and a product rail with badges, prices and a View all end card. Campaign heroes, collections, galleries.",
     antiPatterns: ["More than six hero slides", "Autoplay faster than five seconds", "Slides that repeat the same photo", "Text that is only inside the image"],
   },
   {

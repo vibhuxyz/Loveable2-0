@@ -4,7 +4,7 @@ import { BODY_CHARS, EYEBROW_CHARS, HEADING_CHARS, LinkSchema, MediaImageSchema,
 const MAX_SLIDES = 12;
 const MAX_BADGES = 3;
 
-export const CAROUSEL_VARIANTS = ["hero", "hero-thumbs", "circle", "rail", "stories"] as const;
+export const CAROUSEL_VARIANTS = ["hero", "hero-thumbs", "circle", "rail", "stories", "banners"] as const;
 export const STRIP_TONES = ["success", "primary", "danger", "warning"] as const;
 
 const SlideSchema = z.strictObject({
@@ -25,6 +25,7 @@ const SlideSchema = z.strictObject({
   rating: z.number().min(0).max(5).optional(),
   ratingLabel: text(40).optional(),
   tag: text(40).optional(),
+  sponsor: z.strictObject({ name: text(40), logoSrc: text(500).optional() }).optional(),
 });
 
 export const CarouselContentSchema = z.strictObject({

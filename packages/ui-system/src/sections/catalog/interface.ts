@@ -24,7 +24,7 @@ export const INTERFACE_SECTIONS = [
   acceptedPattern({
     id: "carousel.slider",
     name: "Slider",
-    description: "Hero slides, hero with thumbnails, circular focus, or a product rail with a View all end card.",
+    description: "Hero slides, hero with thumbnails, circular focus, customer stories, promo banner cards, or a product rail with a View all end card.",
     purpose: "product-showcase",
     directions: ["commerce", "editorial", "local"],
     styles: INTERFACE_STYLES,

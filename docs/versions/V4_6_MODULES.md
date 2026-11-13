@@ -242,8 +242,7 @@ Built from 8 footer screenshots you sent, on the shared Button and Input primiti
 - **Evidence:** a real Next app with the stories slider and all five footers typechecked, built and was viewed in Chrome next to the
   references. 196 ui-system tests pass, including schema tests for every footer variant and the stories fields. check-patterns and
   emit:props are clean; blueprint (113) and tools (67) tests pass.
-- **Differences from the references, honestly:** payment and social icons are text chips and simple glyphs, not brand logos; the wordmark is
-  sized by viewport width, so it does not fill the container edge to edge like the reference; the currency selector is a label, not a
+- **Differences from the references, honestly:** payment and social icons are text chips and simple glyphs, not brand logos; the currency selector is a label, not a
   working picker; the store badges are text, not the official artwork.
 
 ## Phase 6, category browser (built 2026-11-13)
@@ -258,9 +257,22 @@ Built from 6 category screenshots you sent, on Button, Badge and the shared `Med
   forward button moved the row from 0 to 512 px. 206 ui-system tests pass (schema cases for each variant, the item, group and badge caps,
   the delivery-completeness and lint checks), blueprint 113 and planner 172 pass, emit:props and ui:check are clean. The design eval was
   not re-run for this change.
-- **Not built from your screenshots:** the promo banner carousel at the top of the fifth screenshot (cards with a "Powered by" brand chip,
-  headline, subtext, Shop now button and a 3/7 counter pill) has no matching carousel variant yet. Tell me if you want it as a `banners`
-  variant of `carousel.slider`.
 - **Differences from the references, honestly:** the proof page used gradient placeholder images, so cut-out variants show rectangles
   until real transparent product images are supplied; tile and plate colours come from theme tokens (muted), not the reference's pale blue
   or cream; the strip has no icon artwork of its own.
+
+## Phase 6, banner carousel, fitted wordmark and re-recorded baselines (built 2026-11-13)
+
+- `carousel.slider` gains a `banners` variant from the top of your fifth category screenshot: rounded promo cards (headline, subtext, Shop
+  now pill, an optional `sponsor` shown as a "Powered by" chip), three per row on desktop, with previous and next dots around a counter pill.
+  Chrome check: two clicks on Next moved the row to card 3 and the counter read 3/5. Dragging the row by hand does not update the
+  counter; only the dots and autoplay do.
+- The footer wordmark now fits its container: a `ResizeObserver` sets the font size so the text spans the full width (measured 1215.8 px in a
+  1216 px container), with padding for the negative tracking so the last letter is not clipped. Chrome check caught that clip and the third
+  banner card overflowing the row before the fixes.
+- Design eval: 8 of 8 pass. `fashion-storefront` and `campaign-commerce` were +10px taller at every width since the nav and shell work; I
+  re-recorded those two and they now show 0.00%. `local-business` and `product-lab` showed 0.01-0.13% anti-aliasing noise, so I left their
+  baselines alone.
+- **Still not done:** brand artwork for the store badges, payment cards and social icons (they stay text and simple glyphs; send the SVGs
+  you are licensed to use); real transparent product images for the category cut-outs; pricing table and empty state (waiting for your
+  reference images); phase 7 (needs a funded model key).

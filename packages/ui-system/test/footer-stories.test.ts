@@ -45,3 +45,16 @@ describe("carousel.slider stories variant", () => {
     expect(CarouselContentSchema.safeParse({ variant: "stories", slides: [slide], strip }).success).toBe(false);
   });
 });
+
+describe("carousel.slider banners variant", () => {
+  const banner = { title: "Same Iconic Taste", subtitle: "Now in a new avatar", image, action: { label: "Shop now", href: "/shop" }, sponsor: { name: "Lays" } };
+
+  it("accepts promo cards with a sponsor", () => {
+    expect(CarouselContentSchema.safeParse({ variant: "banners", slides: [banner] }).success).toBe(true);
+  });
+
+  it("rejects a sponsor without a name and unknown sponsor keys", () => {
+    expect(CarouselContentSchema.safeParse({ variant: "banners", slides: [{ ...banner, sponsor: {} }] }).success).toBe(false);
+    expect(CarouselContentSchema.safeParse({ variant: "banners", slides: [{ ...banner, sponsor: { name: "Lays", url: "x" } }] }).success).toBe(false);
+  });
+});

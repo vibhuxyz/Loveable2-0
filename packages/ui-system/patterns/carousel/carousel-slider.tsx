@@ -1,5 +1,6 @@
 "use client";
 
+import { BannerSlides } from "@/components/patterns/carousel/banner-slides";
 import { CircleSlides } from "@/components/patterns/carousel/circle-slides";
 import { HeroSlides } from "@/components/patterns/carousel/hero-slides";
 import { ProductRail, type RailSlide } from "@/components/patterns/carousel/product-rail";
@@ -7,7 +8,7 @@ import { StoriesSlides, type StoryStripItem, type StorySlide } from "@/component
 import { useCarousel } from "@/components/patterns/carousel/use-carousel";
 import { usePrefersReducedMotion } from "@/components/patterns/shared/reduced-motion";
 
-export type CarouselVariant = "hero" | "hero-thumbs" | "circle" | "rail" | "stories";
+export type CarouselVariant = "hero" | "hero-thumbs" | "circle" | "rail" | "stories" | "banners";
 
 export interface CarouselSliderProps {
   variant: CarouselVariant;
@@ -17,7 +18,7 @@ export interface CarouselSliderProps {
   isAutoPlay?: boolean;
   intervalSeconds?: number;
   strip?: readonly StoryStripItem[];
-  slides: readonly (RailSlide & StorySlide & { subtitle?: string; align?: "start" | "end" })[];
+  slides: readonly (RailSlide & StorySlide & { sponsor?: { name: string; logoSrc?: string } } & { subtitle?: string; align?: "start" | "end" })[];
 }
 
 export function CarouselSlider({ variant, eyebrow, heading, viewAll, isAutoPlay = false, intervalSeconds, strip, slides }: CarouselSliderProps) {
@@ -33,6 +34,7 @@ export function CarouselSlider({ variant, eyebrow, heading, viewAll, isAutoPlay 
       )}
       {variant === "rail" && <ProductRail slides={slides} viewAll={viewAll} />}
       {variant === "stories" && <StoriesSlides eyebrow={eyebrow} slides={slides} strip={strip} controls={controls} />}
+      {variant === "banners" && <BannerSlides slides={slides} controls={controls} />}
       {variant === "circle" && <CircleSlides slides={slides} controls={controls} />}
       {(variant === "hero" || variant === "hero-thumbs") && <HeroSlides slides={slides} controls={controls} thumbs={variant === "hero-thumbs"} />}
     </section>

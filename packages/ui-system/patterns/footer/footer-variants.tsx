@@ -15,6 +15,7 @@ import {
   type FooterLink,
   type FooterSocial,
 } from "@/components/patterns/footer/footer-parts";
+import { FitWordmark } from "@/components/patterns/footer/fit-wordmark";
 import { Media, type MediaImage } from "@/components/patterns/shared/media";
 
 export interface FooterModel {
@@ -33,8 +34,6 @@ export interface FooterModel {
   wordmark?: string;
   legal: { copyright: string; links: readonly FooterLink[] };
 }
-
-const WORDMARK_SIZE = "clamp(6rem, 30vw, 30rem)";
 
 export function NewsletterFooter({ model }: { model: FooterModel }) {
   return (
@@ -56,9 +55,7 @@ export function NewsletterFooter({ model }: { model: FooterModel }) {
           </ul>
         )}
       </div>
-      {model.wordmark && (
-        <p aria-hidden="true" className="select-none font-heading font-bold uppercase leading-none tracking-tighter text-foreground/85" style={{ fontSize: WORDMARK_SIZE }}>{model.wordmark}</p>
-      )}
+      {model.wordmark && <FitWordmark text={model.wordmark} />}
       <LegalRow {...model.legal} />
     </div>
   );
