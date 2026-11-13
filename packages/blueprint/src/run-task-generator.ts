@@ -1,9 +1,7 @@
 import {
   OpenAiProvider,
-  bestModelsForPlan,
   buildSystemPrompt,
   runAgentLoop,
-  scaleBudget,
   type AgentEventSink,
   type Budget,
   type Message,
@@ -12,7 +10,7 @@ import {
   type StopReason,
   type Tool,
 } from "@repo/agent-core";
-import { AGENT_LOOP_LIMITS, type EffortLevel, type PlanId, type TaskType } from "@repo/contracts";
+import type { EffortLevel, PlanId, TaskType } from "@repo/contracts";
 import { createLogger } from "@repo/logger";
 import { ALL_TOOLS, guardTools } from "@repo/tools";
 import type { FencedAttemptInput, GeneratedAttempt, TaskGenerator } from "orchestrator";
@@ -30,7 +28,8 @@ import { generateSeoAttempt } from "./generate-seo-attempt";
 import { generateThemeAttempt } from "./generate-theme-attempt";
 import { loadTaskDetail, type TaskDetail } from "./load-task-detail";
 import { taskTypeFromPrisma } from "./map-task-row";
-import { writtenPathFromToolCall } from "./written-path";
+import { finishAttempt, providerChain, taskBudget, trackAttempt } from "./task-run";
+import { isModuleBuildEnabled, runModuleTask, type ModuleAgentOptions } from "./module-build";
 import { deliverPatterns } from "./patterns";
 
 const DETERMINISTIC_GENERATORS: Partial<
@@ -47,7 +46,6 @@ const DETERMINISTIC_GENERATORS: Partial<
 };
 
 const log = createLogger("blueprint");
-const CENTS_PER_USD = 100;
 const EMPTY_SKILLS = { text: "", included: [] as string[], cut: [] as string[] };
 
 export interface RunTaskGeneratorOptions {
@@ -73,9 +71,18 @@ async function withPatterns(task: TaskDetail, runtime: Runtime): Promise<string[
   return delivery.written.length > 0 ? runtime.listDir(".") : before;
 }
 
-function providerChain(model: string, plan: PlanId): Provider[] {
-  const models = [model, ...bestModelsForPlan(plan).filter((id) => id !== model)];
-  return models.map((id) => new OpenAiProvider({ model: id }));
+function moduleAgentOptions(options: RunTaskGeneratorOptions, model: string, signal: AbortSignal): ModuleAgentOptions {
+  const { sessionId, plan, runtime, providers, conversationEmit, effort } = options;
+  return {
+    sessionId,
+    model,
+    plan,
+    runtime,
+    signal,
+    ...(providers ? { providers } : {}),
+    ...(conversationEmit ? { conversationEmit } : {}),
+    ...(effort ? { effort } : {}),
+  };
 }
 
 function codingRoute(options: RunTaskGeneratorOptions) {
@@ -86,49 +93,6 @@ function codingRoute(options: RunTaskGeneratorOptions) {
     ...(options.intent !== undefined ? { intent: options.intent } : {}),
     ...(options.effort !== undefined ? { effort: options.effort } : {}),
   };
-}
-
-function taskBudget(nowMs: number, effort?: EffortLevel): Budget {
-  const scaled = scaleBudget(
-    {
-      maxCostUsd: AGENT_LOOP_LIMITS.maxTaskCostUsd,
-      maxIterations: AGENT_LOOP_LIMITS.maxTaskIterations,
-    },
-    effort,
-  );
-  return {
-    maxIterations: scaled.maxIterations,
-    maxTokens: AGENT_LOOP_LIMITS.maxTokens,
-    maxCostUsd: scaled.maxCostUsd,
-    deadline: nowMs + AGENT_LOOP_LIMITS.taskDeadlineMs,
-  };
-}
-
-interface AttemptTotals {
-  costUsd: number;
-  writtenPaths: string[];
-  lastError: string;
-}
-
-function trackAttempt(conversationEmit: AgentEventSink | undefined): { emit: AgentEventSink; totals: AttemptTotals } {
-  const totals: AttemptTotals = { costUsd: 0, writtenPaths: [], lastError: "" };
-  const emit: AgentEventSink = (event) => {
-    if (event.type === "usage") totals.costUsd += event.costUsd;
-    if (event.type === "error") totals.lastError = event.message;
-    if (event.type === "tool_call_start") {
-      const path = writtenPathFromToolCall(event.toolName, event.args);
-      if (path) totals.writtenPaths.push(path);
-    }
-    return conversationEmit?.(event);
-  };
-  return { emit, totals };
-}
-
-function finishAttempt(stopReason: StopReason, totals: AttemptTotals): GeneratedAttempt {
-  const costCents = Math.round(totals.costUsd * CENTS_PER_USD);
-  if (stopReason === "completed") return { kind: "completed", costCents, writtenPaths: totals.writtenPaths };
-  if (stopReason === "budgetExceeded") return { kind: "budgetExceeded", costCents };
-  return { kind: "failed", costCents, error: totals.lastError || `Agent stopped: ${stopReason}` };
 }
 
 async function taskMessages(task: TaskDetail, runtime: Runtime, previousError: string | undefined): Promise<Message[]> {
@@ -172,6 +136,10 @@ export function createRunTaskGenerator(options: RunTaskGeneratorOptions): TaskGe
         model: chosenModel,
         sessionModel: model,
       });
+      if (isModuleBuildEnabled(process.env)) {
+        const moduleAttempt = await runModuleTask(task, moduleAgentOptions(options, chosenModel, input.signal));
+        if (moduleAttempt) return moduleAttempt;
+      }
       const deterministicGenerator = DETERMINISTIC_GENERATORS[taskTypeFromPrisma(task.type)];
       if (deterministicGenerator) return deterministicGenerator(task, runtime);
 

@@ -3056,7 +3056,7 @@ Limits: it scans `src/modules` and `src/components/patterns` only, refuses to ru
 - Licences of the vendored Aceternity and React Bits effects stay unreviewed ([D84](#decision-84-sections-ship-as-real-code-chosen-by-art-direction-and-browser-findings-get-one-repair)); still a blocker for commercial use.
 
 **Gates:** approving this decision does not approve phase 2 (auth, RBAC) or phase 4 (payments); each
-needs its own approval before it starts. Phase 7 needs a funded model key.
+needs its own approval before it starts. Phase 7 needed a funded model key; it was built on 2026-11-13 behind `APPWRITE_MODULE_BUILD=1`, which stays off until the full orchestrator run is done.
 
 **Revisit when:** phase 1 (`hero.cinematic` as settings) fails its acceptance test.
 

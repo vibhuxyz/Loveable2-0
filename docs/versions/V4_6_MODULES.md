@@ -2,7 +2,7 @@
 
 > **Goal:** a change like "centre the hero" or "charge in USD" is one validated value in one settings file, with no model-written code.
 >
-> **Status:** 🟡 phases 0-2 built; later phases in progress; LLM-driven runs pending a funded model key · **Depends on:** [V4](./V4_APP_BUILDER.md) · **Decision:** [D93](../DECISIONS.md)
+> **Status:** 🟡 phases 0-7 built; phase 7 is behind `APPWRITE_MODULE_BUILD=1` and has not been run through the full orchestrator · **Depends on:** [V4](./V4_APP_BUILDER.md) · **Decision:** [D93](../DECISIONS.md)
 
 ## Layers
 
@@ -295,3 +295,38 @@ Built from 6 category screenshots you sent, on Button, Badge and the shared `Med
 - **Evidence:** a real Next app with both patterns typechecked and built; in Chrome the Monthly switch changed $220/yr to $22/mo, the
   columns stack at 390 px, and the empty state rendered with both actions. 217 ui-system tests pass.
 - The empty-state catalog entry used width `"contained"`, which is not a valid width; it is now `"narrow"`.
+
+## Phase 7: the planner switch (built 2026-11-13, behind `APPWRITE_MODULE_BUILD=1`, off by default)
+
+Real builds can now use the modules. With the flag off, nothing changes: the existing generators and the model-written pages run as before.
+
+- **Planner** (`packages/planner/src/compile/module-build/`, `compileTasks(blueprint, { isModuleBuild })`, `planBlueprint(..., { isModuleBuild })`):
+  the scaffold task also owns the settings files (`src/page-configs/**`, `src/app.config.ts`, `src/theme.config.ts`); the auth, payment, admin and
+  media tasks own the module folders and their route mounts instead of the old `src/auth/**`, `src/payments/**` and `src/admin/**`, and read
+  `src/theme.config.ts` so they run after the scaffold; the home page task owns only `src/page-configs/home.page.ts`. Other pages are unchanged.
+  `buildBlueprint` passes the flag. The plan stores these `owns`, so set the flag before planning; a plan made without it fails the write fence if
+  it is run with the flag on.
+- **Blueprint** (`packages/blueprint/src/module-build/`): in `createRunTaskGenerator`, a module task runs `runModuleTask` first.
+  - `scaffold` delivers the page scaffold with a default hero built from the home page's purpose. No model.
+  - `auth` installs auth and rbac; `admin` installs crud; `payment` installs payments; `media` installs images. Each install then runs a small
+    agent loop with only `list_files`, `read_file` and `update_config`, told to set that module's settings from the blueprint's entities, pages and
+    business text (the text is passed as untrusted data). `write_file`, `edit_file`, `bash` and `eject` are not given to it.
+  - the home page task runs the same loop on `src/page-configs/home.page.ts`. Other page tasks, and every other task type, fall through to the old path.
+  - A module task fails with a clear message if the scaffold has not run.
+  - `package.json` is updated by the install (for example `bcryptjs`) but is not reported as a written path and is not owned by the module tasks:
+    owning it made the plan's dependency graph cyclic (theme and schema read it). The install is Appwright's own code, not model output.
+  - The scaffold's pattern, layout and page files are also not reported, for the same reason (they overlap the `components` and `app-shell` tasks).
+- **Evidence (real model, DeepSeek, `deepseek-chat`, scratch workspace from the Next template):**
+  - Phase 1's missing check: "centre the hero text and make the animation slower" made one `update_config` call and changed one file
+    (`align: center`, `speed: slow`), about $0.002. "Neon green with a glowing red outline" is not a setting: the model tried `eject`, got a clear
+    error for a wrong id, retried with `hero`, and edited the ejected hero.
+  - The six module tasks for a ceramics shop (scaffold, auth, admin, payment, media, home page) all completed, about 11 cents and 1 minute in
+    total, and every path they reported was inside the planner's `owns` for that task. The model wrote a `products` CRUD resource with
+    admin-only writes, set the sign-in brand name and a six-section home page. The app typechecked after installing `bcryptjs`, `next build`
+    produced all 25 routes, and `/` and `/sign-in` returned 200 and rendered in Chrome.
+  - Tests: planner 176 and blueprint 119 pass, including a check that every path an auth task reports passes the planner's write fence.
+- **Not proven:** the full orchestrator with its databases (a real task DAG, retries, the verify step); real sign-up, CRUD, payment or image
+  requests against Mongo, Razorpay or Cloudinary from the built app; a build that mixes model-written pages with the module home page;
+  later user edits through the editor and the chat. Hero and category images are placeholders, so the page looks plain. The default stays off
+  until those are run.
+- **Reuse registry:** the auth entry now says the auth and rbac modules are installed when the flag is on.
