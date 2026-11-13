@@ -4,6 +4,7 @@ const CAROUSEL_FILES = [
   "carousel/circle-slides.tsx",
   "carousel/hero-slides.tsx",
   "carousel/product-rail.tsx",
+  "carousel/stories-slides.tsx",
   "carousel/use-carousel.ts",
 ] as const;
 const DASHBOARD_FILES = [
@@ -24,6 +25,7 @@ const MODAL_FILES = [
   "modal/product-modal.tsx",
   "modal/upload-modal.tsx",
 ] as const;
+const FOOTER_FILES = ["footer/footer-parts.tsx", "footer/footer-variants.tsx"] as const;
 const HEADER_FILES = ["nav/header-parts.tsx", "nav/header-variants.tsx"] as const;
 
 export const INTERFACE_PATTERNS: readonly PatternEntry[] = [
@@ -46,7 +48,7 @@ export const INTERFACE_PATTERNS: readonly PatternEntry[] = [
     effects: [],
     motion: "subtle",
     usage:
-      "Slider in four variants: full-bleed hero slides with dots, hero slides with a thumbnail strip, one circular image in focus with neighbours peeking, and a product rail with badges, prices and a View all end card. Campaign heroes, collections, galleries.",
+      "Slider in five variants: full-bleed hero slides with dots, hero slides with a thumbnail strip, one circular image in focus with neighbours peeking, customer stories with quotes, ratings and a trust strip, and a product rail with badges, prices and a View all end card. Campaign heroes, collections, galleries.",
     antiPatterns: ["More than six hero slides", "Autoplay faster than five seconds", "Slides that repeat the same photo", "Text that is only inside the image"],
   },
   {
@@ -70,5 +72,16 @@ export const INTERFACE_PATTERNS: readonly PatternEntry[] = [
     usage:
       "Application shell in three layouts (dark sidebar workspace, dark top-bar operations app, light sidebar analytics) holding blocks: stat tiles, record table with status badges, record cards, filter chips, schedule timeline, bar and bubble charts, activity list, banner and prompt box. Admin tools, hotel or restaurant back offices, analytics.",
     antiPatterns: ["Presenting sample figures as real data", "More than ten blocks", "Charts with no text alternative", "Using it as a public marketing page"],
+  },
+  {
+    id: "footer.site",
+    file: "footer/site-footer.tsx",
+    exportName: "SiteFooter",
+    requires: [...FOOTER_FILES],
+    effects: [],
+    motion: "none",
+    usage:
+      "Footer in five variants: newsletter with link columns, currency, social and payment badges over a giant wordmark; brand with columns and app badges; service strip with about text; spotlight grid of quick links; contact footer with an app promo banner. Shops, delivery apps, marketplaces.",
+    antiPatterns: ["Invented phone numbers, addresses or policies", "More than five link columns", "Payment badges for methods the shop does not accept"],
   },
 ];

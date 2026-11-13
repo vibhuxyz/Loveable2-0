@@ -1,6 +1,6 @@
 export const PATTERN_PROPS: Readonly<Record<string, string>> = {
   "band.marquee": "{ words: readonly string[]; label: string }",
-  "carousel.slider": "{ variant: CarouselVariant; eyebrow?: string; heading?: string; viewAll?: { label: string; href: string }; isAutoPlay?: boolean; intervalSeconds?: number; slides: readonly (RailSlide & { subtitle?: string; align?: \"start\" | \"end\" })[] }",
+  "carousel.slider": "{ variant: CarouselVariant; eyebrow?: string; heading?: string; viewAll?: { label: string; href: string }; isAutoPlay?: boolean; intervalSeconds?: number; strip?: readonly StoryStripItem[]; slides: readonly (RailSlide & StorySlide & { subtitle?: string; align?: \"start\" | \"end\" })[] }",
   "commerce.campaign-banner": "{ eyebrow?: string; title: string; image: MediaImage; action: { label: string; href: string }; align?: \"start\" | \"end\" }",
   "commerce.featured-collection": "{ eyebrow?: string; heading: string; intro?: string; image: MediaImage; link: { label: string; href: string }; products: readonly Product[] }",
   "commerce.mosaic": "{ heading?: string; tiles: readonly MosaicTile[] }",
@@ -12,6 +12,7 @@ export const PATTERN_PROPS: Readonly<Record<string, string>> = {
   "faq.stack": "{ heading: string; items: readonly FaqItem[] }",
   "features.bento": "{ eyebrow?: string; heading: string; items: readonly BentoItem[] }",
   "footer.editorial": "{ brand: string; statement: string; columns: readonly FooterColumn[]; legal: string }",
+  "footer.site": "{ variant: FooterVariant }",
   "gallery.collage": "{ eyebrow?: string; heading: string; body?: string; images: readonly CollageImage[]; isInteractive?: boolean; hasGrain?: boolean }",
   "gallery.editorial": "{ heading?: string; items: readonly GalleryItem[]; layout?: \"rail\" | \"staggered\" }",
   "hero.cinematic": "{ image: MediaImage; title: string; subtitle?: string; actions: readonly { label: string; href: string }[] }",

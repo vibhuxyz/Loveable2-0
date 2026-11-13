@@ -4,6 +4,7 @@ import { CaseRowContentSchema, CaseStudyContentSchema, CollageContentSchema, Exp
 import { BentoContentSchema, ClosingCtaContentSchema, FaqContentSchema, FooterContentSchema, HeroEditorialContentSchema, HeroPlaygroundContentSchema, HeroSpotlightContentSchema, OverlayNavContentSchema } from "./content/layout";
 import { CarouselContentSchema } from "./content/carousel";
 import { DashboardContentSchema } from "./content/dashboard";
+import { SiteFooterContentSchema } from "./content/footer";
 import { ModalContentSchema } from "./content/modal";
 import { SiteHeaderContentSchema } from "./content/nav";
 import { SectionAnimationSchema, SectionLayoutSchema, SectionStyleSchema } from "./section-shell-settings";
@@ -22,6 +23,7 @@ export const SECTION_CONTENT_SCHEMAS = {
   "faq.stack": FaqContentSchema,
   "features.bento": BentoContentSchema,
   "footer.editorial": FooterContentSchema,
+  "footer.site": SiteFooterContentSchema,
   "gallery.collage": CollageContentSchema,
   "gallery.editorial": GalleryEditorialContentSchema,
   "hero.editorial": HeroEditorialContentSchema,

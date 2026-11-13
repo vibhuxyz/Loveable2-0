@@ -17,6 +17,7 @@ export const SECTION_FIXTURES: Record<string, Record<string, unknown>> = {
   "faq.stack": { heading: "Questions", items: [{ question: "Returns?", answer: "Within 30 days." }] },
   "features.bento": { heading: "Why us", items: [{ title: "Fast", body: "Quick.", size: "large" }, { title: "Safe", body: "Secure.", size: "small", image }] },
   "footer.editorial": { brand: "Atelier", statement: "Made slowly.", columns: [{ title: "Shop", links: [link] }], legal: "© 2026" },
+  "footer.site": { variant: "columns", brand: { name: "Atelier" }, columns: [{ title: "Shop", links: [link] }], social: [{ kind: "x", label: "X", href: "/x" }], apps: [{ store: "app-store", href: "/a" }], legal: { copyright: "© 2026 Atelier", links: [link] } },
   "gallery.collage": { heading: "Moments", images: [{ image, caption: "One" }], isInteractive: true },
   "gallery.editorial": { items: [{ title: "Look 1", image }], layout: "staggered" },
   "hero.editorial": { eyebrow: "New", title: "Spring", intro: "Light layers.", image, meta: [{ label: "Season", value: "SS26" }] },

@@ -228,3 +228,20 @@ entry, a catalog entry and a fixture, and none of them changes how the existing 
   content, not live data; binding them to CRUD records is not built.
 - The composer's choice of dashboard for SaaS and wallet projects is unchanged on purpose (the new shell has no business bonus); which
   dashboard the planner should choose is a phase 7 decision.
+
+## Phase 6, footers and the stories slider (built 2026-11-13)
+
+Built from 8 footer screenshots you sent, on the shared Button and Input primitives.
+
+- `footer.site`: five variants. `newsletter` (link columns, newsletter form with consent box, currency, social icons, payment chips, large
+  wordmark), `columns` (dark, brand block with store badges, link columns, legal row), `service` (service strip, link columns, about text,
+  social row), `showcase` (large heading with an image grid, then the legal row), `contact` (app promo band, brand, link columns, contact
+  rows with icons). The newsletter form keeps its Subscribe button disabled until an email is typed.
+- `carousel.slider` gains a `stories` variant: image beside a testimonial with author, star rating and review count, a thumbnail
+  selector with a counter, and an optional trust strip below.
+- **Evidence:** a real Next app with the stories slider and all five footers typechecked, built and was viewed in Chrome next to the
+  references. 196 ui-system tests pass, including schema tests for every footer variant and the stories fields. check-patterns and
+  emit:props are clean; blueprint (113) and tools (67) tests pass.
+- **Differences from the references, honestly:** payment and social icons are text chips and simple glyphs, not brand logos; the wordmark is
+  sized by viewport width, so it does not fill the container edge to edge like the reference; the currency selector is a label, not a
+  working picker; the store badges are text, not the official artwork.

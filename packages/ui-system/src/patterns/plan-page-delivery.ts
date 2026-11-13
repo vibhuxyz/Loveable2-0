@@ -7,6 +7,7 @@ export const PAGE_RENDERER_FILES = [
   "page/content/commerce.ts",
   "page/content/editorial.ts",
   "page/content/dashboard.ts",
+  "page/content/footer.ts",
   "page/content/layout.ts",
   "page/content/modal.ts",
   "page/content/nav.ts",

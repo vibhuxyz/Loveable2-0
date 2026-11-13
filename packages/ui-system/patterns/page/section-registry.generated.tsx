@@ -15,6 +15,7 @@ export const SECTION_COMPONENTS: Readonly<Record<string, ComponentType<Record<st
   "faq.stack": dynamic(() => import("@/components/patterns/layout/faq-stack").then((loaded) => loaded.FaqStack as unknown as ComponentType<Record<string, unknown>>)),
   "features.bento": dynamic(() => import("@/components/patterns/layout/bento-grid").then((loaded) => loaded.BentoGrid as unknown as ComponentType<Record<string, unknown>>)),
   "footer.editorial": dynamic(() => import("@/components/patterns/layout/editorial-footer").then((loaded) => loaded.EditorialFooter as unknown as ComponentType<Record<string, unknown>>)),
+  "footer.site": dynamic(() => import("@/components/patterns/footer/site-footer").then((loaded) => loaded.SiteFooter as unknown as ComponentType<Record<string, unknown>>)),
   "gallery.collage": dynamic(() => import("@/components/patterns/editorial/image-collage").then((loaded) => loaded.ImageCollage as unknown as ComponentType<Record<string, unknown>>)),
   "gallery.editorial": dynamic(() => import("@/components/patterns/editorial/editorial-gallery").then((loaded) => loaded.EditorialGallery as unknown as ComponentType<Record<string, unknown>>)),
   "hero.editorial": dynamic(() => import("@/components/patterns/hero/editorial-hero").then((loaded) => loaded.EditorialHero as unknown as ComponentType<Record<string, unknown>>)),
