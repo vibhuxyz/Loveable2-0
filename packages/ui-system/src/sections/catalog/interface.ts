@@ -105,7 +105,7 @@ export const INTERFACE_SECTIONS = [
     responsive: "Grids drop from eight columns to four and two; rows scroll sideways with snap.",
     interactions: ["Scroller arrows move the row by most of its width", "Every category is a link with a text label"],
     placement: "inner",
-    width: "contained",
+    width: "content",
     componentName: "CategoryBrowser",
   }),
   acceptedPattern({

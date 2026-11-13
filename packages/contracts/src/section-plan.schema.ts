@@ -16,6 +16,7 @@ export const SectionPurpose = z.enum([
   "features",
   "product-showcase",
   "categories",
+  "category-navigation",
   "gallery",
   "portfolio",
   "story",
@@ -30,6 +31,7 @@ export const SectionPurpose = z.enum([
   "dashboard-metrics",
   "data-table",
   "form",
+  "empty-state",
 ]);
 export type SectionPurpose = z.infer<typeof SectionPurpose>;
 
