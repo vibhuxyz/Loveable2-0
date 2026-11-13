@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { BODY_CHARS, HEADING_CHARS, LinkSchema, text } from "@/components/patterns/page/content/shared";
+import { BODY_CHARS, HEADING_CHARS, LinkSchema, text } from "../page/content/shared";
 import { MAX_PLAN_FEATURES, MAX_PLANS } from "./constants";
 
 const PriceSchema = z.strictObject({ amount: text(40), period: text(20), compareAtAmount: text(40).optional() });

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { BODY_CHARS, EYEBROW_CHARS, HEADING_CHARS, LinkSchema, text } from "@/components/patterns/page/content/shared";
+import { BODY_CHARS, EYEBROW_CHARS, HEADING_CHARS, LinkSchema, text } from "../page/content/shared";
 
 export const EmptyStateContentSchema = z.strictObject({
   variant: z.enum(["inbox", "search", "cart"]),
