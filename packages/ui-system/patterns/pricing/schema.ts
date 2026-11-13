@@ -20,3 +20,8 @@ export const PricingColumnsContentSchema = z.strictObject({
   defaultBilling: z.enum(["yearly", "monthly"]).optional(),
   plans: z.array(PlanSchema).min(2).max(MAX_PLANS),
 });
+
+export type Price = z.infer<typeof PriceSchema>;
+export type PricingPlan = z.infer<typeof PlanSchema>;
+export type PricingColumnsContent = z.infer<typeof PricingColumnsContentSchema>;
+export type BillingPeriod = NonNullable<PricingColumnsContent["defaultBilling"]>;

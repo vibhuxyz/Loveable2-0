@@ -9,3 +9,5 @@ export const EmptyStateContentSchema = z.strictObject({
   action: LinkSchema.optional(),
   secondaryAction: LinkSchema.optional(),
 });
+
+export type EmptyStateContent = z.infer<typeof EmptyStateContentSchema>;

@@ -274,5 +274,22 @@ Built from 6 category screenshots you sent, on Button, Badge and the shared `Med
   re-recorded those two and they now show 0.00%. `local-business` and `product-lab` showed 0.01-0.13% anti-aliasing noise, so I left their
   baselines alone.
 - **Still not done:** brand artwork for the store badges, payment cards and social icons (they stay text and simple glyphs; send the SVGs
-  you are licensed to use); real transparent product images for the category cut-outs; pricing table and empty state (waiting for your
-  reference images); phase 7 (needs a funded model key).
+  you are licensed to use); real transparent product images for the category cut-outs; phase 7 (needs a funded model key).
+
+## Phase 6, pricing and empty state rebuilt on the primitives (built 2026-11-13)
+
+`pricing.columns` and `state.empty` were first added with raw `<button>` and `<a>` markup and no visual check. This rebuilds them.
+
+- Both now use `Button` (`asChild` for links), `Card` and, for the yearly/monthly switch, `Tabs`. Their prop types are `z.infer` of the content
+  schema, so the schema is the only place the shape is written.
+- Pricing amounts are still display strings from settings. They are not read from the payments module yet; connecting them is a payments
+  decision, not done here.
+- No reference images were supplied for these two. The look is mine, so send images if you want a different design.
+- **Tests fixed:** `composition.test.ts` no longer expects `pricing.columns` to have no pattern code. The delivery-completeness check now
+  resolves a folder import to its `index.ts` the way Next does, instead of treating a folder as a missing file.
+- **Props summary:** the planner brief lists each pattern's exact prop types. With `z.infer` there is no hand-written `Props` interface, so
+  `extract-props.ts` falls back to the TypeScript checker to expand the first parameter's type. `emit:props` output for both patterns is
+  now the full expanded type.
+- **Evidence:** a real Next app with both patterns typechecked and built; in Chrome the Monthly switch changed $220/yr to $22/mo, the
+  columns stack at 390 px, and the empty state rendered with both actions. 217 ui-system tests pass.
+- The empty-state catalog entry used width `"contained"`, which is not a valid width; it is now `"narrow"`.

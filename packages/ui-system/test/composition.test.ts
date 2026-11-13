@@ -76,8 +76,8 @@ describe("pattern delivery properties", () => {
   });
 
   it("explains each id that has no pattern code", () => {
-    const plan = planPatternDelivery(["promo.bar", "pricing.columns", "hero.unknown"]);
-    expect(plan.skipped.map((entry) => entry.id)).toEqual(["hero.unknown", "pricing.columns"]);
+    const plan = planPatternDelivery(["promo.bar", "hero.unknown", "checkout.unknown"]);
+    expect(plan.skipped.map((entry) => entry.id)).toEqual(["checkout.unknown", "hero.unknown"]);
     expect(plan.skipped.every((entry) => entry.reason.includes(entry.id))).toBe(true);
   });
 });

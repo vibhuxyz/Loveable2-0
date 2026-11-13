@@ -1,15 +1,14 @@
 import { describe, expect, it } from "bun:test";
 import path from "node:path";
 import { FIXTURES, PATTERNS, PATTERN_PROPS, applyComposition, formatSectionBrief } from "../src";
-import { extractPropsSummary } from "../src/patterns/extract-props";
+import { patternPropsSummary } from "../src/patterns/extract-props";
 
 const PATTERNS_DIR = path.resolve(import.meta.dir, "../patterns");
 
 describe("pattern props summary", () => {
-  it("matches every pattern's Props interface (run bun run emit:props after editing a pattern)", async () => {
+  it("matches every pattern's Props interface (run bun run emit:props after editing a pattern)", () => {
     for (const pattern of PATTERNS) {
-      const source = await Bun.file(path.join(PATTERNS_DIR, pattern.file)).text();
-      expect({ id: pattern.id, props: PATTERN_PROPS[pattern.id] }).toEqual({ id: pattern.id, props: extractPropsSummary(source, pattern.exportName) });
+      expect({ id: pattern.id, props: PATTERN_PROPS[pattern.id] }).toEqual({ id: pattern.id, props: patternPropsSummary({ patternsDir: PATTERNS_DIR, file: pattern.file, exportName: pattern.exportName }) });
     }
   });
 

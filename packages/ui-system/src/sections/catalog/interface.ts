@@ -18,7 +18,7 @@ export const INTERFACE_SECTIONS = [
     responsive: "The compact panel stays centred with comfortable side padding.",
     interactions: ["Primary and secondary actions are links with clear destinations"],
     placement: "inner",
-    width: "contained",
+    width: "narrow",
     componentName: "EmptyState",
   }),
   acceptedPattern({

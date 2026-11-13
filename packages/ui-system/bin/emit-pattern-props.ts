@@ -1,21 +1,19 @@
 #!/usr/bin/env bun
 import path from "node:path";
 import { PATTERNS } from "../src/patterns/manifest";
-import { extractPropsSummary } from "../src/patterns/extract-props";
+import { patternPropsSummary } from "../src/patterns/extract-props";
 
 const PACKAGE_ROOT = path.resolve(import.meta.dir, "..");
 const OUTPUT = path.join(PACKAGE_ROOT, "src/patterns/props.generated.ts");
 const isCheck = process.argv.includes("--check");
 
-async function propsFor(file: string, exportName: string): Promise<string | null> {
-  return extractPropsSummary(await Bun.file(path.join(PACKAGE_ROOT, "patterns", file)).text(), exportName);
-}
+const PATTERNS_DIR = path.join(PACKAGE_ROOT, "patterns");
 
-const entries = await Promise.all(
-  [...PATTERNS].sort((left, right) => (left.id < right.id ? -1 : 1)).map(async (pattern) => [pattern.id, await propsFor(pattern.file, pattern.exportName)] as const),
-);
+const entries = [...PATTERNS]
+  .sort((left, right) => (left.id < right.id ? -1 : 1))
+  .map((pattern) => [pattern.id, patternPropsSummary({ patternsDir: PATTERNS_DIR, file: pattern.file, exportName: pattern.exportName })] as const);
 const missing = entries.filter(([, props]) => props === null).map(([id]) => id);
-if (missing.length > 0) throw new Error(`No Props interface for pattern(s): ${missing.join(", ")}`);
+if (missing.length > 0) throw new Error(`No props type for pattern(s): ${missing.join(", ")}`);
 
 const body = entries.map(([id, props]) => `  ${JSON.stringify(id)}: ${JSON.stringify(props)},`).join("\n");
 const contents = `export const PATTERN_PROPS: Readonly<Record<string, string>> = {\n${body}\n};\n`;

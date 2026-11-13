@@ -1,24 +1,12 @@
 import { Check } from "lucide-react";
 import { MAX_PLAN_FEATURES } from "@/components/patterns/pricing/constants";
-
-export interface PricingPlan {
-  name: string;
-  description: string;
-  monthly: Price;
-  yearly: Price;
-  action: { label: string; href: string };
-  features: readonly string[];
-}
-
-export interface Price {
-  amount: string;
-  period: string;
-  compareAtAmount?: string;
-}
+import type { BillingPeriod, Price, PricingPlan } from "@/components/patterns/pricing/schema";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 function PlanPrice({ price }: { price: Price }) {
   return (
-    <p className="mt-10 flex items-baseline gap-2">
+    <p className="flex items-baseline gap-2">
       <span className="font-heading text-5xl font-extrabold tracking-tight text-foreground md:text-6xl">{price.amount}</span>
       <span className="text-lg font-medium text-foreground">/{price.period}</span>
       {price.compareAtAmount && <s className="text-base text-muted-foreground">{price.compareAtAmount}</s>}
@@ -26,23 +14,24 @@ function PlanPrice({ price }: { price: Price }) {
   );
 }
 
-export function PricingCard({ plan, billing }: { plan: PricingPlan; billing: "monthly" | "yearly" }) {
-  const price = plan[billing];
+export function PricingCard({ plan, billing }: { plan: PricingPlan; billing: BillingPeriod }) {
   return (
-    <article className="flex flex-col rounded-2xl border border-border bg-card p-6 text-card-foreground shadow-sm md:p-8">
-      <div>
-        <h3 className="font-heading text-3xl font-bold tracking-tight">{plan.name}</h3>
-        <p className="mt-1 text-lg text-muted-foreground">{plan.description}</p>
-      </div>
-      <PlanPrice price={price} />
-      <a href={plan.action.href} className="mt-10 inline-flex h-12 items-center justify-center rounded-full bg-foreground px-6 text-base font-semibold text-background transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
-        {plan.action.label}
-      </a>
-      <ul className="mt-7 space-y-4 text-base leading-snug">
-        {plan.features.slice(0, MAX_PLAN_FEATURES).map((feature) => (
-          <li key={feature} className="flex gap-3"><Check aria-hidden="true" className="mt-0.5 size-5 shrink-0" />{feature}</li>
-        ))}
-      </ul>
-    </article>
+    <Card className="gap-8 p-2 md:p-4">
+      <CardHeader>
+        <CardTitle className="font-heading text-3xl font-bold tracking-tight">{plan.name}</CardTitle>
+        <CardDescription className="text-lg">{plan.description}</CardDescription>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-8">
+        <PlanPrice price={plan[billing]} />
+        <Button asChild size="lg" className="h-12 rounded-full text-base font-semibold">
+          <a href={plan.action.href}>{plan.action.label}</a>
+        </Button>
+        <ul className="space-y-4 text-base leading-snug">
+          {plan.features.slice(0, MAX_PLAN_FEATURES).map((feature) => (
+            <li key={feature} className="flex gap-3"><Check aria-hidden="true" className="mt-0.5 size-5 shrink-0" />{feature}</li>
+          ))}
+        </ul>
+      </CardContent>
+    </Card>
   );
 }
