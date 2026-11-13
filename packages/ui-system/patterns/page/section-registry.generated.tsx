@@ -1,0 +1,32 @@
+import dynamic from "next/dynamic";
+import type { ComponentType } from "react";
+
+export const SECTION_COMPONENTS: Readonly<Record<string, ComponentType<Record<string, unknown>>>> = {
+  "band.marquee": dynamic(() => import("@/components/patterns/editorial/marquee-band").then((loaded) => loaded.MarqueeBand as unknown as ComponentType<Record<string, unknown>>)),
+  "commerce.campaign-banner": dynamic(() => import("@/components/patterns/commerce/campaign-banner").then((loaded) => loaded.CampaignBanner as unknown as ComponentType<Record<string, unknown>>)),
+  "commerce.featured-collection": dynamic(() => import("@/components/patterns/commerce/featured-collection").then((loaded) => loaded.FeaturedCollection as unknown as ComponentType<Record<string, unknown>>)),
+  "commerce.mosaic": dynamic(() => import("@/components/patterns/commerce/mosaic-grid").then((loaded) => loaded.MosaicGrid as unknown as ComponentType<Record<string, unknown>>)),
+  "commerce.product-grid": dynamic(() => import("@/components/patterns/commerce/product-grid").then((loaded) => loaded.ProductGrid as unknown as ComponentType<Record<string, unknown>>)),
+  "commerce.product-rail": dynamic(() => import("@/components/patterns/commerce/product-rail").then((loaded) => loaded.ProductRail as unknown as ComponentType<Record<string, unknown>>)),
+  "commerce.split-promo": dynamic(() => import("@/components/patterns/commerce/split-promo").then((loaded) => loaded.SplitPromo as unknown as ComponentType<Record<string, unknown>>)),
+  "cta.band": dynamic(() => import("@/components/patterns/layout/closing-cta").then((loaded) => loaded.ClosingCta as unknown as ComponentType<Record<string, unknown>>)),
+  "faq.stack": dynamic(() => import("@/components/patterns/layout/faq-stack").then((loaded) => loaded.FaqStack as unknown as ComponentType<Record<string, unknown>>)),
+  "features.bento": dynamic(() => import("@/components/patterns/layout/bento-grid").then((loaded) => loaded.BentoGrid as unknown as ComponentType<Record<string, unknown>>)),
+  "footer.editorial": dynamic(() => import("@/components/patterns/layout/editorial-footer").then((loaded) => loaded.EditorialFooter as unknown as ComponentType<Record<string, unknown>>)),
+  "gallery.collage": dynamic(() => import("@/components/patterns/editorial/image-collage").then((loaded) => loaded.ImageCollage as unknown as ComponentType<Record<string, unknown>>)),
+  "gallery.editorial": dynamic(() => import("@/components/patterns/editorial/editorial-gallery").then((loaded) => loaded.EditorialGallery as unknown as ComponentType<Record<string, unknown>>)),
+  "hero.editorial": dynamic(() => import("@/components/patterns/hero/editorial-hero").then((loaded) => loaded.EditorialHero as unknown as ComponentType<Record<string, unknown>>)),
+  "hero.playground": dynamic(() => import("@/components/patterns/hero/playground-hero").then((loaded) => loaded.PlaygroundHero as unknown as ComponentType<Record<string, unknown>>)),
+  "hero.spotlight": dynamic(() => import("@/components/patterns/hero/spotlight-hero").then((loaded) => loaded.SpotlightHero as unknown as ComponentType<Record<string, unknown>>)),
+  "nav.overlay-menu": dynamic(() => import("@/components/patterns/layout/overlay-nav").then((loaded) => loaded.OverlayNav as unknown as ComponentType<Record<string, unknown>>)),
+  "portfolio.index-list": dynamic(() => import("@/components/patterns/editorial/index-list").then((loaded) => loaded.IndexList as unknown as ComponentType<Record<string, unknown>>)),
+  "promo.bar": dynamic(() => import("@/components/patterns/commerce/promo-bar").then((loaded) => loaded.PromoBar as unknown as ComponentType<Record<string, unknown>>)),
+  "proof.quote-band": dynamic(() => import("@/components/patterns/editorial/quote-band").then((loaded) => loaded.QuoteBand as unknown as ComponentType<Record<string, unknown>>)),
+  "statement.manifesto": dynamic(() => import("@/components/patterns/editorial/manifesto").then((loaded) => loaded.Manifesto as unknown as ComponentType<Record<string, unknown>>)),
+  "stats.band": dynamic(() => import("@/components/patterns/editorial/stats-band").then((loaded) => loaded.StatsBand as unknown as ComponentType<Record<string, unknown>>)),
+  "story.case-row": dynamic(() => import("@/components/patterns/editorial/case-row").then((loaded) => loaded.CaseRow as unknown as ComponentType<Record<string, unknown>>)),
+  "story.case-study": dynamic(() => import("@/components/patterns/editorial/case-study").then((loaded) => loaded.CaseStudy as unknown as ComponentType<Record<string, unknown>>)),
+  "story.expand-statement": dynamic(() => import("@/components/patterns/editorial/expand-statement").then((loaded) => loaded.ExpandStatement as unknown as ComponentType<Record<string, unknown>>)),
+  "story.split-image": dynamic(() => import("@/components/patterns/editorial/split-story").then((loaded) => loaded.SplitStory as unknown as ComponentType<Record<string, unknown>>)),
+  "story.sticky-scroll": dynamic(() => import("@/components/patterns/editorial/sticky-story").then((loaded) => loaded.StickyStory as unknown as ComponentType<Record<string, unknown>>)),
+};

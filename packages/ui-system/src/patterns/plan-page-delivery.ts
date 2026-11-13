@@ -3,9 +3,18 @@ import type { PatternDelivery } from "./types";
 
 export const PAGE_RENDERER_FILES = [
   "page/app-config.ts",
+  "page/content/commerce.ts",
+  "page/content/editorial.ts",
+  "page/content/layout.ts",
+  "page/content/shared.ts",
   "page/page-config.ts",
   "page/render-page.tsx",
   "page/resolve-theme.ts",
+  "page/section-registry.generated.tsx",
+  "page/section-shell-settings.ts",
+  "page/section-shell.tsx",
+  "page/section-tones.ts",
+  "page/sections.ts",
   "page/theme-config.ts",
   "page/theme-css.ts",
   "page/theme-fonts.generated.ts",

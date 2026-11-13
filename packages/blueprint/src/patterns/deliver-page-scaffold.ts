@@ -1,6 +1,6 @@
 import type { Runtime } from "@repo/agent-core";
-import { APP_CONFIG_PATH, formatConfigFile } from "@repo/modules";
-import { planPageDelivery } from "@repo/ui-system";
+import { APP_CONFIG_PATH, formatConfigFile, type JsonValue } from "@repo/modules";
+import { PATTERNS, planPageDelivery } from "@repo/ui-system";
 import { type AppConfig } from "@repo/ui-system/app-config";
 import { PageConfigSchema, type PageConfig } from "@repo/ui-system/page-config";
 import { DEFAULT_THEME_CONFIG, type ThemeConfig } from "@repo/ui-system/theme-config";
@@ -29,7 +29,7 @@ interface SettingsFile {
   readonly path: string;
   readonly typeName: string;
   readonly importPath: string;
-  readonly value: PageConfig | AppConfig | ThemeConfig;
+  readonly value: JsonValue;
 }
 
 export interface PageScaffoldOptions {
@@ -69,20 +69,24 @@ async function deliverSettingsFile(runtime: Runtime, file: SettingsFile): Promis
   return deliverFile(runtime, { path: file.path, content: formatConfigFile({ typeName, importPath, value }) });
 }
 
+function toJson(value: PageConfig | AppConfig | ThemeConfig): JsonValue {
+  return JSON.parse(JSON.stringify(value)) as JsonValue;
+}
+
 function settingsFilesFor(page: PageConfig, options: PageScaffoldOptions): readonly SettingsFile[] {
   return [
-    { path: HOME_PAGE_CONFIG_PATH, typeName: "PageConfig", importPath: "@/components/patterns/page/page-config", value: page },
+    { path: HOME_PAGE_CONFIG_PATH, typeName: "PageConfig", importPath: "@/components/patterns/page/page-config", value: toJson(page) },
     {
       path: APP_CONFIG_PATH,
       typeName: "AppConfig",
       importPath: "@/components/patterns/page/app-config",
-      value: { siteName: options.siteName ?? DEFAULT_SITE_NAME, modules: [], ejected: { moduleIds: [], sectionIds: [] } },
+      value: toJson({ siteName: options.siteName ?? DEFAULT_SITE_NAME, modules: [], ejected: { moduleIds: [], sectionIds: [] } } satisfies AppConfig),
     },
     {
       path: THEME_CONFIG_PATH,
       typeName: "ThemeConfig",
       importPath: "@/components/patterns/page/theme-config",
-      value: options.theme ?? DEFAULT_THEME_CONFIG,
+      value: toJson(options.theme ?? DEFAULT_THEME_CONFIG),
     },
   ];
 }
@@ -105,8 +109,7 @@ async function deliverLayout(runtime: Runtime): Promise<LayoutOutcome> {
 export async function deliverPageScaffold(page: unknown, options: PageScaffoldOptions): Promise<PageScaffoldResult> {
   const { runtime, projectTree } = options;
   const validPage = parsePage(page);
-  const sectionTypes = [...new Set(Object.values(validPage.sections).map((section) => section.type))];
-  const plan = planPageDelivery(sectionTypes);
+  const plan = planPageDelivery(PATTERNS.map((pattern) => pattern.id));
   const sourceFiles = await readPatternFiles(plan.files, { useClientDirective: isNextProject(projectTree) });
   const [sourceOutcomes, settingsOutcomes, appOutcome, layout] = await Promise.all([
     Promise.all(sourceFiles.map((file) => deliverFile(runtime, file))),

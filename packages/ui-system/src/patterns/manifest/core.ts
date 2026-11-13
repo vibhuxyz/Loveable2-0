@@ -26,6 +26,7 @@ export const CORE_PATTERNS: readonly PatternEntry[] = [
       "hero/cinematic-hero-parts.tsx",
       "hero/cinematic-hero.classes.ts",
       "hero/cinematic-hero.settings.ts",
+      "page/content/shared.ts",
       "shared/radius.ts",
     ],
     effects: ["magnet"],

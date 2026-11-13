@@ -12,7 +12,8 @@
     "./page-config": "./patterns/page/page-config.ts",
     "./app-config": "./patterns/page/app-config.ts",
     "./theme-config": "./patterns/page/theme-config.ts",
-    "./theme-css": "./patterns/page/theme-css.ts"
+    "./theme-css": "./patterns/page/theme-css.ts",
+    "./sections-config": "./patterns/page/sections.ts"
   },
   "scripts": {
     "emit": "bun bin/emit.ts",
@@ -23,7 +24,8 @@
     "build": "tsup src/index.ts --format esm --dts",
     "emit:props": "bun bin/emit-pattern-props.ts",
     "emit:props:check": "bun bin/emit-pattern-props.ts --check",
-    "emit:fonts": "bun bin/emit-theme-fonts.ts"
+    "emit:fonts": "bun bin/emit-theme-fonts.ts",
+    "emit:sections": "bun bin/emit-section-registry.ts"
   },
   "dependencies": {
     "@repo/contracts": "workspace:*",

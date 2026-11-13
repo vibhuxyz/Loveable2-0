@@ -175,3 +175,30 @@ phase 2), `installModule`, upgrades by checksum.
 - **Not built, needs the platform:** deleting the stored file. The platform has no Cloudinary delete route, so deleting an image
   removes its record only, and the dialog says so. **Not proven:** real Cloudinary delivery of the transformed URLs (the mock
   returns a URL that does not exist), and uploading through the browser file picker (the upload used `curl`).
+
+## Phase 6: the remaining sections (built 2026-11-13; new sections wait for your reference images)
+
+- **Existing patterns:** all 27 other patterns are now settings-driven without changing their code. Each has a content schema that
+  matches its existing props exactly (`patterns/page/content/*.ts`, every list capped, strict objects), and every section shares
+  one tested shell with three groups: `layout` (`spacing`, `width`), `style` (`tone`) and `animation` (`entrance`, optional `speed`
+  that inherits the theme). The defaults do nothing, so a section looks as it did before. A page section is
+  `{ type, settings: { content, layout, style, animation } }`. `hero.cinematic` keeps its own four groups from phase 1.
+- **Tone** remaps the colour tokens (`--background`, `--foreground`, `--muted`, `--card`, `--border`) for everything inside the
+  section, so patterns that paint their own backgrounds restyle themselves. A first version that only set a background produced black
+  stripes around a light pattern; the screenshot showed it, and it was replaced before commit.
+- Delivery sends every pattern to a module project and a generated, lazy registry (`emit:sections`, checked against the manifest by a
+  test) loads only the ones a page uses.
+- **Evidence:** 32 tests (a valid fixture for each of the 27 types, rejection of extra keys, empty and oversized text, list caps, the shell
+  groups, the registry against the manifest, the tone variables). A real Next app with the hero plus seven other section types
+  (promo bar, product grid, split story, stats band, FAQ, CTA band, footer) typechecked and built, all seven rendered in their shell, and
+  one `update_config` call (stats band inverted, spacious, rising in; FAQ muted) changed one file: the stats band measured
+  `rgb(10,10,10)` with white text and 160 px padding, the FAQ `rgb(244,244,245)` with 96 px, the untouched CTA band stayed transparent.
+- **Design eval (`eval:design`, no model needed):** 8 of 8 pass, with the same baseline results as before this phase.
+  Two cases (`fashion-storefront`, `campaign-commerce`) are 10 px taller than their 28 October baselines on every viewport. That is
+  not from this work: it is identical with the original hero restored. Someone should re-record those two baselines.
+- **Found by the eval and fixed:** the hero settings file imported a file the ordinary pattern delivery did not send, which would have
+  broken every non-module project. A new test checks that every pattern's delivery contains every file it imports, and it fails
+  without the fix.
+- **Not done, waiting for you:** the new sections (dashboard shell, nav and footer variants, pricing table, modal, carousel, empty
+  state) need reference images before I generate them. The auth forms from the plan were built in phase 2.
+- Tone is not applied to `hero.cinematic`, which has its own style group.
