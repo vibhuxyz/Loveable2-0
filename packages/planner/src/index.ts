@@ -1,6 +1,6 @@
 export { planBlueprint, type Plan } from "./plan";
 export { validateBlueprint, validatePackageAllowlist } from "./blueprint";
-export { compileTasks, type TaskSpec } from "./compile";
+export { compileTasks, type CompileOptions, type TaskSpec } from "./compile";
 export {
   validateTaskGraph,
   estimatePlanCostCents,

@@ -1,6 +1,6 @@
 import type { Blueprint } from "@repo/contracts";
 import { validateBlueprint } from "../blueprint";
-import { compileTasks, withComposition, type TaskSpec } from "../compile";
+import { compileTasks, withComposition, type CompileOptions, type TaskSpec } from "../compile";
 import { analyzeReuseForTasks, type ReuseReportEntry } from "../reuse";
 import type { PlanResult } from "../shared";
 import {
@@ -21,12 +21,13 @@ export function planBlueprint(
   input: unknown,
   budgetCents?: number,
   allowedPackages?: readonly string[],
+  options: CompileOptions = {},
 ): PlanResult<Plan> {
   const blueprint = validateBlueprint(input, allowedPackages);
   if (!blueprint.ok) return blueprint;
 
   const composed = withComposition(blueprint.value);
-  const tasks = compileTasks(composed);
+  const tasks = compileTasks(composed, options);
   const coverageIssues = [
     ...requirementCoverageIssues(composed, tasks),
     ...completenessIssues(composed),
