@@ -73,4 +73,29 @@ describe("settings-driven sections", () => {
     expect(TONE_CAPTURE.inverted["--tone-foreground"]).toBe("var(--background)");
     expect(Object.values(TONE_CAPTURE.inverted).join(" ")).not.toMatch(/#[0-9a-f]{3,6}/i);
   });
+
+  it("a modal needs the settings of its own variant, and a dashboard block must be a known kind", () => {
+    const modal = SECTION_FIXTURES["modal.dialog"] ?? {};
+    expect(PageConfigSchema.safeParse(pageWith("modal.dialog", { ...modal, variant: "product" })).success).toBe(false);
+    expect(PageConfigSchema.safeParse(pageWith("modal.dialog", { ...modal, variant: "carousel" })).success).toBe(false);
+    const dashboard = SECTION_FIXTURES["dashboard.shell"] ?? {};
+    const withBlock = (block: unknown) => PageConfigSchema.safeParse(pageWith("dashboard.shell", { ...dashboard, blocks: [block] })).success;
+    expect(withBlock({ kind: "stats", tiles: [{ label: "A", value: "1" }] })).toBe(true);
+    expect(withBlock({ kind: "script", code: "alert(1)" })).toBe(false);
+    expect(withBlock({ kind: "stats", tiles: [] })).toBe(false);
+    expect(withBlock({ kind: "stats", tiles: [{ label: "A", value: "1", tone: "neon" }] })).toBe(false);
+    expect(withBlock({ kind: "bubbles", title: "T", items: [{ label: "A", value: 140, tone: "dark" }] })).toBe(false);
+    const tooMany = Array.from({ length: 11 }, () => ({ kind: "facts", items: [{ label: "A", value: "B" }] }));
+    expect(PageConfigSchema.safeParse(pageWith("dashboard.shell", { ...dashboard, blocks: tooMany })).success).toBe(false);
+  });
+
+  it("a header action must be a known kind and a carousel needs at least one slide and a sane interval", () => {
+    const header = SECTION_FIXTURES["nav.header"] ?? {};
+    expect(PageConfigSchema.safeParse(pageWith("nav.header", { ...header, actions: [{ kind: "offers", label: "Offers", href: "/o" }] })).success).toBe(true);
+    expect(PageConfigSchema.safeParse(pageWith("nav.header", { ...header, actions: [{ kind: "teleport", label: "x", href: "/o" }] })).success).toBe(false);
+    const carousel = SECTION_FIXTURES["carousel.slider"] ?? {};
+    expect(PageConfigSchema.safeParse(pageWith("carousel.slider", { ...carousel, slides: [] })).success).toBe(false);
+    expect(PageConfigSchema.safeParse(pageWith("carousel.slider", { ...carousel, isAutoPlay: true, intervalSeconds: 1 })).success).toBe(false);
+    expect(PageConfigSchema.safeParse(pageWith("carousel.slider", { ...carousel, isAutoPlay: true, intervalSeconds: 6 })).success).toBe(true);
+  });
 });

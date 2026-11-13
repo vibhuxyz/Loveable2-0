@@ -1,6 +1,7 @@
 import type { PatternEntry } from "../types";
 import { CORE_PATTERNS } from "./core";
 import { CREATIVE_PATTERNS } from "./creative";
+import { INTERFACE_PATTERNS } from "./interface";
 
 export const SHARED_PATTERN_FILES = [
   "shared/image-treatment.ts",
@@ -12,7 +13,7 @@ export const SHARED_PATTERN_FILES = [
   "shared/reveal-state.ts",
   "shared/reveal.tsx",
 ] as const;
-export const PATTERNS: readonly PatternEntry[] = [...CORE_PATTERNS, ...CREATIVE_PATTERNS];
+export const PATTERNS: readonly PatternEntry[] = [...CORE_PATTERNS, ...CREATIVE_PATTERNS, ...INTERFACE_PATTERNS];
 
 const patternsById = new Map(PATTERNS.map((pattern) => [pattern.id, pattern]));
 

@@ -1,0 +1,32 @@
+import { z } from "zod";
+import { BODY_CHARS, EYEBROW_CHARS, HEADING_CHARS, LinkSchema, MediaImageSchema, text } from "./shared";
+
+const MAX_SLIDES = 12;
+const MAX_BADGES = 3;
+
+export const CAROUSEL_VARIANTS = ["hero", "hero-thumbs", "circle", "rail"] as const;
+
+const SlideSchema = z.strictObject({
+  title: text(HEADING_CHARS),
+  subtitle: text(160).optional(),
+  body: text(BODY_CHARS).optional(),
+  image: MediaImageSchema,
+  action: LinkSchema.optional(),
+  align: z.enum(["start", "end"]).optional(),
+  meta: text(80).optional(),
+  price: text(40).optional(),
+  compareAtPrice: text(40).optional(),
+  discountLabel: text(40).optional(),
+  badges: z.array(text(24)).max(MAX_BADGES).optional(),
+  isUnavailable: z.boolean().optional(),
+});
+
+export const CarouselContentSchema = z.strictObject({
+  variant: z.enum(CAROUSEL_VARIANTS),
+  eyebrow: text(EYEBROW_CHARS).optional(),
+  heading: text(HEADING_CHARS).optional(),
+  viewAll: LinkSchema.optional(),
+  isAutoPlay: z.boolean().optional(),
+  intervalSeconds: z.number().int().min(3).max(20).optional(),
+  slides: z.array(SlideSchema).min(1).max(MAX_SLIDES),
+});

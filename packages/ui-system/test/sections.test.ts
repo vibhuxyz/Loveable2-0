@@ -145,4 +145,10 @@ describe("catalog review", () => {
     expect(replaced[0]?.decision).toBe("approved");
     expect(parseReviews([{ sectionId: "x", decision: "nope", note: "" }])).toEqual([]);
   });
+
+  it("keeps every content field inside the planner's character limit", () => {
+    for (const section of SECTION_CATALOG) {
+      for (const field of section.contentFields) expect({ id: section.id, field, ok: field.length <= 48 }).toEqual({ id: section.id, field, ok: true });
+    }
+  });
 });

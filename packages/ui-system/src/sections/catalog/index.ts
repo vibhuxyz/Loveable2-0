@@ -5,6 +5,7 @@ import { COMMERCE_SECTIONS } from "./commerce";
 import { CREATIVE_SECTIONS } from "./creative";
 import { EDITORIAL_SECTIONS } from "./editorial";
 import { HOME_SECTIONS } from "./home";
+import { INTERFACE_SECTIONS } from "./interface";
 import { MIDDLE_SECTIONS } from "./middle";
 import { PRODUCT_SECTIONS } from "./product";
 import type { SectionEntry } from "../registry";
@@ -19,6 +20,7 @@ export const SECTION_CATALOG: readonly SectionEntry[] = [
   ...COMMERCE_SECTIONS,
   ...PRODUCT_SECTIONS,
   ...CREATIVE_SECTIONS,
+  ...INTERFACE_SECTIONS,
 ].sort((left, right) => left.id.localeCompare(right.id));
 
 export function sectionById(id: string): SectionEntry | undefined {

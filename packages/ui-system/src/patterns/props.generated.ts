@@ -1,5 +1,6 @@
 export const PATTERN_PROPS: Readonly<Record<string, string>> = {
   "band.marquee": "{ words: readonly string[]; label: string }",
+  "carousel.slider": "{ variant: CarouselVariant; eyebrow?: string; heading?: string; viewAll?: { label: string; href: string }; isAutoPlay?: boolean; intervalSeconds?: number; slides: readonly (RailSlide & { subtitle?: string; align?: \"start\" | \"end\" })[] }",
   "commerce.campaign-banner": "{ eyebrow?: string; title: string; image: MediaImage; action: { label: string; href: string }; align?: \"start\" | \"end\" }",
   "commerce.featured-collection": "{ eyebrow?: string; heading: string; intro?: string; image: MediaImage; link: { label: string; href: string }; products: readonly Product[] }",
   "commerce.mosaic": "{ heading?: string; tiles: readonly MosaicTile[] }",
@@ -7,6 +8,7 @@ export const PATTERN_PROPS: Readonly<Record<string, string>> = {
   "commerce.product-rail": "{ heading: string; products: readonly Product[]; viewAll?: { label: string; href: string } }",
   "commerce.split-promo": "{ eyebrow?: string; title: string; body?: string; action: { label: string; href: string }; image: MediaImage; imageSide?: \"left\" | \"right\"; tone?: PromoTone }",
   "cta.band": "{ heading: string; highlight?: string; body?: string; action: { label: string; href: string }; secondary?: { label: string; href: string }; hasAmbient?: boolean }",
+  "dashboard.shell": "{ variant: DashboardVariant; brand: { name: string; logoSrc?: string }; nav: readonly NavItem[]; user: ShellUser; search?: { placeholder: string }; header: ShellHeader; promo?: { badge?: string; title: string; image?: MediaImage }; blocks: readonly DashboardBlock[] }",
   "faq.stack": "{ heading: string; items: readonly FaqItem[] }",
   "features.bento": "{ eyebrow?: string; heading: string; items: readonly BentoItem[] }",
   "footer.editorial": "{ brand: string; statement: string; columns: readonly FooterColumn[]; legal: string }",
@@ -16,6 +18,8 @@ export const PATTERN_PROPS: Readonly<Record<string, string>> = {
   "hero.editorial": "{ eyebrow: string; title: string; intro: string; image: MediaImage; action?: { label: string; href: string }; meta?: readonly { label: string; value: string }[] }",
   "hero.playground": "{ eyebrow?: string; title: string; intro?: string; items: readonly PlaygroundItem[]; action?: { label: string; href: string } }",
   "hero.spotlight": "{ eyebrow?: string; titleStart: string; rotatingWords: readonly string[]; description: string; primaryAction: { label: string; href: string }; secondaryAction?: { label: string; href: string } }",
+  "modal.dialog": "{ variant: ModalVariant; trigger: { label: string }; title: string; description?: string; upload?: Omit<UploadModalProps, \"onClose\">; location?: LocationModalProps; product?: Omit<ProductModalProps, \"title\">; offer?: Omit<OfferModalProps, \"title\" | \"description\"> }",
+  "nav.header": "{ variant: HeaderVariant }",
   "nav.overlay-menu": "{ brand: string; links: readonly { label: string; href: string }[]; contact?: { label: string; href: string }; meta?: string; homeHref?: string }",
   "portfolio.index-list": "{ heading?: string; items: readonly IndexItem[] }",
   "promo.bar": "{ message: string; href?: string }",

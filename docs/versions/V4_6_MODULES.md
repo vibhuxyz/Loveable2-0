@@ -202,3 +202,29 @@ phase 2), `installModule`, upgrades by checksum.
 - **Not done, waiting for you:** the new sections (dashboard shell, nav and footer variants, pricing table, modal, carousel, empty
   state) need reference images before I generate them. The auth forms from the plan were built in phase 2.
 - Tone is not applied to `hero.cinematic`, which has its own style group.
+
+## Phase 6, new sections from your reference images (built 2026-11-13)
+
+Built from 25 reference screenshots you sent (8 dashboards, 5 headers, 12 for modals and carousels), using the shared shadcn primitives
+(Button, Card, Input, Label, Select, Table, Tabs, Dialog, Badge). Each is a settings-driven section with a content schema, a manifest
+entry, a catalog entry and a fixture, and none of them changes how the existing patterns or the planner's current choices behave.
+
+- `nav.header`: five variants (delivery, location, fashion, stacked with a utility bar and category menus, dark). Category menus open on hover
+  and keyboard focus; below `lg` the links move into a menu dialog.
+- `carousel.slider`: hero slides with dots, hero with a thumbnail strip, circular focus with neighbours peeking, and a product rail with
+  badges, prices, an out-of-stock overlay and a View all end card. Autoplay is optional, has a pause button and stops under reduced motion.
+- `modal.dialog`: image upload with drop zone and gallery, pincode with saved addresses, product quick view (options, quantity, total
+  formatted with `Intl`), split offer with plan cards. Built on `Dialog`.
+- `dashboard.shell`: dark sidebar workspace, dark top-bar operations app, light sidebar analytics, holding typed blocks: stat tiles, table
+  with avatars and status badges, record cards, filter chips, schedule timeline, bar and bubble charts, activity list, banner, prompt box.
+  Dark variants reuse the section shell's token remapping, so every block restyles itself.
+- **Evidence:** a real Next app with all four sections (5 headers, 4 carousels, 4 dialogs, 5 dashboards) typechecked and built; each was
+  viewed in Chrome next to its reference, the dialogs were opened, and the carousel autoplay advanced. 185 ui-system tests pass,
+  including schema fixtures for every section, rejection cases, a guard that every pattern's delivery contains the files it imports, and
+  the planner's 48-character limit on catalog content fields (several of my entries broke it and were caught by the blueprint tests).
+- **Differences from the references, honestly:** logos are a letter tile unless `logoSrc` is set; the schedule and dashboard charts are CSS
+  shapes without hover detail; the analytics tiles have no sparklines; the hotspots on the car-interior carousel are not built; dark
+  surfaces use the theme's foreground colour, so they are near-black where a reference is navy. The dashboards present settings
+  content, not live data; binding them to CRUD records is not built.
+- The composer's choice of dashboard for SaaS and wallet projects is unchanged on purpose (the new shell has no business bonus); which
+  dashboard the planner should choose is a phase 7 decision.

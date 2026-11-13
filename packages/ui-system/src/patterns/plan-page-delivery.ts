@@ -3,9 +3,13 @@ import type { PatternDelivery } from "./types";
 
 export const PAGE_RENDERER_FILES = [
   "page/app-config.ts",
+  "page/content/carousel.ts",
   "page/content/commerce.ts",
   "page/content/editorial.ts",
+  "page/content/dashboard.ts",
   "page/content/layout.ts",
+  "page/content/modal.ts",
+  "page/content/nav.ts",
   "page/content/shared.ts",
   "page/page-config.ts",
   "page/render-page.tsx",

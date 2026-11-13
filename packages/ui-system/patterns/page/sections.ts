@@ -2,10 +2,15 @@ import { z } from "zod";
 import { CampaignBannerContentSchema, FeaturedCollectionContentSchema, MosaicContentSchema, ProductGridContentSchema, ProductRailContentSchema, PromoBarContentSchema, SplitPromoContentSchema } from "./content/commerce";
 import { CaseRowContentSchema, CaseStudyContentSchema, CollageContentSchema, ExpandStatementContentSchema, GalleryEditorialContentSchema, IndexListContentSchema, ManifestoContentSchema, MarqueeBandContentSchema, QuoteBandContentSchema, SplitStoryContentSchema, StatsBandContentSchema, StickyStoryContentSchema } from "./content/editorial";
 import { BentoContentSchema, ClosingCtaContentSchema, FaqContentSchema, FooterContentSchema, HeroEditorialContentSchema, HeroPlaygroundContentSchema, HeroSpotlightContentSchema, OverlayNavContentSchema } from "./content/layout";
+import { CarouselContentSchema } from "./content/carousel";
+import { DashboardContentSchema } from "./content/dashboard";
+import { ModalContentSchema } from "./content/modal";
+import { SiteHeaderContentSchema } from "./content/nav";
 import { SectionAnimationSchema, SectionLayoutSchema, SectionStyleSchema } from "./section-shell-settings";
 
 export const SECTION_CONTENT_SCHEMAS = {
   "band.marquee": MarqueeBandContentSchema,
+  "carousel.slider": CarouselContentSchema,
   "commerce.campaign-banner": CampaignBannerContentSchema,
   "commerce.featured-collection": FeaturedCollectionContentSchema,
   "commerce.mosaic": MosaicContentSchema,
@@ -13,6 +18,7 @@ export const SECTION_CONTENT_SCHEMAS = {
   "commerce.product-rail": ProductRailContentSchema,
   "commerce.split-promo": SplitPromoContentSchema,
   "cta.band": ClosingCtaContentSchema,
+  "dashboard.shell": DashboardContentSchema,
   "faq.stack": FaqContentSchema,
   "features.bento": BentoContentSchema,
   "footer.editorial": FooterContentSchema,
@@ -21,6 +27,8 @@ export const SECTION_CONTENT_SCHEMAS = {
   "hero.editorial": HeroEditorialContentSchema,
   "hero.playground": HeroPlaygroundContentSchema,
   "hero.spotlight": HeroSpotlightContentSchema,
+  "modal.dialog": ModalContentSchema,
+  "nav.header": SiteHeaderContentSchema,
   "nav.overlay-menu": OverlayNavContentSchema,
   "portfolio.index-list": IndexListContentSchema,
   "promo.bar": PromoBarContentSchema,
