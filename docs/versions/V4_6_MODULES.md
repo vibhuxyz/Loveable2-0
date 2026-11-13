@@ -245,3 +245,22 @@ Built from 8 footer screenshots you sent, on the shared Button and Input primiti
 - **Differences from the references, honestly:** payment and social icons are text chips and simple glyphs, not brand logos; the wordmark is
   sized by viewport width, so it does not fill the container edge to edge like the reference; the currency selector is a label, not a
   working picker; the store badges are text, not the official artwork.
+
+## Phase 6, category browser (built 2026-11-13)
+
+Built from 6 category screenshots you sent, on Button, Badge and the shared `Media` component.
+
+- `categories.browse`: six variants. `showcase` (centred heading, cut-out images, labels), `strip` (compact bordered row of round icons),
+  `plates` (heading, subheading, grid of round plates with optional NEW or Pre order badges), `scroller` (heading with back and forward
+  buttons over a scrolling row), `tiles` (large tinted tiles with big labels in a snap row), `grouped` (a heading per group over a grid of
+  tinted tiles). Flat variants read `items`; `grouped` reads `groups`. With nothing to show the section says so instead of rendering blank.
+- **Evidence:** a real Next app with all six variants typechecked, built and was viewed in Chrome next to the references; the scroller's
+  forward button moved the row from 0 to 512 px. 206 ui-system tests pass (schema cases for each variant, the item, group and badge caps,
+  the delivery-completeness and lint checks), blueprint 113 and planner 172 pass, emit:props and ui:check are clean. The design eval was
+  not re-run for this change.
+- **Not built from your screenshots:** the promo banner carousel at the top of the fifth screenshot (cards with a "Powered by" brand chip,
+  headline, subtext, Shop now button and a 3/7 counter pill) has no matching carousel variant yet. Tell me if you want it as a `banners`
+  variant of `carousel.slider`.
+- **Differences from the references, honestly:** the proof page used gradient placeholder images, so cut-out variants show rectangles
+  until real transparent product images are supplied; tile and plate colours come from theme tokens (muted), not the reference's pale blue
+  or cream; the strip has no icon artwork of its own.

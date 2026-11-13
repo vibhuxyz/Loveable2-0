@@ -1,6 +1,7 @@
 export const PATTERN_PROPS: Readonly<Record<string, string>> = {
   "band.marquee": "{ words: readonly string[]; label: string }",
   "carousel.slider": "{ variant: CarouselVariant; eyebrow?: string; heading?: string; viewAll?: { label: string; href: string }; isAutoPlay?: boolean; intervalSeconds?: number; strip?: readonly StoryStripItem[]; slides: readonly (RailSlide & StorySlide & { subtitle?: string; align?: \"start\" | \"end\" })[] }",
+  "categories.browse": "{ variant: CategoryVariant; heading?: string; subheading?: string; viewAll?: { label: string; href: string }; items?: readonly CategoryItem[]; groups?: readonly CategoryGroup[] }",
   "commerce.campaign-banner": "{ eyebrow?: string; title: string; image: MediaImage; action: { label: string; href: string }; align?: \"start\" | \"end\" }",
   "commerce.featured-collection": "{ eyebrow?: string; heading: string; intro?: string; image: MediaImage; link: { label: string; href: string }; products: readonly Product[] }",
   "commerce.mosaic": "{ heading?: string; tiles: readonly MosaicTile[] }",

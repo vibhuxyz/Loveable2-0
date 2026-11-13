@@ -25,6 +25,7 @@ const MODAL_FILES = [
   "modal/product-modal.tsx",
   "modal/upload-modal.tsx",
 ] as const;
+const CATEGORY_FILES = ["categories/category-parts.tsx", "categories/category-variants.tsx"] as const;
 const FOOTER_FILES = ["footer/footer-parts.tsx", "footer/footer-variants.tsx"] as const;
 const HEADER_FILES = ["nav/header-parts.tsx", "nav/header-variants.tsx"] as const;
 
@@ -72,6 +73,17 @@ export const INTERFACE_PATTERNS: readonly PatternEntry[] = [
     usage:
       "Application shell in three layouts (dark sidebar workspace, dark top-bar operations app, light sidebar analytics) holding blocks: stat tiles, record table with status badges, record cards, filter chips, schedule timeline, bar and bubble charts, activity list, banner and prompt box. Admin tools, hotel or restaurant back offices, analytics.",
     antiPatterns: ["Presenting sample figures as real data", "More than ten blocks", "Charts with no text alternative", "Using it as a public marketing page"],
+  },
+  {
+    id: "categories.browse",
+    file: "categories/category-browser.tsx",
+    exportName: "CategoryBrowser",
+    requires: [...CATEGORY_FILES],
+    effects: [],
+    motion: "none",
+    usage:
+      "Category navigation in six variants: centred cut-out images with labels, a compact bordered strip of round icons, a grid of round plates with optional NEW or Pre order badges, a scrolling row with arrow buttons, large tinted tiles in a swipe row, and grouped sections with a heading per group. Department, cuisine and collection entry points.",
+    antiPatterns: ["More than 24 categories in a row variant", "Categories that link to empty pages", "Plates with product photos that are not square-cropped"],
   },
   {
     id: "footer.site",

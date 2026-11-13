@@ -4,6 +4,7 @@ import type { ComponentType } from "react";
 export const SECTION_COMPONENTS: Readonly<Record<string, ComponentType<Record<string, unknown>>>> = {
   "band.marquee": dynamic(() => import("@/components/patterns/editorial/marquee-band").then((loaded) => loaded.MarqueeBand as unknown as ComponentType<Record<string, unknown>>)),
   "carousel.slider": dynamic(() => import("@/components/patterns/carousel/carousel-slider").then((loaded) => loaded.CarouselSlider as unknown as ComponentType<Record<string, unknown>>)),
+  "categories.browse": dynamic(() => import("@/components/patterns/categories/category-browser").then((loaded) => loaded.CategoryBrowser as unknown as ComponentType<Record<string, unknown>>)),
   "commerce.campaign-banner": dynamic(() => import("@/components/patterns/commerce/campaign-banner").then((loaded) => loaded.CampaignBanner as unknown as ComponentType<Record<string, unknown>>)),
   "commerce.featured-collection": dynamic(() => import("@/components/patterns/commerce/featured-collection").then((loaded) => loaded.FeaturedCollection as unknown as ComponentType<Record<string, unknown>>)),
   "commerce.mosaic": dynamic(() => import("@/components/patterns/commerce/mosaic-grid").then((loaded) => loaded.MosaicGrid as unknown as ComponentType<Record<string, unknown>>)),
