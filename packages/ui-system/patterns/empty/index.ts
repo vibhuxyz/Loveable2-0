@@ -1,0 +1,1 @@
+export { EmptyStateContentSchema } from "./schema";

@@ -4,6 +4,26 @@ export const PRODUCT_CARD = "commerce/product-card.tsx";
 
 export const CORE_PATTERNS: readonly PatternEntry[] = [
   {
+    id: "pricing.columns",
+    file: "pricing/pricing-columns.tsx",
+    exportName: "PricingColumns",
+    requires: ["pricing/constants.ts", "pricing/pricing-card.tsx"],
+    effects: [],
+    motion: "none",
+    usage: "A two- or three-plan pricing table with a yearly and monthly billing switch. Subscription products, memberships and service tiers.",
+    antiPatterns: ["More than three plans", "Prices stored as numbers", "A purchase control that reports success before payment confirms"],
+  },
+  {
+    id: "state.empty",
+    file: "empty/empty-state.tsx",
+    exportName: "EmptyState",
+    requires: [],
+    effects: [],
+    motion: "none",
+    usage: "A calm empty state for an empty inbox, no search results or an empty cart, with an optional next action.",
+    antiPatterns: ["A destructive action as the primary recovery", "An empty state that hides a loading or error condition"],
+  },
+  {
     id: "hero.editorial",
     file: "hero/editorial-hero.tsx",
     exportName: "EditorialHero",

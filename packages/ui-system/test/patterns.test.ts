@@ -6,7 +6,7 @@ import { SHARED_PATTERN_FILES } from "../src/patterns";
 import { PATTERNS_SOURCE_DIR } from "../src/server";
 import { adaptEffectSource } from "../src/patterns";
 
-const OWN_PATTERN_DIRS = ["hero", "commerce", "editorial", "layout", "shared"];
+const OWN_PATTERN_DIRS = ["empty", "hero", "commerce", "editorial", "layout", "pricing", "shared"];
 const HEX_COLOUR = /#[0-9a-fA-F]{3,8}\b/;
 const BRACKET_VALUE = /[a-zA-Z0-9_-]+-\[[^[\]]+\]/;
 const RAW_PALETTE_CLASS = /\b(?:bg|text|border|from|via|to|ring|fill|stroke|outline|shadow|decoration)-(?:white|black|(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\d{2,3})\b/;
@@ -103,10 +103,17 @@ describe("planPatternDelivery", () => {
     expect(plan.files.every((file) => file.target === `src/components/patterns/${file.source}`)).toBe(true);
   });
 
-  it("reports ids without code and delivers nothing when no pattern matched", () => {
-    const plan = planPatternDelivery(["pricing.columns"]);
+  it("reports ids without code and delivers the pricing table", () => {
+    const plan = planPatternDelivery(["pricing.columns", "unknown.pattern"]);
+    expect(plan.files.map((file) => file.source)).toContain("pricing/pricing-columns.tsx");
+    expect(plan.files.map((file) => file.source)).toContain("pricing/pricing-card.tsx");
+    expect(plan.skipped).toEqual([{ id: "unknown.pattern", reason: "No pattern code for section unknown.pattern" }]);
+  });
+
+  it("reports ids without code when no pattern matched", () => {
+    const plan = planPatternDelivery(["unknown.pattern"]);
     expect(plan.files).toEqual([]);
-    expect(plan.skipped).toEqual([{ id: "pricing.columns", reason: "No pattern code for section pricing.columns" }]);
+    expect(plan.skipped).toEqual([{ id: "unknown.pattern", reason: "No pattern code for section unknown.pattern" }]);
   });
 });
 

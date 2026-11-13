@@ -4,6 +4,24 @@ const INTERFACE_STYLES = ["minimal-premium", "vibrant-modern", "dense-technical"
 
 export const INTERFACE_SECTIONS = [
   acceptedPattern({
+    id: "state.empty",
+    name: "Empty state",
+    description: "A focused recovery surface for an empty inbox, cart or search result.",
+    purpose: "empty-state",
+    directions: ["commerce", "product", "local"],
+    styles: INTERFACE_STYLES,
+    densities: ["comfortable", "spacious"],
+    characteristics: ["empty", "recovery"],
+    layoutPattern: "empty-state",
+    primitives: ["Button"],
+    contentFields: ["variant", "heading", "supporting copy", "optional recovery action"],
+    responsive: "The compact panel stays centred with comfortable side padding.",
+    interactions: ["Primary and secondary actions are links with clear destinations"],
+    placement: "inner",
+    width: "contained",
+    componentName: "EmptyState",
+  }),
+  acceptedPattern({
     id: "nav.header",
     name: "Site header",
     description: "Header in five layouts: delivery, location bar, fashion, stacked with a utility bar, and dark sport.",

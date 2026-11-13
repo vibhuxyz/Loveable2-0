@@ -82,7 +82,7 @@ export const MIDDLE_SECTIONS = [
     width: "full",
     componentName: "QuoteBand",
   }),
-  accepted({
+  acceptedPattern({
     id: "pricing.columns",
     name: "Pricing columns",
     description: "Two or three plans. Use only when the user asked for pricing.",
@@ -96,5 +96,6 @@ export const MIDDLE_SECTIONS = [
     responsive: "Columns stack on small screens.",
     interactions: ["One action per plan"],
     width: "content",
+    componentName: "PricingColumns",
   }),
 ];

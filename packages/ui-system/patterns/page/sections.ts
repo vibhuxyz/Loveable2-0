@@ -8,6 +8,8 @@ import { CategoriesContentSchema } from "./content/categories";
 import { SiteFooterContentSchema } from "./content/footer";
 import { ModalContentSchema } from "./content/modal";
 import { SiteHeaderContentSchema } from "./content/nav";
+import { EmptyStateContentSchema } from "../empty";
+import { PricingColumnsContentSchema } from "../pricing";
 import { SectionAnimationSchema, SectionLayoutSchema, SectionStyleSchema } from "./section-shell-settings";
 
 export const SECTION_CONTENT_SCHEMAS = {
@@ -21,6 +23,7 @@ export const SECTION_CONTENT_SCHEMAS = {
   "commerce.split-promo": SplitPromoContentSchema,
   "cta.band": ClosingCtaContentSchema,
   "dashboard.shell": DashboardContentSchema,
+  "state.empty": EmptyStateContentSchema,
   "faq.stack": FaqContentSchema,
   "features.bento": BentoContentSchema,
   "footer.editorial": FooterContentSchema,
@@ -37,6 +40,7 @@ export const SECTION_CONTENT_SCHEMAS = {
   "portfolio.index-list": IndexListContentSchema,
   "promo.bar": PromoBarContentSchema,
   "proof.quote-band": QuoteBandContentSchema,
+  "pricing.columns": PricingColumnsContentSchema,
   "statement.manifesto": ManifestoContentSchema,
   "stats.band": StatsBandContentSchema,
   "story.case-row": CaseRowContentSchema,
