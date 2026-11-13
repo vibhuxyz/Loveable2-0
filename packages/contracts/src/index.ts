@@ -151,6 +151,30 @@ export {
   type QuestionSetItem,
   type QuestionSetKind,
 } from "./question-transcript";
+export {
+  OpsBarSchema,
+  OpsCostSchema,
+  OpsErrorGroupSchema,
+  OpsEventLevelSchema,
+  OpsEventRowSchema,
+  OpsHealthProbeSchema,
+  OpsHealthStatusSchema,
+  OpsMetricSchema,
+  OpsMetricToneSchema,
+  OpsOverviewSchema,
+  OpsSessionRowSchema,
+  OpsTurnRowSchema,
+  type OpsBar,
+  type OpsCost,
+  type OpsErrorGroup,
+  type OpsEventRow,
+  type OpsHealthProbe,
+  type OpsHealthStatus,
+  type OpsMetric,
+  type OpsOverview,
+  type OpsSessionRow,
+  type OpsTurnRow,
+} from "./ops.schema";
 export * from "./attachment";
 export * from "./specification";
 export * from "./type";

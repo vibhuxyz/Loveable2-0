@@ -3,6 +3,32 @@ const dateTimeFormatter = new Intl.DateTimeFormat(undefined, {
   timeStyle: "short",
 });
 
+const clockFormatter = new Intl.DateTimeFormat(undefined, {
+  hour: "2-digit",
+  minute: "2-digit",
+  second: "2-digit",
+  hour12: false,
+});
+
+const usdFormatter = new Intl.NumberFormat(undefined, {
+  style: "currency",
+  currency: "USD",
+  maximumFractionDigits: 2,
+});
+
 export function formatDateTime(isoTimestamp: string): string {
   return dateTimeFormatter.format(new Date(isoTimestamp));
+}
+
+export function formatClockTime(isoTimestamp: string): string {
+  return clockFormatter.format(new Date(isoTimestamp));
+}
+
+export function formatUsd(amount: number): string {
+  return usdFormatter.format(amount);
+}
+
+export function formatMs(ms: number | null | undefined): string {
+  if (ms == null) return "—";
+  return `${Math.round(ms)}`;
 }

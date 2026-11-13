@@ -2,6 +2,7 @@ import { lazy, Suspense } from "react";
 import { createRootRoute, createRoute, createRouter, redirect } from "@tanstack/react-router";
 import { RootLayout } from "@/app/layouts/RootLayout";
 import { DashboardPage } from "@/routes/DashboardPage";
+import { OpsPage } from "@/routes/OpsPage";
 import { ProjectPage } from "@/routes/ProjectPage";
 
 const SectionCatalogPage = lazy(() =>
@@ -55,11 +56,18 @@ const sectionCatalogRoute = createRoute({
   component: SectionCatalogRoute,
 });
 
+const opsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/ops",
+  component: OpsPage,
+});
+
 const routeTree = rootRoute.addChildren([
   dashboardRoute,
   dashboardRedirectRoute,
   projectRoute,
   sectionCatalogRoute,
+  opsRoute,
 ]);
 
 export const router = createRouter({ routeTree });

@@ -91,6 +91,7 @@ export async function withLock<T>(
   }
 }
 
+export { pingRedis } from "./ping";
 export { publishChannel, sessionChannel, subscribeChannel } from "./pubsub";
 export { CANCEL_FLAG_TTL_SECONDS, cancelFlagKey } from "./cancel-flag";
 export type {

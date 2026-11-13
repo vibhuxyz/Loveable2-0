@@ -14,6 +14,7 @@ import { planPreviewRouter } from "./routes/plan-preview";
 import { themeRouter } from "./routes/theme";
 import { conversationRouter, streamRouter } from "./routes/conversation";
 import { filesRouter } from "./routes/files";
+import { opsRouter } from "./routes/ops";
 import { projectRouter } from "./routes/project";
 import { projectDatabaseRouter } from "./routes/project-database";
 import { environmentRouter } from "./routes/environment";
@@ -126,6 +127,7 @@ app.use((req, _res, next) => {
 
 // ── Authenticated ────────────────────────────────────────────────────────────
 app.use(projectRouter);
+app.use(opsRouter);
 app.use(environmentRouter);
 app.use(environmentTestRouter);
 app.use(emailRouter);

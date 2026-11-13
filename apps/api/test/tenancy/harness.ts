@@ -15,6 +15,7 @@ import { gitRouter } from "../../src/routes/git";
 import { integrationCardRouter } from "../../src/routes/integration-card-routes";
 import { integrationManagementRouter } from "../../src/routes/integrations";
 import { interactionsRouter } from "../../src/routes/interactions";
+import { opsRouter } from "../../src/routes/ops";
 import { planRouter } from "../../src/routes/plan";
 import { planPreviewRouter } from "../../src/routes/plan-preview";
 import { projectRouter } from "../../src/routes/project";
@@ -38,7 +39,7 @@ export function buildAuthenticatedApp(): express.Express {
   app.use(streamRouter);
   app.use(requireAuth);
   const routers = [
-    projectRouter, environmentRouter, environmentTestRouter, emailRouter, integrationCardRouter,
+    projectRouter, opsRouter, environmentRouter, environmentTestRouter, emailRouter, integrationCardRouter,
     integrationManagementRouter, interactionsRouter, projectDatabaseRouter, sessionRouter, conversationRouter,
     blueprintRouter, planRouter, devLogsRouter, planPreviewRouter, themeRouter, filesRouter, vercelRouter,
     promptRouter, gitRouter, approvalRouter, assetsRouter, attachmentRouter, browserScreenshotsRouter, unsplashRouter,
