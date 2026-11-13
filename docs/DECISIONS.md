@@ -3043,6 +3043,13 @@ A module manifest in `packages/modules` declares id, version, settings schema, r
 **Why:** a typical change ("centre the hero", "charge in USD") becomes one validated value change with
 no model-written code, and tested auth, money and upload code is out of the agent's reach.
 
+**Bash (added 2026-11-13):** the agent's shell runs an argv with no shell, so its arguments cannot be checked for paths (`sh -c`
+and scripts hide them). Instead, in a module project, every `bash` call that is not a known read-only command snapshots all locked
+files (`core/` of each module and every section not ejected) before and after it runs. If anything changed, was created or was
+deleted, the files are restored and the call fails with the list of paths. This is in addition to the checksum an upgrade checks.
+Limits: it scans `src/modules` and `src/components/patterns` only, refuses to run when those hold over 2000 files or 8 MiB, and
+`find` skips `node_modules`; hidden state outside those roots, or a command that changes a file and changes it back, is not seen.
+
 **What we gave up:**
 - Generated apps may look alike; art direction, settings and the eject path are the mitigation.
 - Page files read as "render from config" rather than hand-written JSX.

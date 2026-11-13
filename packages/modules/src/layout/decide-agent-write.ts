@@ -58,6 +58,10 @@ function decideByAccess(
   return deny(`Cannot write "${path}": it is not a settings file, so update_config does not apply`);
 }
 
+export function isLockedPath(path: string, ejected: EjectedLayers): boolean {
+  return accessOf(classifyAppPath(path), ejected) === "locked";
+}
+
 export function decideAgentWrite({ path, channel, ejected }: AgentWriteRequest): AgentWriteDecision {
   const layer = classifyAppPath(path);
   const access = accessOf(layer, ejected);

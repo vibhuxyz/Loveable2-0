@@ -1,0 +1,1 @@
+export { withLockedFilesGuard } from "./guard";

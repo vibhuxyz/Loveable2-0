@@ -40,6 +40,8 @@ src/
   absent, so re-delivery never resets edited settings) and a thin `src/app/page.tsx`.
 - `update_config` is an agent tool (`packages/tools/src/update-config/`). `write_file` and `edit_file` now call
   `decideAgentWrite` in projects that contain the renderer. `update_config` writes are tracked against the task fence.
+- `bash` is fenced too (`packages/tools/src/module-project/locked-files/`): locked files are snapshotted before and after each
+  non-read-only command and any change is reverted and reported ([D93](../DECISIONS.md)). Tests: `bash-locked-files.test.ts` (9).
 
 **Acceptance evidence (2026-11-13, template copy in a scratch directory):** delivered scaffold, `tsc` clean,
 `next build` passes. Calling the real `update_config` tool with `layout.align = "center"` and

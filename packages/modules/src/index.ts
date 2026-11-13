@@ -5,6 +5,7 @@ export {
   NOTHING_EJECTED,
   classifyAppPath,
   decideAgentWrite,
+  isLockedPath,
 } from "./layout";
 export type {
   AgentWriteChannel,
