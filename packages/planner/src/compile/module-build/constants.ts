@@ -1,8 +1,9 @@
 export const APP_CONFIG_FILE = "src/app.config.ts";
 export const THEME_CONFIG_FILE = "src/theme.config.ts";
 export const HOME_PAGE_CONFIG_FILE = "src/page-configs/home.page.ts";
+export const HOME_PAGE_FILE = "src/app/page.tsx";
 
-export const SCAFFOLD_MODULE_OWNS = ["src/page-configs/**", APP_CONFIG_FILE, THEME_CONFIG_FILE] as const;
+export const SCAFFOLD_MODULE_OWNS = ["src/page-configs/**", APP_CONFIG_FILE, THEME_CONFIG_FILE, HOME_PAGE_FILE] as const;
 
 export const MODULE_INSTALL_OWNS = [
   "src/modules/**",
@@ -23,5 +24,12 @@ export const MODULE_TASK_ENV_OWNS: Readonly<Record<string, readonly string[]>> =
   media: ["env:APPWRITE_API_URL", "env:APPWRITE_INTEGRATION_TOKEN"],
   admin: [],
 };
+
+export const MODULE_ROUTE_SEGMENTS_BY_TASK_TYPE: Readonly<Record<string, readonly string[]>> = {
+  admin: ["admin"],
+  auth: ["sign-in", "sign-up", "forgot-password", "reset-password", "403"],
+};
+
+export const APP_DIRECTORY_PREFIX = "src/app/";
 
 export const MODULE_TASK_TYPES: ReadonlySet<string> = new Set(Object.keys(MODULE_TASK_ENV_OWNS));
