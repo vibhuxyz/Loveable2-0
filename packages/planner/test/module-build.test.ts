@@ -44,6 +44,16 @@ describe("module build ownership", () => {
     expect(byId(tasks, "page-about")?.owns).toContain("src/app/about/page.tsx");
   });
 
+  it("runs the seed task after the module tasks, so it never verifies a half-installed auth module", () => {
+    const entities = [{ name: "Product", fields: [{ name: "name", type: "String" as const, required: true, unique: false }], relations: [] }];
+    const planned = planBlueprint({ ...BLUEPRINT, entities }, undefined, undefined, { isModuleBuild: true });
+    if (!planned.ok) throw new Error(planned.issues.map((issue) => issue.message).join("; "));
+    expect(byId(planned.value.tasks, "seed")?.reads).toContain("src/modules/auth/**");
+    expect(planned.value.graph.dependsOn.get("seed")).toContain("auth");
+    const flagOff = planBlueprint({ ...BLUEPRINT, entities });
+    expect(flagOff.ok && byId(flagOff.value.tasks, "seed")?.reads).not.toContain("src/modules/auth/**");
+  });
+
   it("still produces a valid plan", () => {
     const planned = planBlueprint(BLUEPRINT, undefined, undefined, { isModuleBuild: true });
     expect(planned.ok).toBe(true);

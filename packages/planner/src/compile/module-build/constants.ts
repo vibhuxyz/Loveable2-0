@@ -31,6 +31,7 @@ export const MODULE_ROUTE_SEGMENTS_BY_TASK_TYPE: Readonly<Record<string, readonl
 };
 
 export const DROPPED_PAGE_REASON = "an installed module already provides this route";
+export const AUTH_MODULE_GLOB = "src/modules/auth/**";
 export const APP_DIRECTORY_PREFIX = "src/app/";
 
 export const MODULE_KEPT_PAGE_FILES: ReadonlySet<string> = new Set(["src/app/admin/page.tsx", "src/app/admin/loading.tsx"]);

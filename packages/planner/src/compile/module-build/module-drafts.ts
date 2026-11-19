@@ -1,4 +1,4 @@
-import { APP_DIRECTORY_PREFIX, DROPPED_PAGE_REASON, HOME_PAGE_CONFIG_FILE, MODULE_INSTALL_OWNS, MODULE_KEPT_PAGE_FILES, MODULE_ROUTE_SEGMENTS_BY_TASK_TYPE, MODULE_TASK_ENV_OWNS, MODULE_TASK_TYPES, SCAFFOLD_MODULE_OWNS, THEME_CONFIG_FILE } from "./constants";
+import { APP_DIRECTORY_PREFIX, AUTH_MODULE_GLOB, DROPPED_PAGE_REASON, HOME_PAGE_CONFIG_FILE, MODULE_INSTALL_OWNS, MODULE_KEPT_PAGE_FILES, MODULE_ROUTE_SEGMENTS_BY_TASK_TYPE, MODULE_TASK_ENV_OWNS, MODULE_TASK_TYPES, SCAFFOLD_MODULE_OWNS, THEME_CONFIG_FILE } from "./constants";
 import { routeToPageFile } from "../slug";
 import type { DroppedPage, TaskDraft } from "../types";
 
@@ -18,6 +18,7 @@ function withModuleOwnership(draft: TaskDraft): TaskDraft {
     const owns = [...MODULE_INSTALL_OWNS, ...(MODULE_TASK_ENV_OWNS[draft.type] ?? [])];
     return { ...draft, owns: dedupe(owns), reads: dedupe([...draft.reads, THEME_CONFIG_FILE]) };
   }
+  if (draft.type === "seed") return { ...draft, reads: dedupe([...draft.reads, AUTH_MODULE_GLOB]) };
   if (isHomePageDraft(draft)) {
     return { ...draft, owns: [HOME_PAGE_CONFIG_FILE], reads: dedupe([...draft.reads, THEME_CONFIG_FILE]) };
   }
