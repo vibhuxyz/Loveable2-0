@@ -31,30 +31,41 @@ async function fetchPage(resourceKey: string, search: string, cursor: string | n
   return { status: "ready", items: body.items ?? [], nextCursor: body.nextCursor ?? null };
 }
 
+interface LoadedRecords {
+  readonly requestKey: string;
+  readonly state: RecordsState;
+}
+
+const LOADING: RecordsState = { status: "loading" };
+
 export function useRecords(resourceKey: string, search: string) {
-  const [state, setState] = useState<RecordsState>({ status: "loading" });
+  const [loaded, setLoaded] = useState<LoadedRecords | null>(null);
   const [reloadCount, setReloadCount] = useState(0);
+  const requestKey = `${resourceKey}\u0000${search}\u0000${reloadCount}`;
+  const state = loaded?.requestKey === requestKey ? loaded.state : LOADING;
 
   useEffect(() => {
     const controller = new AbortController();
-    setState({ status: "loading" });
     const timer = setTimeout(() => {
-      fetchPage(resourceKey, search, null, controller.signal).then(setState, (error: unknown) => {
-        if (error instanceof DOMException && error.name === "AbortError") return;
-        setState({ status: "failed", httpStatus: 0, message: "Could not reach the server" });
-      });
+      fetchPage(resourceKey, search, null, controller.signal).then(
+        (next) => setLoaded({ requestKey, state: next }),
+        (error: unknown) => {
+          if (error instanceof DOMException && error.name === "AbortError") return;
+          setLoaded({ requestKey, state: { status: "failed", httpStatus: 0, message: "Could not reach the server" } });
+        },
+      );
     }, search ? SEARCH_DEBOUNCE_MS : 0);
     return () => {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [resourceKey, search, reloadCount]);
+  }, [resourceKey, search, requestKey]);
 
   const loadMore = useCallback(async () => {
     if (state.status !== "ready" || !state.nextCursor) return;
     const next = await fetchPage(resourceKey, search, state.nextCursor, new AbortController().signal);
-    setState(next.status === "ready" ? { ...next, items: [...state.items, ...next.items] } : next);
-  }, [resourceKey, search, state]);
+    setLoaded({ requestKey, state: next.status === "ready" ? { ...next, items: [...state.items, ...next.items] } : next });
+  }, [resourceKey, search, state, requestKey]);
 
   return { state, loadMore, reload: () => setReloadCount((count) => count + 1) };
 }

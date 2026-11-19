@@ -14,26 +14,31 @@ import { ImageUploader } from "./ImageUploader";
 
 type Loaded = { status: "loading" } | { status: "failed"; message: string } | { status: "ready"; images: readonly ImageView[] };
 
+async function fetchImages(signal?: AbortSignal): Promise<Loaded | null> {
+  try {
+    const response = await fetch(API_BASE_PATH, { signal });
+    const body = (await response.json()) as { images?: ImageView[]; error?: { message?: string } };
+    return response.ok && body.images ? { status: "ready", images: body.images } : { status: "failed", message: body.error?.message ?? "Could not load images" };
+  } catch (error) {
+    if (error instanceof DOMException && error.name === "AbortError") return null;
+    return { status: "failed", message: "Could not reach the server" };
+  }
+}
+
 export function ImageGallery({ uploader }: { uploader: UploaderDescriptor }) {
   const [state, setState] = useState<Loaded>({ status: "loading" });
   const [pendingDelete, setPendingDelete] = useState<ImageView | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
-
-  const load = useCallback(async (signal?: AbortSignal) => {
-    try {
-      const response = await fetch(API_BASE_PATH, { signal });
-      const body = (await response.json()) as { images?: ImageView[]; error?: { message?: string } };
-      setState(response.ok && body.images ? { status: "ready", images: body.images } : { status: "failed", message: body.error?.message ?? "Could not load images" });
-    } catch (error) {
-      if (!(error instanceof DOMException && error.name === "AbortError")) setState({ status: "failed", message: "Could not reach the server" });
-    }
-  }, []);
+  const [reloadCount, setReloadCount] = useState(0);
+  const reload = useCallback(() => setReloadCount((count) => count + 1), []);
 
   useEffect(() => {
     const controller = new AbortController();
-    void load(controller.signal);
+    fetchImages(controller.signal).then((next) => {
+      if (next) setState(next);
+    });
     return () => controller.abort();
-  }, [load]);
+  }, [reloadCount]);
 
   async function confirmDelete() {
     if (!pendingDelete) return;
@@ -41,14 +46,14 @@ export function ImageGallery({ uploader }: { uploader: UploaderDescriptor }) {
     await fetch(`${API_BASE_PATH}/${pendingDelete.id}`, { method: "DELETE" });
     setIsDeleting(false);
     setPendingDelete(null);
-    await load();
+    reload();
   }
 
   return (
     <section className="mx-auto w-full max-w-5xl p-6">
       <h1 className="text-3xl font-semibold tracking-tight text-foreground">Images</h1>
       <Card className="mt-6 rounded-3xl p-6">
-        <ImageUploader uploader={uploader} onUploaded={() => void load()} />
+        <ImageUploader uploader={uploader} onUploaded={reload} />
       </Card>
       {state.status === "loading" && (
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true">
