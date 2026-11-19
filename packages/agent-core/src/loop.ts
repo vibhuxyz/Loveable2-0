@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { collectTurnWithRetry, runToolCalls } from "./agent-loop";
+import { DEFAULT_PROVIDER_RETRY_DELAY_MS, collectTurnWithRetry, runToolCalls } from "./agent-loop";
 import { costUsd } from "./providers/pricing";
 import type { Provider, ToolSpec } from "./providers/types";
 import type { Runtime } from "./runtime";
@@ -102,7 +102,7 @@ export async function runAgentLoop(
         emit,
         sessionId,
         nextSeq,
-        params.providerRetryDelayMs ?? 200,
+        params.providerRetryDelayMs ?? DEFAULT_PROVIDER_RETRY_DELAY_MS,
       );
 
       if (usage) {

@@ -3,7 +3,15 @@ import { classifyProviderFailure, isRetryableProviderFailure } from "../provider
 import type { Provider, ToolSpec } from "../providers/types";
 import type { AgentEventSink, Message } from "../types";
 
-const PROVIDER_ATTEMPTS = 3;
+export const PROVIDER_ATTEMPTS = 5;
+export const DEFAULT_PROVIDER_RETRY_DELAY_MS = 1_000;
+const MAX_RETRY_DELAY_MS = 15_000;
+const JITTER_FLOOR_RATIO = 0.5;
+
+export function retryDelayFor(baseMs: number, attempt: number, random: number): number {
+  const ceilingMs = Math.min(baseMs * 2 ** attempt, MAX_RETRY_DELAY_MS);
+  return Math.round(ceilingMs * (JITTER_FLOOR_RATIO + (1 - JITTER_FLOOR_RATIO) * random));
+}
 
 function sleep(ms: number, signal: AbortSignal): Promise<void> {
   return new Promise((resolve, reject) => {
@@ -47,7 +55,7 @@ export async function collectTurnWithRetry(
         const hasLaterProvider = providerIndex < providers.length - 1;
         const hasLaterAttempt = attempt < PROVIDER_ATTEMPTS - 1;
         if (!hasLaterAttempt && !hasLaterProvider) throw error;
-        if (hasLaterAttempt && retryDelayMs > 0) await sleep(retryDelayMs * 2 ** attempt, signal);
+        if (hasLaterAttempt && retryDelayMs > 0) await sleep(retryDelayFor(retryDelayMs, attempt, Math.random()), signal);
       }
     }
   }

@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { FakeProvider } from "../src/providers/fake";
 import { runAgentLoop, type Tool } from "../src/loop";
+import { PROVIDER_ATTEMPTS } from "../src/agent-loop";
 import type { AgentEvent, Message } from "../src/types";
 import type { Runtime } from "../src/runtime";
 import { z } from "zod";
@@ -175,7 +176,7 @@ describe("runAgentLoop — the six exits", () => {
       }),
     );
     expect(stopReason).toBe("completed");
-    expect(primaryCalls).toBe(3);
+    expect(primaryCalls).toBe(PROVIDER_ATTEMPTS);
     expect(events.some((event) => event.type === "text_delta" && event.delta === "from fallback")).toBe(
       true,
     );
