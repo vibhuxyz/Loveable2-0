@@ -1,5 +1,5 @@
 import { safeResolve } from "@repo/contracts/files";
-import { isDenied, isGeneratedUiPrimitive, uiPrimitiveImportPath } from "../src/fence";
+import { isBuildArtifact, isDenied, isGeneratedUiPrimitive, uiPrimitiveImportPath } from "../src/fence";
 import { describe, expect, test } from "bun:test";
 
 describe("safeResolve", () => {
@@ -50,5 +50,20 @@ describe("isGeneratedUiPrimitive", () => {
     expect(uiPrimitiveImportPath("src/components/ui/button.tsx")).toBe(
       "@/components/ui/button",
     );
+  });
+});
+
+describe("isBuildArtifact", () => {
+  test("matches Next.js output and installed packages at any depth", () => {
+    expect(isBuildArtifact(".next/types/validator.ts")).toBe(true);
+    expect(isBuildArtifact("./.next/server/app/page.js")).toBe(true);
+    expect(isBuildArtifact("node_modules/zod/index.js")).toBe(true);
+    expect(isBuildArtifact("apps\\web\\.next\\types\\validator.ts")).toBe(true);
+  });
+
+  test("allows source files that only share a name", () => {
+    expect(isBuildArtifact("src/app/page.tsx")).toBe(false);
+    expect(isBuildArtifact("src/next/node_modules.ts")).toBe(false);
+    expect(isBuildArtifact("src/.nextra/config.ts")).toBe(false);
   });
 });

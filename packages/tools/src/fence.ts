@@ -23,6 +23,12 @@ export function isGeneratedUiPrimitive(relPath: string): boolean {
   return /(^|\/)src\/components\/ui\//.test(normalized);
 }
 
+const BUILD_ARTIFACT_PATTERN = /(^|\/)(\.next|node_modules)\//;
+
+export function isBuildArtifact(relPath: string): boolean {
+  return BUILD_ARTIFACT_PATTERN.test(relPath.replaceAll("\\", "/"));
+}
+
 export function uiPrimitiveImportPath(relPath: string): string {
   const normalized = relPath.replaceAll("\\", "/");
   const file = normalized
