@@ -20,6 +20,7 @@ Design system and UI components (already in `src/components/ui/`, import them, n
 TypeScript:
 - No `any`, no non-null `!`, no `@ts-ignore`. Use `unknown` and narrow or parse with Zod.
 - `import type` for type-only imports. Named exports; default export only where Next.js requires it (pages, layouts, route files).
+- TypeScript 5.9: a plain `Uint8Array` annotation (or a `Buffer`) is `Uint8Array<ArrayBufferLike>`, and `crypto.subtle` and other `BufferSource` parameters reject it. Annotate bytes you pass on as `Uint8Array<ArrayBuffer>`, and copy a loose one with `new Uint8Array(bytes)` first.
 - Handle `undefined` from indexed access. Model states as discriminated unions, not several booleans.
 
 React:

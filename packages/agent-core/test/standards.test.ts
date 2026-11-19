@@ -19,6 +19,11 @@ describe("stack standards", () => {
     expect(prompt).toContain("connectDb");
   });
 
+  test("warn about byte arrays that Web Crypto rejects", async () => {
+    const standards = await loadStackStandards();
+    expect(standards).toContain("Uint8Array<ArrayBuffer>");
+  });
+
   test("never steer agents toward Prisma or SQL", async () => {
     const standards = await loadStackStandards();
     expect(standards).toContain("never use Prisma");
