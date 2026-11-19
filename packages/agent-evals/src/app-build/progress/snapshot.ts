@@ -1,5 +1,6 @@
 import { prisma } from "@repo/db";
-import { MAX_ERROR_CHARS, MAX_FAILED_TASKS_REPORTED } from "./constants";
+import { MAX_ERROR_CHARS, MAX_FAILED_TASKS_REPORTED, MAX_STOP_MESSAGES_SCANNED } from "./constants";
+import { latestStopReason } from "./stop-reason";
 import type { BuildSnapshot, FailedTask } from "./types";
 
 export interface SnapshotTarget {
@@ -15,7 +16,7 @@ function countByStatus(statuses: readonly string[]): Record<string, number> {
 }
 
 export async function readBuildSnapshot(target: SnapshotTarget): Promise<BuildSnapshot> {
-  const [job, run, tasks] = await Promise.all([
+  const [job, run, tasks, stopMessages] = await Promise.all([
     prisma.job.findUnique({ where: { id: target.jobId }, select: { status: true, error: true } }),
     prisma.run.findFirst({ where: { sessionId: target.sessionId }, orderBy: { createdAt: "desc" }, select: { id: true, status: true, totalCostUsd: true } }),
     prisma.task.findMany({
@@ -27,6 +28,7 @@ export async function readBuildSnapshot(target: SnapshotTarget): Promise<BuildSn
         attempts: { orderBy: { attemptNumber: "desc" }, select: { error: true, attemptNumber: true } },
       },
     }),
+    prisma.message.findMany({ where: { sessionId: target.sessionId }, orderBy: { seq: "desc" }, take: MAX_STOP_MESSAGES_SCANNED, select: { data: true } }),
   ]);
   const failedTasks: FailedTask[] = tasks
     .filter((task) => task.status === "FAILED")
@@ -40,6 +42,7 @@ export async function readBuildSnapshot(target: SnapshotTarget): Promise<BuildSn
     jobStatus: job?.status ?? "MISSING",
     jobError: job?.error ?? undefined,
     runStatus: run?.status,
+    stopReason: latestStopReason(stopMessages),
     taskCounts: countByStatus(tasks.map((task) => task.status)),
     failedTasks,
     costUsd: run?.totalCostUsd ?? 0,

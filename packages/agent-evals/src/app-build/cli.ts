@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 import { prisma } from "@repo/db";
 import { DEFAULT_API_URL } from "./api";
 import { MAX_APPS_PER_RUN, RESULTS_SUBDIR } from "./constants";
+import { describeBuildOutcome } from "./progress";
 import { runApp } from "./run-app";
 import { recheckRun } from "./run-recheck";
 import { APP_SPECS } from "./specs";
@@ -42,6 +43,7 @@ if (recheckRunId) {
   const results = [];
   for (const spec of chosenSpecs()) {
     const result = await runApp({ spec, apiUrl, runId, onProgress: log });
+    log(`${spec.id}: build ${describeBuildOutcome(result.build)}`);
     log(`${spec.id}: wrote ${await writeResult(RESULTS_ROOT, runId, result)} (built: ${result.isBuilt}, working: ${result.isWorking})`);
     for (const check of result.checks) log(`${spec.id}:   [${check.status}] ${check.name} - ${check.detail}`);
     results.push(result);
