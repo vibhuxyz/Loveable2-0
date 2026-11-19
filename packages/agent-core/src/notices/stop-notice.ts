@@ -60,6 +60,13 @@ export function resolveStopNotice(
         content:
           `⏱️ Run paused: The execution timed out after ${LOOP_DEADLINE_MINUTES} minutes. Click 'Continue Building' to resume.`,
       };
+    case "providerOutOfCredit":
+      return {
+        stopReason: "providerOutOfCredit",
+        detail: "Model provider has no credit left",
+        content:
+          "⚠️ Run paused: the model provider has no credit left on our side. Your credit balance is unaffected, and no task was marked failed. Click 'Continue Building' once the provider is topped up.",
+      };
     case "fatalError":
     default:
       return {

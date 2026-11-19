@@ -8,10 +8,12 @@ interface SummaryInput {
   waiting: WaitingTask[];
   spentCents: number;
   wasCancelled: boolean;
+  haltReason: string | undefined;
 }
 
 function outcomeFor(input: SummaryInput, unstarted: string[]): RunOutcome {
   if (input.wasCancelled) return "cancelled";
+  if (input.haltReason !== undefined) return "provider_out_of_credit";
   if (unstarted.length === 0 && input.waiting.length === 0) {
     const allDone = input.tasks.every((task) => input.states.get(task.id)?.status === "done");
     if (allDone) return "completed";
@@ -31,5 +33,6 @@ export function summarize(input: SummaryInput): RunSummary {
     unstarted,
     spentCents: input.spentCents,
     waiting: input.waiting,
+    haltReason: input.haltReason,
   };
 }

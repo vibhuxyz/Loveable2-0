@@ -17,6 +17,7 @@ const FINAL_STATUS_BY_OUTCOME = {
   partial: "failed",
   cancelled: "cancelled",
   budget_exhausted: "paused",
+  provider_out_of_credit: "paused",
 } as const satisfies Record<RunOutcome, RunFinalStatus>;
 
 export async function runPersistedRun(

@@ -41,6 +41,7 @@ const RUN_OUTCOME_TO_STOP_REASON = {
   partial: "fatalError",
   cancelled: "cancelled",
   budget_exhausted: "budgetExceeded",
+  provider_out_of_credit: "providerOutOfCredit",
 } as const;
 
 export type BlueprintPathOutcome =

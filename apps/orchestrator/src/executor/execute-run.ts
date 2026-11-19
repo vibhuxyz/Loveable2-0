@@ -24,6 +24,7 @@ interface RunContext {
   options: ExecutorOptions;
   signal: AbortSignal;
   spentCents: number;
+  haltReason: string | undefined;
 }
 
 async function persistResumedStatuses(context: RunContext): Promise<void> {
@@ -50,7 +51,7 @@ async function markBlocked(
 }
 
 function statusAfter(result: TaskResult): "done" | "failed" | "pending" {
-  return result.status === "cancelled" ? "pending" : result.status;
+  return result.status === "cancelled" || result.status === "halted" ? "pending" : result.status;
 }
 
 async function startTask(context: RunContext, taskId: string): Promise<void> {
@@ -71,6 +72,7 @@ async function startTask(context: RunContext, taskId: string): Promise<void> {
 async function settleTask(context: RunContext, { taskId, result }: Settled): Promise<void> {
   context.inflight.delete(taskId);
   context.spentCents += result.spentCents;
+  if (result.status === "halted") context.haltReason ??= result.reason;
   const state = context.states.get(taskId);
   if (state) {
     state.status = statusAfter(result);
@@ -93,6 +95,11 @@ async function dispatchLoop(context: RunContext): Promise<SchedulerDecision> {
   let decision: SchedulerDecision = { dispatch: [], waiting: [] };
   while (!context.signal.aborted) {
     decision = decide(context);
+    if (context.haltReason !== undefined) {
+      if (context.inflight.size === 0) break;
+      await settleTask(context, await Promise.race(context.inflight.values()));
+      continue;
+    }
     const newlyBlocked = await markBlocked(context, decision.waiting);
     await Promise.all(decision.dispatch.map((taskId) => startTask(context, taskId)));
     if (context.inflight.size === 0 && newlyBlocked > 0) continue;
@@ -117,6 +124,7 @@ export async function executeRun(
     options,
     signal,
     spentCents: 0,
+    haltReason: undefined,
   };
   await persistResumedStatuses(context);
   const decision = await dispatchLoop(context);
@@ -132,5 +140,6 @@ export async function executeRun(
     waiting,
     spentCents: context.spentCents,
     wasCancelled: signal.aborted,
+    haltReason: context.haltReason,
   });
 }

@@ -16,7 +16,8 @@ export interface AttemptInput {
 export type AttemptOutcome =
   | { kind: "completed"; costCents: number; commitSha?: string | undefined }
   | { kind: "failed"; costCents: number; error: string }
-  | { kind: "budgetExceeded"; costCents: number };
+  | { kind: "budgetExceeded"; costCents: number }
+  | { kind: "providerOutOfCredit"; costCents: number; error: string };
 
 export type VerifyOutcome = { ok: true } | { ok: false; error: string };
 
@@ -56,10 +57,12 @@ export type RunOutcome =
   | "completed"
   | "partial"
   | "cancelled"
-  | "budget_exhausted";
+  | "budget_exhausted"
+  | "provider_out_of_credit";
 
 export interface RunSummary {
   outcome: RunOutcome;
+  haltReason?: string | undefined;
   done: string[];
   failed: string[];
   blocked: string[];
@@ -71,4 +74,5 @@ export interface RunSummary {
 export type TaskResult =
   | { status: "done"; spentCents: number; attemptsMade: number }
   | { status: "failed"; spentCents: number; attemptsMade: number; reason: string }
-  | { status: "cancelled"; spentCents: number; attemptsMade: number };
+  | { status: "cancelled"; spentCents: number; attemptsMade: number }
+  | { status: "halted"; spentCents: number; attemptsMade: number; reason: string };

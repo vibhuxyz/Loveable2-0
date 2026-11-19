@@ -24,6 +24,7 @@ const RUN_FINAL_STATUS_BY_OUTCOME = {
   partial: "failed",
   cancelled: "cancelled",
   budget_exhausted: "paused",
+  provider_out_of_credit: "paused",
 } as const;
 
 export interface ExecuteBlueprintRunOptions {

@@ -84,6 +84,15 @@ function toRecord(
         durationMs,
         error: "Task budget exceeded",
       };
+    case "providerOutOfCredit":
+      return {
+        taskId,
+        attemptNumber,
+        status: "failed",
+        costCents: outcome.costCents,
+        durationMs,
+        error: outcome.error,
+      };
     default: {
       const unreachable: never = outcome;
       return unreachable;
@@ -111,6 +120,9 @@ export async function runTaskWithRetries(
     await ports.recordAttempt(record);
     spentCents += record.costCents;
 
+    if (outcome !== "aborted" && outcome.kind === "providerOutOfCredit") {
+      return { status: "halted", spentCents, attemptsMade, reason: outcome.error };
+    }
     if (record.status === "succeeded") return { status: "done", spentCents, attemptsMade };
     if (record.status === "cancelled") return { status: "cancelled", spentCents, attemptsMade };
     previousError = record.error;

@@ -1,6 +1,7 @@
 import {
   OpenAiProvider,
   bestModelsForPlan,
+  isProviderCreditsDepleted,
   scaleBudget,
   type AgentEventSink,
   type Budget,
@@ -58,6 +59,9 @@ export function finishAttempt(stopReason: StopReason, totals: AttemptTotals): Ge
   const costCents = Math.round(totals.costUsd * CENTS_PER_USD);
   if (stopReason === "completed") return { kind: "completed", costCents, writtenPaths: totals.writtenPaths };
   if (stopReason === "budgetExceeded") return { kind: "budgetExceeded", costCents };
+  if (stopReason === "fatalError" && isProviderCreditsDepleted(totals.lastError)) {
+    return { kind: "providerOutOfCredit", costCents, error: totals.lastError };
+  }
   return { kind: "failed", costCents, error: totals.lastError || `Agent stopped: ${stopReason}` };
 }
 

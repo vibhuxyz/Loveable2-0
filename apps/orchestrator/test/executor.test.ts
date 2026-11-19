@@ -138,6 +138,36 @@ describe("executeRun", () => {
     expect(h.records[0]?.status).toBe("budgetExceeded");
   });
 
+  it("halts the whole run once when the model provider is out of credit, without spending retries", async () => {
+    const outOfCredit: AttemptOutcome = { kind: "providerOutOfCredit", costCents: 0, error: "OpenAI request failed: 402 credits are depleted" };
+    const h = harness({ attempt: (input) => (input.task.id === "a" ? outOfCredit : { kind: "completed", costCents: 5 }) });
+    const summary = await executeRun([task("a"), task("b"), task("c", { dependsOn: ["a"] })], h.ports, { ...OPTIONS, maxConcurrent: 1 }, never);
+    expect(summary.outcome).toBe("provider_out_of_credit");
+    expect(summary.haltReason).toContain("402");
+    expect(h.records.filter((record) => record.taskId === "a")).toHaveLength(1);
+    expect(h.records[0]?.status).toBe("failed");
+    expect(h.order).toEqual(["a#1"]);
+    expect(summary.failed).toEqual([]);
+    expect(summary.blocked).toEqual([]);
+    expect(summary.unstarted).toEqual(["a", "b", "c"]);
+    expect(h.statuses.get("a")).toBe("pending");
+  });
+
+  it("lets in-flight tasks settle after the halt but starts nothing new", async () => {
+    const h = harness({
+      attempt: async (input) => {
+        if (input.task.id === "a") return { kind: "providerOutOfCredit", costCents: 0, error: "402" };
+        await new Promise((resolve) => setTimeout(resolve, 5));
+        return { kind: "completed", costCents: 5 };
+      },
+    });
+    const summary = await executeRun([task("a"), task("b"), task("c")], h.ports, { ...OPTIONS, maxConcurrent: 2 }, never);
+    expect(summary.outcome).toBe("provider_out_of_credit");
+    expect(summary.done).toEqual(["b"]);
+    expect(h.order).toEqual(["a#1", "b#1"]);
+    expect(summary.unstarted).toEqual(["a", "c"]);
+  });
+
   it("stops dispatching when the run budget is exhausted", async () => {
     const h = harness({ attempt: () => ({ kind: "completed", costCents: 10 }) });
     const summary = await executeRun(
