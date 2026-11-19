@@ -30,6 +30,7 @@ import { formatSpecificationSummary } from "./format-spec-summary";
 import { createEmitAdapter } from "./emit-adapter";
 import { prepareBuildEnvironment } from "./integrations";
 import { createTaskInteractiveTools } from "./interactive-tools";
+import { formatDroppedPages } from "./plan-message";
 import { publishStatus } from "./persist";
 import type { PersistFields } from "./persist";
 import { waitForSectionImages } from "./section-images";
@@ -117,7 +118,9 @@ async function freshPlan(options: FreshPlanOptions): Promise<ApprovedBlueprint> 
 
 function planMessage(approved: ApprovedBlueprint, isSinglePass: boolean): string {
   if (isSinglePass) return singlePassPlanMessage(approved.plan.blueprint.pages.map((page) => page.route));
-  return `Plan:\n${approved.persisted.tasks.map((task, i) => `${i + 1}. ${task.title}`).join("\n")}`;
+  const planned = `Plan:\n${approved.persisted.tasks.map((task, i) => `${i + 1}. ${task.title}`).join("\n")}`;
+  const skipped = formatDroppedPages(approved.plan.droppedPages);
+  return skipped ? `${planned}\n\n${skipped}` : planned;
 }
 
 async function runPlannedTasks(options: RunBlueprintPathOptions, approved: ApprovedBlueprint): Promise<string> {

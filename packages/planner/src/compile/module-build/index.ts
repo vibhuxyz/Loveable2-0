@@ -1,1 +1,1 @@
-export { applyModuleBuild } from "./module-drafts";
+export { applyModuleBuild, type ModuleBuildDrafts } from "./module-drafts";

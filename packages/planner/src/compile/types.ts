@@ -12,6 +12,12 @@ export type TaskSpec = Pick<
   | "verification"
 >;
 
+export interface DroppedPage {
+  readonly title: string;
+  readonly files: readonly string[];
+  readonly reason: string;
+}
+
 export type TaskDraft = Pick<TaskSpec, "type" | "title" | "owns" | "reads"> & {
   key: string;
 };

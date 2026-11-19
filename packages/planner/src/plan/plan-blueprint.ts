@@ -1,6 +1,6 @@
 import type { Blueprint } from "@repo/contracts";
 import { validateBlueprint } from "../blueprint";
-import { compileTasks, withComposition, type CompileOptions, type TaskSpec } from "../compile";
+import { compileTasksWithReport, withComposition, type CompileOptions, type DroppedPage, type TaskSpec } from "../compile";
 import { analyzeReuseForTasks, type ReuseReportEntry } from "../reuse";
 import type { PlanResult } from "../shared";
 import {
@@ -15,6 +15,7 @@ export interface Plan {
   tasks: TaskSpec[];
   graph: ValidatedGraph;
   reuseReport: ReuseReportEntry[];
+  droppedPages: DroppedPage[];
 }
 
 export function planBlueprint(
@@ -27,7 +28,7 @@ export function planBlueprint(
   if (!blueprint.ok) return blueprint;
 
   const composed = withComposition(blueprint.value);
-  const tasks = compileTasks(composed, options);
+  const { tasks, droppedPages } = compileTasksWithReport(composed, options);
   const coverageIssues = [
     ...requirementCoverageIssues(composed, tasks),
     ...completenessIssues(composed),
@@ -41,6 +42,6 @@ export function planBlueprint(
 
   return {
     ok: true,
-    value: { blueprint: { ...composed, moduleBuild: options.isModuleBuild === true }, tasks, graph: graph.value, reuseReport },
+    value: { blueprint: { ...composed, moduleBuild: options.isModuleBuild === true }, tasks, graph: graph.value, reuseReport, droppedPages },
   };
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
 import { DEFAULT_DESIGN_BLOCK, DEFAULT_LAYOUT_BLOCK, DEFAULT_RESPONSIVE_BLOCK } from "@repo/contracts";
-import { compileTasks, createWriteFence, planBlueprint } from "../src";
+import { compileTasks, compileTasksWithReport, createWriteFence, planBlueprint } from "../src";
 
 const BLUEPRINT = {
   blueprintVersion: 1,
@@ -54,8 +54,33 @@ describe("module build ownership", () => {
     const requirements = [{ id: "req-admin", area: "admin" as const, level: "required" as const, reason: "needs an admin", acceptance: [] }];
     const tasks = compileTasks({ ...BLUEPRINT, pages, requirements }, { isModuleBuild: true });
     const pageTitles = tasks.filter((task) => task.type === "page").map((task) => task.title.split(":")[0]);
-    expect(pageTitles).toEqual(["Page /", "Page /products"]);
+    expect(pageTitles).toEqual(["Page /", "Page /products", "Page /admin"]);
     expect(compileTasks({ ...BLUEPRINT, pages, requirements }).filter((task) => task.type === "page")).toHaveLength(6);
+  });
+
+  it("lets the /admin page task own only the admin home file", () => {
+    const pages = ["/admin", "/admin/products"].map((route) => ({ route, purpose: `the ${route} page`, components: [] }));
+    const requirements = [{ id: "req-admin", area: "admin" as const, level: "required" as const, reason: "needs an admin", acceptance: [] }];
+    const tasks = compileTasks({ ...BLUEPRINT, pages, requirements }, { isModuleBuild: true });
+    const adminHome = tasks.find((task) => task.title.startsWith("Page /admin"));
+    expect(adminHome?.owns.filter((path) => path.startsWith("src/app/admin"))).toEqual(["src/app/admin/page.tsx", "src/app/admin/loading.tsx"]);
+  });
+
+  it("reports every page task it drops, with the files and the reason", () => {
+    const pages = ["/", "/sign-up", "/admin/category"].map((route) => ({ route, purpose: `the ${route} page`, components: [] }));
+    const requirements = [{ id: "req-admin", area: "admin" as const, level: "required" as const, reason: "needs an admin", acceptance: [] }];
+    const { tasks, droppedPages } = compileTasksWithReport({ ...BLUEPRINT, pages, requirements }, { isModuleBuild: true });
+    expect(droppedPages.map((page) => page.title.split(":")[0])).toEqual(["Page /sign-up", "Page /admin/category"]);
+    expect(droppedPages[0]?.files).toContain("src/app/sign-up/page.tsx");
+    expect(droppedPages[0]?.reason).toContain("module already provides");
+    expect(tasks.some((task) => task.title.startsWith("Page /sign-up"))).toBe(false);
+    expect(compileTasksWithReport({ ...BLUEPRINT, pages, requirements }).droppedPages).toEqual([]);
+  });
+
+  it("carries the dropped pages on the plan", () => {
+    const pages = ["/", "/sign-in"].map((route) => ({ route, purpose: `the ${route} page`, components: [] }));
+    const planned = planBlueprint({ ...BLUEPRINT, pages }, undefined, undefined, { isModuleBuild: true });
+    expect(planned.ok && planned.value.droppedPages.map((page) => page.files)).toEqual([["src/app/sign-in/page.tsx", "src/app/sign-in/loading.tsx"]]);
   });
 
   it("keeps admin and sign-in page tasks when no module provides them", () => {

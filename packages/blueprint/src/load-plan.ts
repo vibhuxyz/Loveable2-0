@@ -44,7 +44,7 @@ function planFromRow(row: BlueprintRow): Plan | undefined {
   const graph = validateTaskGraph(tasks);
   if (!graph.ok) return undefined;
 
-  return { blueprint, tasks, graph: graph.value, reuseReport: analyzeReuseForTasks(tasks) };
+  return { blueprint, tasks, graph: graph.value, reuseReport: analyzeReuseForTasks(tasks), droppedPages: [] };
 }
 
 export async function loadPlanForRun(runId: string): Promise<Plan | undefined> {

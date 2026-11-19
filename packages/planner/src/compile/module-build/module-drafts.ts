@@ -1,6 +1,6 @@
-import { APP_DIRECTORY_PREFIX, HOME_PAGE_CONFIG_FILE, MODULE_INSTALL_OWNS, MODULE_ROUTE_SEGMENTS_BY_TASK_TYPE, MODULE_TASK_ENV_OWNS, MODULE_TASK_TYPES, SCAFFOLD_MODULE_OWNS, THEME_CONFIG_FILE } from "./constants";
+import { APP_DIRECTORY_PREFIX, DROPPED_PAGE_REASON, HOME_PAGE_CONFIG_FILE, MODULE_INSTALL_OWNS, MODULE_KEPT_PAGE_FILES, MODULE_ROUTE_SEGMENTS_BY_TASK_TYPE, MODULE_TASK_ENV_OWNS, MODULE_TASK_TYPES, SCAFFOLD_MODULE_OWNS, THEME_CONFIG_FILE } from "./constants";
 import { routeToPageFile } from "../slug";
-import type { TaskDraft } from "../types";
+import type { DroppedPage, TaskDraft } from "../types";
 
 const HOME_ROUTE = "/";
 
@@ -34,15 +34,29 @@ function moduleRouteSegments(drafts: readonly TaskDraft[]): ReadonlySet<string> 
   return new Set(Object.entries(MODULE_ROUTE_SEGMENTS_BY_TASK_TYPE).flatMap(([type, segments]) => (installed.has(type as TaskDraft["type"]) ? segments : [])));
 }
 
-function isProvidedByModule(draft: TaskDraft, segments: ReadonlySet<string>): boolean {
-  if (draft.type !== "page") return false;
-  return draft.owns.some((path) => {
-    const segment = firstRouteSegment(path);
-    return segment !== undefined && segments.has(segment);
-  });
+function isModuleRoutePath(path: string, segments: ReadonlySet<string>): boolean {
+  const segment = firstRouteSegment(path);
+  return segment !== undefined && segments.has(segment) && !MODULE_KEPT_PAGE_FILES.has(path);
 }
 
-export function applyModuleBuild(drafts: readonly TaskDraft[]): TaskDraft[] {
+function providedFiles(draft: TaskDraft, segments: ReadonlySet<string>): string[] {
+  if (draft.type !== "page") return [];
+  return draft.owns.filter((path) => isModuleRoutePath(path, segments));
+}
+
+export interface ModuleBuildDrafts {
+  readonly drafts: TaskDraft[];
+  readonly droppedPages: DroppedPage[];
+}
+
+export function applyModuleBuild(drafts: readonly TaskDraft[]): ModuleBuildDrafts {
   const segments = moduleRouteSegments(drafts);
-  return drafts.filter((draft) => !isProvidedByModule(draft, segments)).map(withModuleOwnership);
+  const kept: TaskDraft[] = [];
+  const droppedPages: DroppedPage[] = [];
+  for (const draft of drafts) {
+    const files = providedFiles(draft, segments);
+    if (files.length === 0) kept.push(draft);
+    else droppedPages.push({ title: draft.title, files, reason: DROPPED_PAGE_REASON });
+  }
+  return { drafts: kept.map(withModuleOwnership), droppedPages };
 }
