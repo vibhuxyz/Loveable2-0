@@ -8,7 +8,8 @@
     "check-types": "tsc --noEmit",
     "eval": "bun run src/cli/main.ts",
     "eval:design": "bun run src/design/cli.ts",
-    "eval:site": "DATABASE_URL=postgresql://stub.invalid:5432/stub bun run src/site/cli.ts"
+    "eval:site": "DATABASE_URL=postgresql://stub.invalid:5432/stub bun run src/site/cli.ts",
+    "eval:app": "bun --env-file=../../.env run src/app-build/cli.ts"
   },
   "devDependencies": {
     "@types/bun": "latest",
@@ -25,10 +26,12 @@
     "@repo/blueprint": "workspace:*",
     "@repo/browser": "workspace:*",
     "@repo/contracts": "workspace:*",
+    "@repo/db": "workspace:*",
     "@repo/planner": "workspace:*",
     "@repo/tools": "workspace:*",
+    "@repo/ui-system": "workspace:*",
     "@repo/verify": "workspace:*",
     "orchestrator": "workspace:*",
-    "@repo/ui-system": "workspace:*"
+    "zod": "^4.4.3"
   }
 }

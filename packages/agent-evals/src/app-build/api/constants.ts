@@ -1,0 +1,11 @@
+export const DEFAULT_API_URL = "http://localhost:3002";
+export const REQUEST_TIMEOUT_MS = 120_000;
+export const E2E_EMAIL_DOMAIN = "example.com";
+export const E2E_PASSWORD = "e2e-password-123";
+export const E2E_PROJECT_NAME = "E2E app";
+export const DEVELOPMENT_ENVIRONMENT = "development";
+export const MANAGED_CREDENTIAL_MODE = "APPWRITE_MANAGED";
+export const MANAGED_INTEGRATIONS = ["mongodb", "cloudinary"] as const;
+export const AUTH_SECRET_BYTES = 24;
+export const IMAGE_CHOICE_NEED = "image-choice";
+export const DECIDE_FOR_ME_ANSWER = "Decide for me";

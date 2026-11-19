@@ -175,11 +175,13 @@
         "@repo/blueprint": "workspace:*",
         "@repo/browser": "workspace:*",
         "@repo/contracts": "workspace:*",
+        "@repo/db": "workspace:*",
         "@repo/planner": "workspace:*",
         "@repo/tools": "workspace:*",
         "@repo/ui-system": "workspace:*",
         "@repo/verify": "workspace:*",
         "orchestrator": "workspace:*",
+        "zod": "^4.4.3",
       },
       "devDependencies": {
         "@types/bun": "latest",
