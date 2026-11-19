@@ -1,7 +1,7 @@
 export const POLL_INTERVAL_MS = 10_000;
 export const BUILD_DEADLINE_MS = 40 * 60_000;
 export const MAX_FAILED_TASKS_REPORTED = 20;
-export const MAX_ERROR_CHARS = 400;
+export const MAX_ERROR_CHARS = 4_000;
 export const FINAL_RUN_STATUSES: readonly string[] = ["COMPLETED", "FAILED", "CANCELLED"];
 export const PAUSE_SETTLE_MS = 10_000;
 export const MAX_STOP_MESSAGES_SCANNED = 10;

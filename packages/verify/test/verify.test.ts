@@ -1,5 +1,6 @@
 import { describe, expect, it } from "bun:test";
-import { parseBuildErrors, parseLintErrors, parseTscErrors } from "../src/parser";
+import { parseBuildErrors } from "../src/build-output";
+import { parseLintErrors, parseTscErrors } from "../src/parser";
 
 describe("parseTscErrors", () => {
   it("returns empty array for empty output", () => {

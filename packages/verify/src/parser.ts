@@ -38,25 +38,6 @@ export function parseTscErrors(rawOutput: string): VerificationError[] {
   return errors;
 }
 
-export function parseBuildErrors(rawOutput: string): VerificationError[] {
-  if (!rawOutput.trim()) return [];
-  const lines = rawOutput.split(/\r?\n/);
-  const errors: VerificationError[] = [];
-
-  for (const line of lines) {
-    const trimmed = line.trim();
-    if (
-      trimmed.toLowerCase().includes("error:") ||
-      trimmed.startsWith("Error:") ||
-      trimmed.includes("ERR!")
-    ) {
-      errors.push({ message: trimmed });
-    }
-  }
-
-  return errors;
-}
-
 const STYLISH_FILE = /^\S.*\.[cm]?[jt]sx?$/;
 const STYLISH_ROW = /^\s+(\d+):(\d+)\s+(error|warning)\s+(.+?)(?:\s{2,}[\w@/-]+)?$/;
 

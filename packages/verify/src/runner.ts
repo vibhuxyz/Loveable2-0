@@ -3,7 +3,8 @@ import { join } from "node:path";
 import { $ } from "bun";
 import type { VerificationResult } from "@repo/contracts";
 import { runInstall } from "./install";
-import { parseBuildErrors, parseLintErrors, parseTscErrors } from "./parser";
+import { buildFailureErrors, parseBuildErrors, shellFailureOutput } from "./build-output";
+import { parseLintErrors, parseTscErrors } from "./parser";
 
 function hasScript(cwd: string, script: string): boolean {
   const packageJsonPath = join(cwd, "package.json");
@@ -58,15 +59,7 @@ export async function runBuild(cwd: string): Promise<VerificationResult> {
     const output = await $`bun run build`.cwd(cwd).text();
     return { ok: true, check: "build", errors: parseBuildErrors(output) };
   } catch (err: unknown) {
-    const errorText = err instanceof Error && "stdout" in err
-      ? String((err as { stdout: Buffer | string }).stdout)
-      : String(err);
-    const errors = parseBuildErrors(errorText);
-    return {
-      ok: false,
-      check: "build",
-      errors: errors.length > 0 ? errors : [{ message: errorText.trim() }],
-    };
+    return { ok: false, check: "build", errors: buildFailureErrors(shellFailureOutput(err)) };
   }
 }
 
