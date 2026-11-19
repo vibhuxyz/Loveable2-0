@@ -1,10 +1,11 @@
 import type { AssetSlot } from "@repo/contracts";
-import { searchStockImage, sharedUnsplashClient, type StockSearchError } from "@repo/media";
+import { createPlaceholderImage, searchStockImage, sharedUnsplashClient } from "@repo/media";
 import { finalizeAsset } from "./finalize-asset";
 import { photoSearchQuery } from "./social-fallback";
 import { suggestUnsplashPhoto } from "./unsplash";
 
 const STOCK_TIMEOUT_MS = 25_000;
+const PLACEHOLDER_PROMPT = "Placeholder image: no matching photo was available";
 
 export interface ResolveStockInput {
   readonly userId: string;
@@ -14,9 +15,7 @@ export interface ResolveStockInput {
   readonly slot: AssetSlot;
 }
 
-export type ResolveStockResult =
-  | { readonly ok: true; readonly result: Awaited<ReturnType<typeof finalizeAsset>> }
-  | { readonly ok: false; readonly error: StockSearchError };
+export type ResolveStockResult = Awaited<ReturnType<typeof finalizeAsset>>;
 
 export async function resolveStock(input: ResolveStockInput): Promise<ResolveStockResult> {
   const suggested = await suggestUnsplashPhoto({
@@ -26,16 +25,16 @@ export async function resolveStock(input: ResolveStockInput): Promise<ResolveSto
     slot: input.slot,
     client: sharedUnsplashClient(),
   });
-  if (suggested) return { ok: true, result: suggested };
+  if (suggested) return suggested;
 
   const found = await searchStockImage({
     query: photoSearchQuery(input.slot),
     signal: AbortSignal.timeout(STOCK_TIMEOUT_MS),
   });
 
-  if (!found.ok) return { ok: false, error: found.error };
+  const image = found.ok ? found.value : createPlaceholderImage(input.slot.aspectRatio);
 
-  const result = await finalizeAsset({
+  return finalizeAsset({
     userId: input.userId,
     projectId: input.projectId,
     sessionId: input.sessionId,
@@ -44,10 +43,8 @@ export async function resolveStock(input: ResolveStockInput): Promise<ResolveSto
     purpose: input.slot.purpose,
     altText: input.slot.altText,
     source: "SEARCHED",
-    prompt: input.slot.suggestedPrompt,
-    bytes: found.value.bytes,
-    mimeType: found.value.mimeType,
+    prompt: found.ok ? input.slot.suggestedPrompt : PLACEHOLDER_PROMPT,
+    bytes: image.bytes,
+    mimeType: image.mimeType,
   });
-
-  return { ok: true, result };
 }

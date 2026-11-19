@@ -53,15 +53,7 @@ export async function fillStockSlot(input: FillStockInput): Promise<FillStockSuc
       assetRequestId: input.assetRequestId,
       slot: claimed.slot,
     });
-    if (!filled.ok) {
-      return failOrReuseSocial(input, {
-        ok: false,
-        status: filled.error.code === "TIMEOUT" ? 503 : 502,
-        code: filled.error.code,
-        message: filled.error.message,
-      });
-    }
-    const assetRequest = serializeAssetRequest(filled.result.assetRequest);
+    const assetRequest = serializeAssetRequest(filled.assetRequest);
     publishAssetRequest(input.sessionId, assetRequest);
     return { ok: true, assetRequest };
   } catch {
