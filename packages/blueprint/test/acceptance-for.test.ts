@@ -54,6 +54,12 @@ describe("buildTaskPrompt", () => {
     expect(prompt).toContain("Do not create, read, or rewrite");
   });
 
+  it("tells page tasks about Next 16 Promise params and generated files", () => {
+    const prompt = buildTaskPrompt({ ...task, type: "page", title: "Page /: Home", acceptance: [] }, undefined);
+    expect(prompt).toContain("params and searchParams to a page as Promises");
+    expect(prompt).toContain("Never write or edit files under .next or node_modules");
+  });
+
   it("names the business for the shell instead of a sample shop", () => {
     const prompt = buildTaskPrompt(
       {

@@ -8,6 +8,8 @@ export const PAGE_UI_ACCEPTANCE = [
   "Add a sibling loading.tsx that renders PageSkeleton.",
   "Call toast.success or toast.error after every form submit.",
   "Use Modal or ConfirmModal for any popup.",
+  "Next.js 16 passes params and searchParams to a page as Promises. Type them as Promise<...> (or use PageProps<'/route'>) and await them in an async server page, or read them with use() from react in a client page. Never read params.id directly.",
+  "Never write or edit files under .next or node_modules. They are generated; when a build error names one, fix the source page it points to.",
   "Do not invent a shop, cart, sample brand, prices, or reviews. A missing image is a neutral placeholder with its alt text. Do not create, read, or rewrite .png, .jpg, .webp, or .gif files.",
 ];
 
