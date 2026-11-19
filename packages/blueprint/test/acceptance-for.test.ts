@@ -29,6 +29,7 @@ describe("buildTaskPrompt", () => {
     reads: [],
     acceptance: ["Admin is protected"],
     assetHints: [],
+    assetSlots: [],
     entities: [],
     pages: [],
     features: [],

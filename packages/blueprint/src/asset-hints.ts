@@ -26,7 +26,7 @@ export function describeAssetSlot(slot: AssetSlot): string {
   return `${usage} — image not ready yet: render a neutral placeholder block with the same aspect ratio and the alt text, and keep the image source in one named constant`;
 }
 
-export function assetHintsFor(title: string, rawSlotLists: readonly unknown[]): string[] {
+export function assetSlotsFor(title: string, rawSlotLists: readonly unknown[]): AssetSlot[] {
   const route = pageRouteOf(title);
   if (!route) return [];
   return rawSlotLists
@@ -34,7 +34,9 @@ export function assetHintsFor(title: string, rawSlotLists: readonly unknown[]): 
       const parsed = SlotsSchema.safeParse(raw);
       return parsed.success ? parsed.data : [];
     })
-    .filter((slot) => slot.pageRoute === route)
-    .slice(0, MAX_HINTS)
-    .map(describeAssetSlot);
+    .filter((slot) => slot.pageRoute === route);
+}
+
+export function assetHintsFor(title: string, rawSlotLists: readonly unknown[]): string[] {
+  return assetSlotsFor(title, rawSlotLists).slice(0, MAX_HINTS).map(describeAssetSlot);
 }

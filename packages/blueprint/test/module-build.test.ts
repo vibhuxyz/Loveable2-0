@@ -4,6 +4,8 @@ import { DEFAULT_DESIGN_BLOCK, DEFAULT_LAYOUT_BLOCK, DEFAULT_RESPONSIVE_BLOCK } 
 import { MODULE_PROJECT_MARKER_PATH } from "@repo/modules";
 import { compileTasks, createWriteFence } from "@repo/planner";
 import { isModuleBuildEnabled, runModuleTask, type ModuleAgentOptions } from "../src/module-build";
+import { defaultHomePage } from "../src/module-build/home-page";
+import { buildModuleTaskPrompt } from "../src/module-build/prompt";
 import { buildTaskDetail } from "../src/build-task-detail";
 import type { TaskDetail } from "../src/load-task-detail";
 
@@ -43,7 +45,7 @@ function memoryRuntime(): { runtime: Runtime; files: Map<string, string> } {
 function taskFor(id: string): TaskDetail {
   const spec = compileTasks(blueprint, { isModuleBuild: true }).find((task) => task.id === id);
   if (!spec) throw new Error(`no task ${id}`);
-  return { projectId: "shop", type: spec.type, title: spec.title, owns: spec.owns, reads: spec.reads, acceptance: [], assetHints: [], entities: blueprint.entities, pages: blueprint.pages, features: blueprint.features, design: DEFAULT_DESIGN_BLOCK, isModuleBuild: true };
+  return { projectId: "shop", type: spec.type, title: spec.title, owns: spec.owns, reads: spec.reads, acceptance: [], assetHints: [], assetSlots: [], entities: blueprint.entities, pages: blueprint.pages, features: blueprint.features, design: DEFAULT_DESIGN_BLOCK, isModuleBuild: true };
 }
 
 function optionsWith(runtime: Runtime, provider: FakeProvider): ModuleAgentOptions {
@@ -135,5 +137,45 @@ describe("module build flag on the plan", () => {
     expect(buildTaskDetail(source(true)).isModuleBuild).toBe(true);
     expect(buildTaskDetail(source(false)).isModuleBuild).toBe(false);
     expect(buildTaskDetail(source()).isModuleBuild).toBe(false);
+  });
+});
+
+describe("module home page images", () => {
+  const slot = (overrides: Record<string, unknown>) => ({
+    id: "/:Hero:0",
+    pageRoute: "/",
+    componentName: "hero.cinematic",
+    purpose: "hero" as const,
+    altText: "Stacked ceramic bowls",
+    suggestedPrompt: "ceramics",
+    status: "RESOLVED" as const,
+    required: true,
+    aspectRatio: "16:9",
+    ...overrides,
+  });
+  const base = taskFor("page-home");
+
+  test("the default hero uses the prepared hero image", () => {
+    const home = defaultHomePage({ ...base, assetSlots: [slot({ finalPath: "/assets/hero/__hero_0.png" })] });
+    expect(home.sections.hero.settings.content.image).toEqual({ src: "/assets/hero/__hero_0.png", alt: "Stacked ceramic bowls" });
+  });
+
+  test("the default hero has no image source while the hero image is not ready", () => {
+    const home = defaultHomePage({ ...base, assetSlots: [slot({ status: "PENDING" })] });
+    expect(home.sections.hero.settings.content.image.src).toBeUndefined();
+  });
+
+  test("the page prompt lists ready images and leaves out the unready ones", () => {
+    const prompt = buildModuleTaskPrompt(
+      { ...base, assetSlots: [slot({ finalPath: "/assets/hero/__hero_0.png" }), slot({ id: "/:Banner:1", purpose: "banner", status: "FAILED" })] },
+      "page",
+    );
+    expect(prompt).toContain("use these exact values as image.src");
+    expect(prompt).toContain("/assets/hero/__hero_0.png");
+    expect(prompt.match(/image\.src/g)?.length).toBe(1);
+  });
+
+  test("other module tasks do not get the image list", () => {
+    expect(buildModuleTaskPrompt({ ...base, assetSlots: [slot({ finalPath: "/assets/x.png" })] }, "auth")).not.toContain("/assets/x.png");
   });
 });

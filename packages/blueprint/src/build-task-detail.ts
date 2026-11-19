@@ -1,4 +1,5 @@
 import {
+  type AssetSlot,
   DEFAULT_DESIGN_BLOCK,
   type DependencyManifest,
   type DesignBlock,
@@ -11,7 +12,7 @@ import {
 } from "@repo/contracts";
 import { z } from "zod";
 import { acceptanceFor } from "./acceptance-for";
-import { assetHintsFor } from "./asset-hints";
+import { assetHintsFor, assetSlotsFor } from "./asset-hints";
 
 export interface TaskDetail {
   projectId: string;
@@ -21,6 +22,7 @@ export interface TaskDetail {
   reads: string[];
   acceptance: string[];
   assetHints: string[];
+  assetSlots: AssetSlot[];
   entities: Entity[];
   pages: Page[];
   features: string[];
@@ -56,6 +58,7 @@ export function buildTaskDetail(source: TaskDetailSource): TaskDetail {
     reads: task.reads as string[],
     acceptance: acceptanceFor(task.type, blueprint.requirements),
     assetHints: assetHintsFor(task.title, source.assetSlotLists),
+    assetSlots: assetSlotsFor(task.title, source.assetSlotLists),
     entities: z.array(EntitySchema).parse(blueprint.entities),
     pages: z.array(PageSchema).parse(blueprint.pages),
     features: z.array(z.string()).parse(blueprint.features),
