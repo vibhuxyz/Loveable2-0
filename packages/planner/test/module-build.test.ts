@@ -48,4 +48,11 @@ describe("module build ownership", () => {
     const planned = planBlueprint(BLUEPRINT, undefined, undefined, { isModuleBuild: true });
     expect(planned.ok).toBe(true);
   });
+
+  it("stamps the planned blueprint so a run follows the plan it was made with", () => {
+    const on = planBlueprint(BLUEPRINT, undefined, undefined, { isModuleBuild: true });
+    const off = planBlueprint(BLUEPRINT);
+    expect(on.ok && on.value.blueprint.moduleBuild).toBe(true);
+    expect(off.ok && off.value.blueprint.moduleBuild).toBe(false);
+  });
 });

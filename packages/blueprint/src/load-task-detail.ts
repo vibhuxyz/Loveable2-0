@@ -22,6 +22,7 @@ export async function loadTaskDetail(taskId: string): Promise<TaskDetail> {
           design: true,
           dependencyManifest: true,
           specification: true,
+          moduleBuild: true,
         },
       },
     },

@@ -27,6 +27,7 @@ export interface TaskDetail {
   design: DesignBlock;
   manifest?: DependencyManifest;
   specification?: ProjectSpecification;
+  isModuleBuild: boolean;
 }
 
 export interface TaskDetailSource {
@@ -40,6 +41,7 @@ export interface TaskDetailSource {
     readonly design: unknown;
     readonly dependencyManifest: unknown;
     readonly specification: unknown;
+    readonly moduleBuild?: boolean;
   };
   readonly assetSlotLists: readonly unknown[];
 }
@@ -60,5 +62,6 @@ export function buildTaskDetail(source: TaskDetailSource): TaskDetail {
     design: blueprint.design ? DesignBlockSchema.parse(blueprint.design) : DEFAULT_DESIGN_BLOCK,
     manifest: blueprint.dependencyManifest ? (blueprint.dependencyManifest as DependencyManifest) : undefined,
     specification: blueprint.specification ? (blueprint.specification as ProjectSpecification) : undefined,
+    isModuleBuild: blueprint.moduleBuild === true,
   };
 }

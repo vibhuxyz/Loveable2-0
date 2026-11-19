@@ -4,6 +4,7 @@ import { DEFAULT_DESIGN_BLOCK, DEFAULT_LAYOUT_BLOCK, DEFAULT_RESPONSIVE_BLOCK } 
 import { MODULE_PROJECT_MARKER_PATH } from "@repo/modules";
 import { compileTasks, createWriteFence } from "@repo/planner";
 import { isModuleBuildEnabled, runModuleTask, type ModuleAgentOptions } from "../src/module-build";
+import { buildTaskDetail } from "../src/build-task-detail";
 import type { TaskDetail } from "../src/load-task-detail";
 
 const blueprint = {
@@ -42,7 +43,7 @@ function memoryRuntime(): { runtime: Runtime; files: Map<string, string> } {
 function taskFor(id: string): TaskDetail {
   const spec = compileTasks(blueprint, { isModuleBuild: true }).find((task) => task.id === id);
   if (!spec) throw new Error(`no task ${id}`);
-  return { projectId: "shop", type: spec.type, title: spec.title, owns: spec.owns, reads: spec.reads, acceptance: [], assetHints: [], entities: blueprint.entities, pages: blueprint.pages, features: blueprint.features, design: DEFAULT_DESIGN_BLOCK };
+  return { projectId: "shop", type: spec.type, title: spec.title, owns: spec.owns, reads: spec.reads, acceptance: [], assetHints: [], entities: blueprint.entities, pages: blueprint.pages, features: blueprint.features, design: DEFAULT_DESIGN_BLOCK, isModuleBuild: true };
 }
 
 function optionsWith(runtime: Runtime, provider: FakeProvider): ModuleAgentOptions {
@@ -110,5 +111,29 @@ describe("module build", () => {
     const home = taskFor("page-home");
     const attempt = await runModuleTask(home, optionsWith(runtime, new FakeProvider([done])));
     expect(attempt?.kind).toBe("completed");
+  });
+});
+
+describe("module build flag on the plan", () => {
+  const source = (moduleBuild?: boolean) => ({
+    projectId: "shop",
+    task: { type: "PAGE", title: "Home", owns: [], reads: [] },
+    blueprint: {
+      requirements: [],
+      entities: [],
+      pages: [{ route: "/", purpose: "home", components: [] }],
+      features: [],
+      design: undefined,
+      dependencyManifest: undefined,
+      specification: undefined,
+      ...(moduleBuild === undefined ? {} : { moduleBuild }),
+    },
+    assetSlotLists: [],
+  });
+
+  test("the task detail takes the flag from the saved blueprint, not the environment", () => {
+    expect(buildTaskDetail(source(true)).isModuleBuild).toBe(true);
+    expect(buildTaskDetail(source(false)).isModuleBuild).toBe(false);
+    expect(buildTaskDetail(source()).isModuleBuild).toBe(false);
   });
 });

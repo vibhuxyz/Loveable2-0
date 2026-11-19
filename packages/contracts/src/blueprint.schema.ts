@@ -160,5 +160,6 @@ export const BlueprintSchema = z.object({
   projectType: ProjectType.optional(),
   requirements: z.array(RequirementSchema).optional(),
   workflows: z.array(WorkflowSchema).optional(),
+  moduleBuild: z.boolean().optional(),
 });
 export type Blueprint = z.infer<typeof BlueprintSchema>;

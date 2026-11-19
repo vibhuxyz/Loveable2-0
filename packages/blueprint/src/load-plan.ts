@@ -24,6 +24,7 @@ function planFromRow(row: BlueprintRow): Plan | undefined {
     responsive: (row.responsive as Blueprint["responsive"] | null) ?? DEFAULT_RESPONSIVE_BLOCK,
     projectType: (row.projectType as Blueprint["projectType"] | null) ?? undefined,
     requirements: (row.requirements as Blueprint["requirements"] | null) ?? undefined,
+    moduleBuild: row.moduleBuild,
   };
 
   const tasks: TaskSpec[] = row.tasks.map((task) => {

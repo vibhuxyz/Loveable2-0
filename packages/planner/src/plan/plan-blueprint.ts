@@ -41,6 +41,6 @@ export function planBlueprint(
 
   return {
     ok: true,
-    value: { blueprint: composed, tasks, graph: graph.value, reuseReport },
+    value: { blueprint: { ...composed, moduleBuild: options.isModuleBuild === true }, tasks, graph: graph.value, reuseReport },
   };
 }

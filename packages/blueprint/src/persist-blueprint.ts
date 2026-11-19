@@ -62,6 +62,7 @@ export async function persistBlueprint(
       responsive: blueprint.responsive as Prisma.InputJsonValue,
       projectType: blueprint.projectType ?? null,
       requirements: (blueprint.requirements ?? []) as Prisma.InputJsonValue,
+      moduleBuild: blueprint.moduleBuild === true,
       dependencyManifest: (manifest as Prisma.InputJsonValue) ?? undefined,
       specification: (options?.specification as Prisma.InputJsonValue) ?? undefined,
       tasks: {

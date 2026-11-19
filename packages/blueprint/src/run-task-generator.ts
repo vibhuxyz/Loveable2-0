@@ -29,7 +29,7 @@ import { generateThemeAttempt } from "./generate-theme-attempt";
 import { loadTaskDetail, type TaskDetail } from "./load-task-detail";
 import { taskTypeFromPrisma } from "./map-task-row";
 import { finishAttempt, providerChain, taskBudget, trackAttempt } from "./task-run";
-import { isModuleBuildEnabled, runModuleTask, type ModuleAgentOptions } from "./module-build";
+import { runModuleTask, type ModuleAgentOptions } from "./module-build";
 import { deliverPatterns } from "./patterns";
 
 const DETERMINISTIC_GENERATORS: Partial<
@@ -136,7 +136,7 @@ export function createRunTaskGenerator(options: RunTaskGeneratorOptions): TaskGe
         model: chosenModel,
         sessionModel: model,
       });
-      if (isModuleBuildEnabled(process.env)) {
+      if (task.isModuleBuild) {
         const moduleAttempt = await runModuleTask(task, moduleAgentOptions(options, chosenModel, input.signal));
         if (moduleAttempt) return moduleAttempt;
       }

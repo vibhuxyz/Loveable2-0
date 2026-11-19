@@ -33,6 +33,7 @@ describe("buildTaskPrompt", () => {
     pages: [],
     features: [],
     design: DEFAULT_DESIGN_BLOCK,
+    isModuleBuild: false,
   };
 
   it("lists acceptance criteria when the task has them", () => {

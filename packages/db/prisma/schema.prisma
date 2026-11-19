@@ -189,6 +189,7 @@ model Blueprint {
   requirements     Json?
   dependencyManifest Json?
   specification    Json?
+  moduleBuild      Boolean        @default(false)
   tasks            Task[]
   changeRequests   ChangeRequest[]
   assetRequests    AssetRequest[]
