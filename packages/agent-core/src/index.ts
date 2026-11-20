@@ -41,11 +41,14 @@ export {
   type AutoProfile,
   type SelectModelInput,
 } from "./model-router";
+export { providerCooldowns } from "./providers/provider-health";
 export { costUsd, priceFor } from "./providers/pricing";
 export {
   isProviderCreditsDepleted,
   classifyProviderFailure,
   isRetryableProviderFailure,
+  isProviderSwitchFailure,
+  httpStatusOf,
   PROVIDER_CREDITS_DEPLETED_NOTICE,
   type ProviderFailureKind,
 } from "./providers/provider-errors";

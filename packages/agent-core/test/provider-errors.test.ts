@@ -2,16 +2,34 @@ import { describe, expect, it } from "bun:test";
 import {
   classifyProviderFailure,
   isProviderCreditsDepleted,
+  isProviderSwitchFailure,
   isRetryableProviderFailure,
 } from "../src/providers/provider-errors";
 
 describe("isProviderCreditsDepleted", () => {
-  it("recognizes Gemini's RESOURCE_EXHAUSTED status", () => {
-    expect(
-      isProviderCreditsDepleted(
-        'OpenAI request failed: 429 [{"error":{"code":429,"status":"RESOURCE_EXHAUSTED"}}]',
-      ),
-    ).toBe(true);
+  it("does not treat a Gemini per-minute RESOURCE_EXHAUSTED 429 as out of money", () => {
+    const message =
+      'OpenAI request failed: 429 [{"error":{"code":429,"status":"RESOURCE_EXHAUSTED","message":"Rate limit hit, retry in 12s"}}]';
+    expect(isProviderCreditsDepleted(message)).toBe(false);
+    expect(classifyProviderFailure(message)).toBe("transient");
+  });
+
+  it("recognizes Gemini's depleted prepayment credits on a 429", () => {
+    const message =
+      'OpenAI request failed: 429 [{"error":{"code":429,"status":"RESOURCE_EXHAUSTED","message":"Your prepayment credits are depleted."}}]';
+    expect(isProviderCreditsDepleted(message)).toBe(true);
+    expect(classifyProviderFailure(message)).toBe("credits");
+  });
+
+  it("treats a quota message with a retry hint as a rate limit", () => {
+    const message =
+      'OpenAI request failed: 429 {"error":{"message":"You exceeded your current quota","details":[{"retryDelay":"30s"}]}}';
+    expect(isProviderCreditsDepleted(message)).toBe(false);
+  });
+
+  it("matches the HTTP status, not a 402 inside other text", () => {
+    expect(isProviderCreditsDepleted("OpenAI request failed: 500 charged $0.402 for the call")).toBe(false);
+    expect(isProviderCreditsDepleted("OpenAI request failed: 402 {}")).toBe(true);
   });
 
   it("recognizes OpenAI's insufficient_quota wording on a 429", () => {
@@ -57,6 +75,13 @@ describe("classifyProviderFailure", () => {
     expect(isRetryableProviderFailure("credits")).toBe(false);
     expect(isRetryableProviderFailure("auth")).toBe(false);
     expect(isRetryableProviderFailure("invalid")).toBe(false);
+  });
+
+  it("sends credits and auth failures to the next provider, not back to the same one", () => {
+    expect(isProviderSwitchFailure("credits")).toBe(true);
+    expect(isProviderSwitchFailure("auth")).toBe(true);
+    expect(isProviderSwitchFailure("transient")).toBe(false);
+    expect(isProviderSwitchFailure("invalid")).toBe(false);
   });
 
   it("does not retry a generic explosion as if it were a planning failure", () => {
