@@ -48,7 +48,7 @@ describe("turn idempotency, fencing and the billing ledger (dev database, own ro
     await expect(charge).rejects.toBeInstanceOf(StaleLeaseError);
     const ledger = await ledgerTotalForJob(job.id, prisma);
     const balance = await prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { credits: true } });
-    expect([ledger.entryCount, balance.credits]).toEqual([0, CREDITS]);
+    expect([ledger.entryCount, Number(balance.credits)]).toEqual([0, CREDITS]);
     job = await prisma.job.findUniqueOrThrow({ where: { id: job.id } });
   });
 
@@ -59,7 +59,7 @@ describe("turn idempotency, fencing and the billing ledger (dev database, own ro
     expect([first.kind, second.kind]).toEqual(["charged", "duplicate"]);
     const ledger = await ledgerTotalForJob(job.id, prisma);
     const balance = await prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { credits: true } });
-    expect([ledger.entryCount, ledger.ledgerCredits, balance.credits]).toEqual([1, USAGE_CREDITS, CREDITS - USAGE_CREDITS]);
+    expect([ledger.entryCount, ledger.ledgerCredits, Number(balance.credits)]).toEqual([1, USAGE_CREDITS, CREDITS - USAGE_CREDITS]);
   });
 
   it("a crash between the git commit and the turn record is detected from the worktree and adopted", async () => {

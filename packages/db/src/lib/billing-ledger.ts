@@ -1,4 +1,5 @@
 import { Prisma } from "../../generated/prisma/client";
+import { HOLD_HELD, USAGE_KIND } from "../credit-wallet/constants";
 import { withJobFence, type JobFenceRef } from "./job-fence";
 
 const UNIQUE_VIOLATION = "P2002";
@@ -25,12 +26,21 @@ function isUniqueViolation(error: unknown): boolean {
 // Ledger row, session totals and the user's balance change in ONE transaction
 // that also validates the fencing token. Either all of it happens exactly once
 // or none of it does: a stale worker is rejected, a repeated event is a no-op.
+async function unchargedSnapshot(tx: Prisma.TransactionClient, charge: UsageCharge): Promise<ChargeResult> {
+  const [session, user] = await Promise.all([
+    tx.session.findUniqueOrThrow({ where: { id: charge.sessionId }, select: { cost: true, tokenIn: true, tokenOut: true } }),
+    tx.user.findUniqueOrThrow({ where: { id: charge.userId }, select: { credits: true } }),
+  ]);
+  return { kind: "charged", session, creditsRemaining: Number(user.credits) };
+}
+
 export async function chargeUsage(charge: UsageCharge): Promise<ChargeResult> {
   try {
     return await withJobFence(charge.fence, async (tx) => {
+      if (charge.credits <= 0) return unchargedSnapshot(tx, charge);
       await tx.billingEntry.create({
         data: {
-          jobId: charge.fence.jobId, fencingToken: charge.fence.fencingToken, sequence: charge.sequence,
+          kind: USAGE_KIND, jobId: charge.fence.jobId, fencingToken: charge.fence.fencingToken, sequence: charge.sequence,
           userId: charge.userId, sessionId: charge.sessionId, costUsd: charge.costUsd, credits: charge.credits,
         },
       });
@@ -39,8 +49,12 @@ export async function chargeUsage(charge: UsageCharge): Promise<ChargeResult> {
         data: { cost: { increment: charge.costUsd }, tokenIn: { increment: charge.inputTokens }, tokenOut: { increment: charge.outputTokens } },
         select: { cost: true, tokenIn: true, tokenOut: true },
       });
+      await tx.creditHold.updateMany({
+        where: { jobId: charge.fence.jobId, status: HOLD_HELD },
+        data: { consumedCredits: { increment: charge.credits } },
+      });
       const user = await tx.user.update({ where: { id: charge.userId }, data: { credits: { decrement: charge.credits } }, select: { credits: true } });
-      return { kind: "charged", session, creditsRemaining: user.credits } as const;
+      return { kind: "charged", session, creditsRemaining: Number(user.credits) } as const;
     });
   } catch (error) {
     if (isUniqueViolation(error)) return { kind: "duplicate" };
@@ -56,5 +70,5 @@ export interface LedgerReconciliation {
 
 export async function ledgerTotalForJob(jobId: string, client: Pick<typeof import("./prisma").prisma, "billingEntry">): Promise<LedgerReconciliation> {
   const sum = await client.billingEntry.aggregate({ where: { jobId }, _sum: { credits: true }, _count: true });
-  return { jobId, ledgerCredits: sum._sum.credits ?? 0, entryCount: sum._count };
+  return { jobId, ledgerCredits: Number(sum._sum.credits ?? 0n), entryCount: sum._count };
 }

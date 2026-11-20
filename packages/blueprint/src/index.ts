@@ -6,6 +6,7 @@ export {
 } from "./build-blueprint";
 export { persistBlueprint, type PersistedBlueprint } from "./persist-blueprint";
 export { startBlueprintRun } from "./start-run";
+export { estimateBuildCostCents } from "./cost-estimate";
 export { executeBlueprintRun, type ExecuteBlueprintRunOptions } from "./execute-blueprint-run";
 export { activeBlueprintRuns } from "./active-runs";
 export { loadPlanForRun } from "./load-plan";

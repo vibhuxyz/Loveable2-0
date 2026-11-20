@@ -112,7 +112,7 @@ export async function snapshot(scenario: Scenario) {
     error: job.error,
     assistantReplies: messages.filter((message) => message.role === "assistant" && message.content.startsWith("Done by")).length,
     messageCount: messages.length,
-    creditsSpent: SEED_CREDITS - user.credits,
+    creditsSpent: SEED_CREDITS - Number(user.credits),
     sessionCostUsd: session.cost,
     sessionStatus: session.status,
     agentCommits: commits.split("\n").filter((subject) => subject.startsWith("agent:")).length,

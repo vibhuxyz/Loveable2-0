@@ -47,6 +47,7 @@ async function repairOnce(input: ReviewInput, mustFix: readonly string[], measur
     signal: input.signal,
     sessionId: input.sessionId,
     userId: input.userId,
+    jobId: input.jobId,
     worktreeDir: input.worktreeDir,
   });
   const findings = browser.check?.status === "checked" ? browser.check.report.findings : [];

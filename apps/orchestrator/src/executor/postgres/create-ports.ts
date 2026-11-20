@@ -9,15 +9,17 @@ export interface PostgresPortsConfig {
   generator: TaskGenerator;
   verifier: WorkspaceVerifier;
   now(): number;
+  remainingBudgetCents?: (() => Promise<number>) | undefined;
 }
 
 export function createPostgresPorts(config: PostgresPortsConfig): ExecutorPorts {
-  const { runId, store, generator, verifier, now } = config;
+  const { runId, store, generator, verifier, now, remainingBudgetCents } = config;
   return {
     runAttempt: (input) => runFencedAttempt(generator, input),
     verifyTask: async (task, signal) => toVerifyOutcome(await verifier(task, signal)),
     setTaskStatus: (taskId, status) => store.setTaskStatus(taskId, status),
     recordAttempt: (record) => store.recordAttempt(runId, record),
     now,
+    ...(remainingBudgetCents ? { remainingBudgetCents } : {}),
   };
 }

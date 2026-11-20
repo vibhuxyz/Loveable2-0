@@ -1,5 +1,6 @@
 import express from "express";
 import { authRouter } from "../../src/routes/auth";
+import { creditsRouter } from "../../src/routes/credits";
 import { integrationRuntimeRouter, saveIntegrationRawBody } from "../../src/routes/integrations/runtime";
 import { previewRouter } from "../../src/routes/preview";
 import { vercelCallbackRouter } from "../../src/routes/vercel";
@@ -10,6 +11,7 @@ export function buildPublicApp(): express.Express {
   const app = express();
   app.use(express.json({ verify: (req, _res, buffer) => saveIntegrationRawBody(req, buffer) }));
   app.use(authRouter);
+  app.use(creditsRouter);
   app.use(vercelCallbackRouter);
   app.use(integrationRuntimeRouter);
   app.use(previewRouter);

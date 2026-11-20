@@ -3,7 +3,6 @@ import express from "express";
 import { approvalRouter } from "../../src/routes/approval";
 import { assetsRouter } from "../../src/routes/assets";
 import { attachmentRouter } from "../../src/routes/attachment-routes";
-import { blueprintRouter } from "../../src/routes/blueprint";
 import { browserScreenshotsRouter } from "../../src/routes/browser-screenshots";
 import { conversationRouter, streamRouter } from "../../src/routes/conversation";
 import { devLogsRouter } from "../../src/routes/dev-logs";
@@ -41,7 +40,7 @@ export function buildAuthenticatedApp(): express.Express {
   const routers = [
     projectRouter, opsRouter, environmentRouter, environmentTestRouter, emailRouter, integrationCardRouter,
     integrationManagementRouter, interactionsRouter, projectDatabaseRouter, sessionRouter, conversationRouter,
-    blueprintRouter, planRouter, devLogsRouter, planPreviewRouter, themeRouter, filesRouter, vercelRouter,
+    planRouter, devLogsRouter, planPreviewRouter, themeRouter, filesRouter, vercelRouter,
     promptRouter, gitRouter, approvalRouter, assetsRouter, attachmentRouter, browserScreenshotsRouter, unsplashRouter,
   ];
   for (const router of routers) app.use(router);

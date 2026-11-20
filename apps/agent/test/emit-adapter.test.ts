@@ -7,6 +7,7 @@ function recordingAdapter() {
   const { emit } = createEmitAdapter({
     sessionId: "session-under-test",
     userId: "user-under-test",
+    fence: { jobId: "job-under-test", fencingToken: 1 },
     persist: async (fields) => {
       saved.push(fields);
     },

@@ -18,7 +18,7 @@ import {
 } from "@repo/cache";
 import { loadMissingAssetsNotice } from "@repo/assets";
 import { applyTheme, chosenThemeFromRows } from "@repo/blueprint";
-import { AGENT_LOOP_LIMITS, creditsToUsd, isResumePrompt, loopSpendLimits, type Attachment, type VerificationResult } from "@repo/contracts";
+import { AGENT_LOOP_LIMITS, creditsToUsd, isBalanceTooLow, isResumePrompt, loopSpendLimits, type Attachment, type VerificationResult } from "@repo/contracts";
 import {
   assertFenceCurrent,
   getTurnRecord,
@@ -27,6 +27,8 @@ import {
   markTurnCommitted,
   markTurnCompleted,
   prisma,
+  releaseHold,
+  releaseSettledHolds,
   StaleLeaseError,
   startTurnRecord,
   type Job,
@@ -55,6 +57,7 @@ import { createJobInteractiveTools } from "./interactive-tools";
 import { createPersist, publishStatus } from "./persist";
 import { recordTurnCommit } from "./record-turn-commit";
 import { reportSandboxStartFailure } from "./report-sandbox-start-failure";
+import { reserveForJob } from "./job-wallet";
 import { runBlueprintPath } from "./run-blueprint-path";
 import { shouldRunBlueprintPath } from "./should-run-blueprint";
 import { freshStoredAnalysis } from "./stored-analysis";
@@ -113,8 +116,11 @@ export async function executeAgentJob(
     where: { id: userId },
     select: { credits: true, plan: true },
   });
-  if (!user || user.credits <= 0) {
-    const notice = resolveStopNotice("outOfCredits");
+  await releaseSettledHolds(userId);
+  const reservedCredits = user ? await reserveForJob({ userId, jobId: job.id }) : 0;
+  if (!user || isBalanceTooLow(reservedCredits)) {
+    const hasBalanceHeldElsewhere = user !== null && !isBalanceTooLow(Number(user.credits));
+    const notice = resolveStopNotice(hasBalanceHeldElsewhere ? "balanceReserved" : "outOfCredits");
     publishStatus(session.id, "IDLE", notice.detail, notice.stopReason);
     await persist({
       role: "assistant",
@@ -251,8 +257,10 @@ export async function executeAgentJob(
           sessionId: session.id,
           worktreeSessionId,
           model: requestedModel,
-          credits: user.credits,
+          credits: reservedCredits,
           userId,
+          jobId: job.id,
+          emit,
           userPlan: user.plan,
           theme: chosenTheme,
           runtime,
@@ -314,6 +322,7 @@ export async function executeAgentJob(
           persist,
         });
         const guard = guardTools([...ALL_TOOLS, ...interactiveTools]);
+        const attemptCredits = await reserveForJob({ userId, jobId: job.id });
         stopReason = await runAgentLoop({
           messages,
           tools: guard.tools,
@@ -322,10 +331,10 @@ export async function executeAgentJob(
           emit,
           budget: {
             ...effortLoopBudget(
-              loopSpendLimits(user.credits),
+              loopSpendLimits(attemptCredits),
               AGENT_LOOP_LIMITS.maxIterations,
               effort,
-              creditsToUsd(user.credits),
+              creditsToUsd(attemptCredits),
             ),
             deadline: deadlineAt,
           },
@@ -394,6 +403,7 @@ export async function executeAgentJob(
         signal: controller.signal,
         persist,
         messages,
+        jobId: job.id,
       });
       if (review.passed) {
         await runHandoffAgent({
@@ -419,7 +429,7 @@ export async function executeAgentJob(
         where: { id: userId },
         select: { credits: true },
       });
-      const notice = resolveStopNotice(stopReason, (postRunUser?.credits ?? 0) <= 0);
+      const notice = resolveStopNotice(stopReason, isBalanceTooLow(Number(postRunUser?.credits ?? 0n)));
       await persist({
         role: "assistant",
         type: "text",
@@ -515,6 +525,9 @@ export async function executeAgentJob(
   } finally {
     clearInterval(heartbeat);
     clearInterval(cancelPoll);
+    await releaseHold(job.id).catch((error: unknown) => {
+      log.error("could not release credit hold", { jobId: job.id, err: error instanceof Error ? error.message : String(error) });
+    });
     const isStillOwner = stopReason !== STALE_LEASE_STOP_REASON && (await isFenceCurrent(fence).catch(() => false));
     if (isStillOwner) publishStatus(session.id, stopReason === "fatalError" ? "ERROR" : "IDLE", undefined, stopReason);
     await sandboxProvider.destroy(sandbox.id);

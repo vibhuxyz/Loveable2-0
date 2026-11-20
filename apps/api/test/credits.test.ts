@@ -22,6 +22,9 @@ describe("User Credit System", () => {
     const valid = AddCreditsRequest.safeParse({ amount: 50_000 });
     expect(valid.success).toBe(true);
 
+    const tooLarge = AddCreditsRequest.safeParse({ amount: 10_000 * 1_000_000 + 1 });
+    expect(tooLarge.success).toBe(false);
+
     // Negative integer rejected
     const negative = AddCreditsRequest.safeParse({ amount: -10_000 });
     expect(negative.success).toBe(false);
@@ -48,7 +51,7 @@ describe("User Credit System", () => {
       testUserId = user.id;
 
       // Verify initial credits
-      expect(user.credits).toBe(10_000_000);
+      expect(user.credits).toBe(10_000_000n);
 
       // Simulate purchasing Starter Pack (+10,000,000 credits)
       const afterTopup = await prisma.user.update({
@@ -56,7 +59,7 @@ describe("User Credit System", () => {
         data: { credits: { increment: 10_000_000 } },
         select: { credits: true },
       });
-      expect(afterTopup.credits).toBe(20_000_000);
+      expect(afterTopup.credits).toBe(20_000_000n);
 
       // Simulate deducting tokens used during app build (e.g. 35,000 tokens for todo app)
       const afterUsage = await prisma.user.update({
@@ -64,7 +67,7 @@ describe("User Credit System", () => {
         data: { credits: { decrement: 35_000 } },
         select: { credits: true },
       });
-      expect(afterUsage.credits).toBe(19_965_000);
+      expect(afterUsage.credits).toBe(19_965_000n);
     } catch (err: any) {
       // If Postgres is not running in offline test environment, pass with skip notice
       if (err?.code === "ECONNREFUSED" || err?.message?.includes("ECONNREFUSED")) {

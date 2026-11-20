@@ -1,4 +1,4 @@
-import type { EffortLevel, PlanId } from "@repo/contracts";
+import { AGENT_LOOP_LIMITS, type EffortLevel, type PlanId } from "@repo/contracts";
 import { workspaceRoot } from "@repo/contracts/files";
 import { prisma } from "@repo/db";
 import { createLogger } from "@repo/logger";
@@ -9,13 +9,14 @@ import {
   createPrismaRunStore,
   createWorkspaceVerifier,
   executeRun,
-  runBudgetCents,
   DEFAULT_MAX_ATTEMPTS_PER_TASK,
   DEFAULT_MAX_CONCURRENT_TASKS,
   type RunStore,
   type RunSummary,
 } from "orchestrator";
+import { estimateCostCents, loadCostHistory } from "./cost-estimate";
 import { createRunTaskGenerator } from "./run-task-generator";
+import { createRunWallet, dbWalletPorts } from "./run-wallet";
 
 const log = createLogger("blueprint");
 
@@ -34,7 +35,8 @@ export interface ExecuteBlueprintRunOptions {
   projectId: string;
   model: string;
   plan: PlanId;
-  userRemainingCents: number;
+  userId: string;
+  jobId: string;
   runtime: Runtime;
   onTaskStatus?: (taskId: string, status: string) => void;
   conversationEmit?: AgentEventSink;
@@ -58,6 +60,15 @@ function withTaskStatusNotifications(
   };
 }
 
+async function taskEstimator(tasks: readonly { id: string }[]): Promise<(taskId: string) => number> {
+  const [history, rows] = await Promise.all([
+    loadCostHistory(),
+    prisma.task.findMany({ where: { id: { in: tasks.map((task) => task.id) } }, select: { id: true, type: true } }),
+  ]);
+  const typeById = new Map(rows.map((row) => [row.id, row.type]));
+  return (taskId) => estimateCostCents(history, typeById.get(taskId));
+}
+
 export async function executeBlueprintRun(
   options: ExecuteBlueprintRunOptions,
   signal: AbortSignal,
@@ -69,7 +80,8 @@ export async function executeBlueprintRun(
     projectId,
     model,
     plan,
-    userRemainingCents,
+    userId,
+    jobId,
     runtime,
     onTaskStatus,
     conversationEmit,
@@ -83,11 +95,11 @@ export async function executeBlueprintRun(
   }
 
   await store.startRun(runId);
-  const budgetCents = runBudgetCents({
-    userRemainingCents,
-    runCapCents: run.budgetCents,
-    runSpentCents: run.spentCents,
+  const wallet = createRunWallet({
+    ports: dbWalletPorts({ userId, jobId }),
+    taskCapUsd: AGENT_LOOP_LIMITS.maxTaskCostUsd,
   });
+  const [budgetCents, estimateCentsFor] = await Promise.all([wallet.remainingCents(), taskEstimator(run.tasks)]);
 
   const generator = createRunTaskGenerator({
     sessionId,
@@ -95,6 +107,7 @@ export async function executeBlueprintRun(
     plan,
     runtime,
     conversationEmit,
+    wallet,
     extraTools: options.extraTools,
     ...(options.complexity !== undefined ? { complexity: options.complexity } : {}),
     ...(options.confidence !== undefined ? { confidence: options.confidence } : {}),
@@ -103,7 +116,14 @@ export async function executeBlueprintRun(
   });
   const workspaceDir = workspaceRoot(projectId, worktreeSessionId);
   const verifier = createWorkspaceVerifier(workspaceDir, verifyWorkspace);
-  const ports = createPostgresPorts({ runId, store, generator, verifier, now: () => Date.now() });
+  const ports = createPostgresPorts({
+    runId,
+    store,
+    generator,
+    verifier,
+    now: () => Date.now(),
+    remainingBudgetCents: () => wallet.remainingCents(),
+  });
 
   const summary = await executeRun(
     run.tasks,
@@ -113,6 +133,7 @@ export async function executeBlueprintRun(
       maxAttemptsPerTask: DEFAULT_MAX_ATTEMPTS_PER_TASK,
       budgetCents,
       estimatedCostCents: 0,
+      estimateCentsFor,
       retryFailed: true,
     },
     signal,

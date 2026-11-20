@@ -4,6 +4,7 @@ import {
   PromptQuestionsRequest,
   PromptQuestionsResponse,
   SendMessageRequest,
+  isBalanceTooLow,
 } from "@repo/contracts";
 import { prisma } from "@repo/db";
 import { worktreeSessionIdOf } from "@repo/workspace";
@@ -103,7 +104,7 @@ conversationRouter.post("/conversation/questions", async (req, res) => {
     });
   }
   const user = await prisma.user.findUnique({ where: { id: req.userId! }, select: { credits: true, plan: true } });
-  if (!user || user.credits <= 0) {
+  if (!user || isBalanceTooLow(Number(user.credits))) {
     return res.status(402).json({
       error: { code: "OUT_OF_CREDITS", message: "Out of credits", details: {}, requestId: requestIdOf(res) },
     });

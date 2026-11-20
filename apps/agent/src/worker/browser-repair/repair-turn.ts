@@ -1,7 +1,7 @@
 import { runAgentLoop, type AgentEventSink, type Message, type Provider, type Runtime } from "@repo/agent-core";
 import { AGENT_LOOP_LIMITS, loopSpendLimits } from "@repo/contracts";
-import { prisma } from "@repo/db";
 import { ALL_TOOLS, guardTools } from "@repo/tools";
+import { reserveForJob } from "../job-wallet";
 import { runVerifyStep } from "../verify-step";
 
 export interface RepairTurnDeps {
@@ -12,12 +12,13 @@ export interface RepairTurnDeps {
   readonly signal: AbortSignal;
   readonly sessionId: string;
   readonly userId: string;
+  readonly jobId: string;
   readonly worktreeDir: string;
 }
 
 export function createRepairTurn(deps: RepairTurnDeps): (prompt: string) => Promise<boolean> {
   return async (prompt) => {
-    const user = await prisma.user.findUnique({ where: { id: deps.userId }, select: { credits: true } });
+    const reservedCredits = await reserveForJob({ userId: deps.userId, jobId: deps.jobId });
     deps.messages.push({ role: "user", type: "text", content: prompt });
     const guard = guardTools(ALL_TOOLS);
     const stopReason = await runAgentLoop({
@@ -28,7 +29,7 @@ export function createRepairTurn(deps: RepairTurnDeps): (prompt: string) => Prom
       emit: deps.emit,
       budget: {
         maxIterations: AGENT_LOOP_LIMITS.maxIterations,
-        ...loopSpendLimits(user?.credits ?? 0),
+        ...loopSpendLimits(reservedCredits),
         deadline: Date.now() + AGENT_LOOP_LIMITS.loopDeadlineMs,
       },
       signal: deps.signal,

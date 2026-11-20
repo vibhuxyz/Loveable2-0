@@ -11,8 +11,8 @@ model User {
   id           String    @id @default(cuid()) @db.VarChar(30)
   email        String    @unique
   hashPassword String
-  // Starting credits granted on registration: .00 in AI balance (10,000,000 tokens)
-  credits      Int       @default(10000000)
+  // Always 0 at creation; every grant, including the signup grant, is a BillingEntry row.
+  credits      BigInt    @default(0)
   plan         Plan      @default(FREE)
   projects     Project[]
   // One Vercel account link per user, not per project. Connecting is a
@@ -506,6 +506,7 @@ model Job {
   analysis   Json?
   turnRecord     TurnRecord?
   billingEntries BillingEntry[]
+  creditHold     CreditHold?
   createdAt  DateTime  @default(now())
   updatedAt  DateTime  @default(now()) @updatedAt
 
@@ -532,23 +533,46 @@ model TurnRecord {
   @@index([sessionId])
 }
 
-// Append-only billing ledger. The unique key makes a duplicate charge for the
-// same usage event impossible even if the same event is delivered twice.
+// Append-only credit ledger. Every change to User.credits writes one row in
+// the same transaction. `kind` says which way the balance moved: usage rows
+// take credits away, every other kind adds them. A usage row's unique key
+// (job, fencing token, sequence) makes a duplicate charge impossible; a
+// grant's `idempotencyKey` does the same for top-ups and plan changes.
 model BillingEntry {
-  id           String   @id @default(cuid()) @db.VarChar(30)
-  jobId        String
-  job          Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
-  userId       String
-  sessionId    String
-  fencingToken Int
-  sequence     Int
-  costUsd      Float
-  credits      Int
-  createdAt    DateTime @default(now())
+  id             String   @id @default(cuid()) @db.VarChar(30)
+  kind           String   @default("usage")
+  jobId          String?
+  job            Job?     @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  userId         String
+  sessionId      String?
+  fencingToken   Int?
+  sequence       Int?
+  idempotencyKey String?  @unique(map: "uq_billing_entries__idempotency_key")
+  costUsd        Float    @default(0)
+  credits        BigInt
+  createdAt      DateTime @default(now())
 
   @@unique([jobId, fencingToken, sequence], map: "uq_billing_entries__job_token_sequence")
   @@index([userId])
   @@index([sessionId])
+}
+
+// Money set aside for one job so two jobs cannot both spend the same
+// balance. remaining = amountCredits - consumedCredits. A user's spendable
+// balance is credits minus the remaining part of every HELD hold.
+model CreditHold {
+  id              String    @id @default(cuid()) @db.VarChar(30)
+  userId          String
+  jobId           String    @unique
+  job             Job       @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  amountCredits   BigInt
+  consumedCredits BigInt    @default(0)
+  status          String    @default("HELD")
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @default(now()) @updatedAt
+  releasedAt      DateTime?
+
+  @@index([userId, status], map: "idx_credit_holds__user_status")
 }
 
 model Secret {

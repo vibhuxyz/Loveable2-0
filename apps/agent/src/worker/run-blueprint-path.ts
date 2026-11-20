@@ -2,11 +2,11 @@ import {
   OpenAiProvider,
   analyzeMultimodalPrompt,
   plannerModel,
+  type AgentEventSink,
   type Runtime,
 } from "@repo/agent-core";
 import { createAssetRequest } from "@repo/assets";
 import {
-  creditsToCents,
   creditsToUsd,
   type Attachment,
   type EffortLevel,
@@ -27,7 +27,6 @@ import {
 } from "@repo/blueprint";
 import { publishChannel, sessionChannel, type SseAssetRequestFrame } from "@repo/cache";
 import { formatSpecificationSummary } from "./format-spec-summary";
-import { createEmitAdapter } from "./emit-adapter";
 import { prepareBuildEnvironment } from "./integrations";
 import { createTaskInteractiveTools } from "./interactive-tools";
 import { formatDroppedPages } from "./plan-message";
@@ -57,6 +56,8 @@ export interface RunBlueprintPathOptions {
   model: string;
   credits: number;
   userId: string;
+  jobId: string;
+  emit: AgentEventSink;
   userPlan: PlanId;
   theme?: ThemeOption;
   runtime: Runtime;
@@ -125,7 +126,7 @@ function planMessage(approved: ApprovedBlueprint, isSinglePass: boolean): string
 }
 
 async function runPlannedTasks(options: RunBlueprintPathOptions, approved: ApprovedBlueprint): Promise<string> {
-  const { sessionId, worktreeSessionId, projectId, model, credits, userId, userPlan, runtime, signal, persist } = options;
+  const { sessionId, worktreeSessionId, projectId, model, credits, userId, jobId, userPlan, runtime, signal, persist } = options;
   const runId = await startBlueprintRun({
     sessionId,
     blueprintVersion: approved.persisted.blueprintVersion,
@@ -138,7 +139,6 @@ async function runPlannedTasks(options: RunBlueprintPathOptions, approved: Appro
   const reportedTasks = new Set<string>();
   const delegatedTasks = new Set<string>();
   const labelByTitle = new Map<string, string>();
-  const { emit: conversationEmit } = createEmitAdapter({ sessionId, userId, persist });
 
   const summary = await executeBlueprintRun(
     {
@@ -148,9 +148,10 @@ async function runPlannedTasks(options: RunBlueprintPathOptions, approved: Appro
       projectId,
       model,
       plan: userPlan,
-      userRemainingCents: creditsToCents(credits),
+      userId,
+      jobId,
       runtime,
-      conversationEmit,
+      conversationEmit: options.emit,
       extraTools: createTaskInteractiveTools({ projectId, sessionId, worktreeSessionId, signal, persist }),
       ...(options.complexity !== undefined ? { complexity: options.complexity } : {}),
       ...(options.confidence !== undefined ? { confidence: options.confidence } : {}),

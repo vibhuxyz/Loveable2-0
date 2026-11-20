@@ -6,7 +6,7 @@ import {
 } from "@repo/agent-core";
 import { publishChannel, sessionChannel } from "@repo/cache";
 import { usdToCredits } from "@repo/contracts";
-import { chargeUsage, prisma, type JobFenceRef } from "@repo/db";
+import { chargeUsage, type JobFenceRef } from "@repo/db";
 import { createLogger } from "@repo/logger";
 import { publishDelta, publishStatus, type PersistFields } from "./persist";
 
@@ -16,7 +16,7 @@ export interface EmitAdapterOptions {
   sessionId: string;
   userId: string;
   persist: (fields: PersistFields) => Promise<unknown>;
-  fence?: JobFenceRef;
+  fence: JobFenceRef;
 }
 
 // Mirrors apps/api's createAgentEventHandler — same AgentEvent -> persisted
@@ -75,9 +75,7 @@ export function createEmitAdapter(opts: EmitAdapterOptions): {
         break;
       case "usage": {
         const credits = usdToCredits(event.costUsd);
-        const charged = fence
-          ? await chargeUsage({ fence, sequence: usageSequence++, userId, sessionId, costUsd: event.costUsd, credits, inputTokens: event.inputTokens, outputTokens: event.outputTokens })
-          : await chargeWithoutLedger({ userId, sessionId, event, credits });
+        const charged = await chargeUsage({ fence, sequence: usageSequence++, userId, sessionId, costUsd: event.costUsd, credits, inputTokens: event.inputTokens, outputTokens: event.outputTokens });
         if (charged.kind === "duplicate") break;
         await publishChannel(sessionChannel(sessionId), {
           kind: "usage",
@@ -110,21 +108,4 @@ export function createEmitAdapter(opts: EmitAdapterOptions): {
   };
 
   return { emit };
-}
-
-async function chargeWithoutLedger(input: {
-  userId: string;
-  sessionId: string;
-  credits: number;
-  event: Extract<AgentEvent, { type: "usage" }>;
-}) {
-  const [session, user] = await prisma.$transaction([
-    prisma.session.update({
-      where: { id: input.sessionId },
-      data: { cost: { increment: input.event.costUsd }, tokenIn: { increment: input.event.inputTokens }, tokenOut: { increment: input.event.outputTokens } },
-      select: { cost: true, tokenIn: true, tokenOut: true },
-    }),
-    prisma.user.update({ where: { id: input.userId }, data: { credits: { decrement: input.credits } }, select: { credits: true } }),
-  ]);
-  return { kind: "charged", session, creditsRemaining: user.credits } as const;
 }

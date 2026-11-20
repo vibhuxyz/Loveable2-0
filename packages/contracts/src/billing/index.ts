@@ -1,5 +1,12 @@
 export { CENTS_PER_USD, CREDITS_PER_USD, creditsToCents, creditsToUsd, usdToCredits } from "./credits";
-export { AGENT_LOOP_LIMITS, LOOP_DEADLINE_MINUTES, loopSpendLimits, type LoopSpendLimits } from "./limits";
+export {
+  AGENT_LOOP_LIMITS,
+  LOOP_DEADLINE_MINUTES,
+  MIN_RUNNABLE_USD,
+  isBalanceTooLow,
+  loopSpendLimits,
+  type LoopSpendLimits,
+} from "./limits";
 export {
   PLAN_IDS,
   PLAN_MODEL_CATEGORIES,

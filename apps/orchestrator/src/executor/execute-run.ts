@@ -1,4 +1,5 @@
 import { selectNextTasks, type SchedulerDecision, type WaitingTask } from "../scheduler";
+import { TASK_BUDGET_EXCEEDED_REASON } from "./constants";
 import { runTaskWithRetries } from "./run-task";
 import { summarize } from "./summarize";
 import { initialStates, toSchedulable, type TaskState } from "./task-state";
@@ -6,6 +7,7 @@ import type {
   ExecutableTask,
   ExecutorOptions,
   ExecutorPorts,
+  HaltCause,
   RunSummary,
   TaskResult,
 } from "./types";
@@ -25,6 +27,8 @@ interface RunContext {
   signal: AbortSignal;
   spentCents: number;
   haltReason: string | undefined;
+  haltCause: HaltCause | undefined;
+  cappedTaskIds: Set<string>;
 }
 
 async function persistResumedStatuses(context: RunContext): Promise<void> {
@@ -72,7 +76,11 @@ async function startTask(context: RunContext, taskId: string): Promise<void> {
 async function settleTask(context: RunContext, { taskId, result }: Settled): Promise<void> {
   context.inflight.delete(taskId);
   context.spentCents += result.spentCents;
-  if (result.status === "halted") context.haltReason ??= result.reason;
+  if (result.status === "halted" && context.haltReason === undefined) {
+    context.haltReason = result.reason;
+    context.haltCause = result.cause;
+  }
+  if (result.status === "failed" && result.reason === TASK_BUDGET_EXCEEDED_REASON) context.cappedTaskIds.add(taskId);
   const state = context.states.get(taskId);
   if (state) {
     state.status = statusAfter(result);
@@ -81,20 +89,30 @@ async function settleTask(context: RunContext, { taskId, result }: Settled): Pro
   await context.ports.setTaskStatus(taskId, statusAfter(result));
 }
 
-function decide(context: RunContext): SchedulerDecision {
-  const { options, inflight, spentCents } = context;
+function estimateFor(context: RunContext, taskId: string): number {
+  return context.options.estimateCentsFor?.(taskId) ?? context.options.estimatedCostCents;
+}
+
+async function remainingCents(context: RunContext): Promise<number> {
+  const { ports, options, spentCents } = context;
+  return ports.remainingBudgetCents ? ports.remainingBudgetCents() : options.budgetCents - spentCents;
+}
+
+async function decide(context: RunContext): Promise<SchedulerDecision> {
+  const { options, inflight } = context;
+  const inflightEstimateCents = [...inflight.keys()].reduce((sum, taskId) => sum + estimateFor(context, taskId), 0);
   return selectNextTasks(toSchedulable(context.tasks, context.states), {
     maxConcurrent: options.maxConcurrent,
     estimatedCostCents: options.estimatedCostCents,
-    budgetRemainingCents:
-      options.budgetCents - spentCents - inflight.size * options.estimatedCostCents,
+    estimateCentsFor: options.estimateCentsFor,
+    budgetRemainingCents: (await remainingCents(context)) - inflightEstimateCents,
   });
 }
 
 async function dispatchLoop(context: RunContext): Promise<SchedulerDecision> {
   let decision: SchedulerDecision = { dispatch: [], waiting: [] };
   while (!context.signal.aborted) {
-    decision = decide(context);
+    decision = await decide(context);
     if (context.haltReason !== undefined) {
       if (context.inflight.size === 0) break;
       await settleTask(context, await Promise.race(context.inflight.values()));
@@ -125,6 +143,8 @@ export async function executeRun(
     signal,
     spentCents: 0,
     haltReason: undefined,
+    haltCause: undefined,
+    cappedTaskIds: new Set(),
   };
   await persistResumedStatuses(context);
   const decision = await dispatchLoop(context);
@@ -141,5 +161,7 @@ export async function executeRun(
     spentCents: context.spentCents,
     wasCancelled: signal.aborted,
     haltReason: context.haltReason,
+    haltCause: context.haltCause,
+    cappedTaskIds: context.cappedTaskIds,
   });
 }

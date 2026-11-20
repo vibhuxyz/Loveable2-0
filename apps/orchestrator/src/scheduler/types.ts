@@ -11,6 +11,7 @@ export interface SchedulerCapacity {
   maxConcurrent: number;
   budgetRemainingCents: number;
   estimatedCostCents: number;
+  estimateCentsFor?: ((taskId: string) => number) | undefined;
 }
 
 export type WaitReason =

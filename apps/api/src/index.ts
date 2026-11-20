@@ -7,7 +7,7 @@ import { randomUUID } from "node:crypto";
 import { runWithTrace, setTraceContext } from "@repo/logger";
 import { log } from "./log";
 import { authRouter } from "./routes/auth";
-import { blueprintRouter } from "./routes/blueprint";
+import { creditsRouter } from "./routes/credits";
 import { devLogsRouter } from "./routes/dev-logs";
 import { planRouter } from "./routes/plan";
 import { planPreviewRouter } from "./routes/plan-preview";
@@ -96,6 +96,7 @@ app.get("/health", (_req, res) => {
 // Login/register, and the OAuth callback Vercel calls with no session of
 // ours (it is trusted via its signed `state`, not a token).
 app.use(authRouter);
+app.use(creditsRouter);
 app.use(vercelCallbackRouter);
 app.use(integrationRuntimeRouter);
 
@@ -137,7 +138,6 @@ app.use(interactionsRouter);
 app.use(projectDatabaseRouter);
 app.use(sessionRouter);
 app.use(conversationRouter);
-app.use(blueprintRouter);
 app.use(planRouter);
 app.use(devLogsRouter);
 app.use(planPreviewRouter);

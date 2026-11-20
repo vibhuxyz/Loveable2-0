@@ -1,5 +1,5 @@
 import { OpenAiProvider, plannerModel } from "@repo/agent-core";
-import { PlanPreviewRequest } from "@repo/contracts";
+import { isBalanceTooLow, PlanPreviewRequest } from "@repo/contracts";
 import { prisma } from "@repo/db";
 import { Router } from "express";
 import { log } from "../log";
@@ -31,7 +31,7 @@ planPreviewRouter.post("/v1/sessions/:sessionId/plan-previews", async (req, res)
     return res.status(429).json(failure(res, "TOO_MANY_REQUESTS", "Too many requests. Slow down and try again shortly."));
   }
   const user = await prisma.user.findUnique({ where: { id: req.userId! }, select: { credits: true, plan: true } });
-  if (!user || user.credits <= 0) {
+  if (!user || isBalanceTooLow(Number(user.credits))) {
     return res.status(402).json(failure(res, "OUT_OF_CREDITS", "Out of credits"));
   }
 

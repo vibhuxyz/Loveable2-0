@@ -46,6 +46,13 @@ export function resolveStopNotice(
         content:
           "⚠️ Run paused: Out of credits. You have used all your available credits. Click 'Add Credits' to top up your balance and resume building.",
       };
+    case "balanceReserved":
+      return {
+        stopReason: "balanceReserved",
+        detail: "Balance is reserved by another run",
+        content:
+          "⚠️ Run not started: your balance is currently reserved by another run on this account. Wait for that run to finish or stop it, then click 'Continue Building'.",
+      };
     case "maxIterations":
       return {
         stopReason: "maxIterations",

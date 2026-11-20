@@ -70,11 +70,15 @@ function toPrismaAttemptStatus(status: AttemptRecord["status"]): PrismaAttemptSt
   return status === "succeeded" ? "SUCCEEDED" : "FAILED";
 }
 
+export function recordCostUsd(record: Pick<AttemptRecord, "costCents" | "costUsd">): number {
+  return record.costUsd ?? centsToUsd(record.costCents);
+}
+
 export function toAttemptWrite(record: AttemptRecord, model: string): AttemptWrite {
   return {
     status: toPrismaAttemptStatus(record.status),
     model,
-    costUsd: centsToUsd(record.costCents),
+    costUsd: recordCostUsd(record),
     durationMs: record.durationMs,
     commitSha: record.commitSha ?? null,
     error: record.status === "cancelled" ? CANCELLED_ERROR : (record.error ?? null),

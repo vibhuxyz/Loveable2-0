@@ -31,6 +31,7 @@ import { taskTypeFromPrisma } from "./map-task-row";
 import { finishAttempt, providerChain, taskBudget, trackAttempt } from "./task-run";
 import { runModuleTask, type ModuleAgentOptions } from "./module-build";
 import { deliverPatterns } from "./patterns";
+import { withAttemptAllowance, type RunWallet } from "./run-wallet";
 
 const DETERMINISTIC_GENERATORS: Partial<
   Record<TaskType, (task: TaskDetail, runtime: Runtime) => Promise<GeneratedAttempt>>
@@ -61,6 +62,7 @@ export interface RunTaskGeneratorOptions {
   confidence?: number;
   intent?: string;
   effort?: EffortLevel;
+  wallet?: RunWallet;
 }
 
 async function withPatterns(task: TaskDetail, runtime: Runtime): Promise<string[]> {
@@ -72,7 +74,7 @@ async function withPatterns(task: TaskDetail, runtime: Runtime): Promise<string[
 }
 
 function moduleAgentOptions(options: RunTaskGeneratorOptions, model: string, signal: AbortSignal): ModuleAgentOptions {
-  const { sessionId, plan, runtime, providers, conversationEmit, effort } = options;
+  const { sessionId, plan, runtime, providers, conversationEmit, effort, wallet } = options;
   return {
     sessionId,
     model,
@@ -82,6 +84,7 @@ function moduleAgentOptions(options: RunTaskGeneratorOptions, model: string, sig
     ...(providers ? { providers } : {}),
     ...(conversationEmit ? { conversationEmit } : {}),
     ...(effort ? { effort } : {}),
+    ...(wallet ? { wallet } : {}),
   };
 }
 
@@ -120,8 +123,39 @@ async function taskMessages(task: TaskDetail, runtime: Runtime, previousError: s
   ];
 }
 
+interface CodingLoopInput {
+  taskId: string;
+  options: RunTaskGeneratorOptions;
+  task: TaskDetail;
+  chosenModel: string;
+  previousError: string | undefined;
+  signal: AbortSignal;
+  ceilingUsd: number | undefined;
+}
+
+async function runCodingLoop(input: CodingLoopInput): Promise<GeneratedAttempt> {
+  const { taskId, options, task, chosenModel, previousError, signal, ceilingUsd } = input;
+  const { sessionId, plan, runtime, conversationEmit } = options;
+  const { emit, totals } = trackAttempt(conversationEmit);
+  const [primary, ...fallback] = options.providers ?? providerChain(chosenModel, plan);
+  const guard = guardTools([...ALL_TOOLS, ...(options.extraTools ?? [])]);
+  const stopReason = await runAgentLoop({
+    messages: await taskMessages(task, runtime, previousError),
+    tools: guard.tools,
+    provider: primary ?? new OpenAiProvider({ model: chosenModel }),
+    fallbackProviders: fallback,
+    runtime,
+    emit,
+    budget: taskBudget(Date.now(), options.effort, ceilingUsd),
+    signal,
+    sessionId,
+  });
+  log.info("run guard stats", { sessionId, taskId, ...guard.stats() });
+  return finishAttempt(stopReason, totals);
+}
+
 export function createRunTaskGenerator(options: RunTaskGeneratorOptions): TaskGenerator {
-  const { sessionId, model, plan, runtime, conversationEmit, loadDetail = loadTaskDetail } = options;
+  const { sessionId, model, runtime, loadDetail = loadTaskDetail } = options;
 
   return {
     async generate(input: FencedAttemptInput): Promise<GeneratedAttempt> {
@@ -143,22 +177,9 @@ export function createRunTaskGenerator(options: RunTaskGeneratorOptions): TaskGe
       const deterministicGenerator = DETERMINISTIC_GENERATORS[taskTypeFromPrisma(task.type)];
       if (deterministicGenerator) return deterministicGenerator(task, runtime);
 
-      const { emit, totals } = trackAttempt(conversationEmit);
-      const [primary, ...fallback] = options.providers ?? providerChain(chosenModel, plan);
-      const guard = guardTools([...ALL_TOOLS, ...(options.extraTools ?? [])]);
-      const stopReason = await runAgentLoop({
-        messages: await taskMessages(task, runtime, input.previousError),
-        tools: guard.tools,
-        provider: primary ?? new OpenAiProvider({ model: chosenModel }),
-        fallbackProviders: fallback,
-        runtime,
-        emit,
-        budget: taskBudget(Date.now(), options.effort),
-        signal: input.signal,
-        sessionId,
-      });
-      log.info("run guard stats", { sessionId, taskId: input.task.id, ...guard.stats() });
-      return finishAttempt(stopReason, totals);
+      return withAttemptAllowance(options.wallet, (ceilingUsd) =>
+        runCodingLoop({ taskId: input.task.id, options, task, chosenModel, previousError: input.previousError, signal: input.signal, ceilingUsd }),
+      );
     },
   };
 }

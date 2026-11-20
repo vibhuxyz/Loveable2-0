@@ -1,4 +1,4 @@
-import { creditsToUsd } from "./credits";
+import { creditsToUsd, usdToCredits } from "./credits";
 
 const MS_PER_MINUTE = 60_000;
 
@@ -12,6 +12,12 @@ export const AGENT_LOOP_LIMITS = {
   maxTaskIterations: 60,
   taskDeadlineMs: 10 * MS_PER_MINUTE,
 } as const;
+
+export const MIN_RUNNABLE_USD = 0.05;
+
+export function isBalanceTooLow(credits: number): boolean {
+  return credits < usdToCredits(MIN_RUNNABLE_USD);
+}
 
 export const LOOP_DEADLINE_MINUTES = AGENT_LOOP_LIMITS.loopDeadlineMs / MS_PER_MINUTE;
 

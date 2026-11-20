@@ -1,4 +1,4 @@
-import { VERIFICATION_FAILED_PREFIX } from "./constants";
+import { TASK_BUDGET_EXCEEDED_REASON, VERIFICATION_FAILED_PREFIX, WALLET_EXHAUSTED_REASON } from "./constants";
 import type {
   AttemptOutcome,
   AttemptRecord,
@@ -33,16 +33,19 @@ async function runAttemptSafely(
   }
 }
 
+type SpentOutcome = Exclude<AttemptOutcome, { kind: "walletExhausted" }>;
+
 async function verifyOutcome(
   context: AttemptContext,
-  outcome: AttemptOutcome,
-): Promise<AttemptOutcome> {
+  outcome: SpentOutcome,
+): Promise<SpentOutcome> {
   if (outcome.kind !== "completed") return outcome;
   const verdict = await context.ports.verifyTask(context.task, context.signal);
   if (verdict.ok) return outcome;
   return {
     kind: "failed",
     costCents: outcome.costCents,
+    costUsd: outcome.costUsd,
     error: `${VERIFICATION_FAILED_PREFIX}${verdict.error}`,
   };
 }
@@ -50,7 +53,7 @@ async function verifyOutcome(
 function toRecord(
   taskId: string,
   attemptNumber: number,
-  outcome: AttemptOutcome | "aborted",
+  outcome: SpentOutcome | "aborted",
   durationMs: number,
 ): AttemptRecord {
   if (outcome === "aborted") {
@@ -63,6 +66,7 @@ function toRecord(
         attemptNumber,
         status: "succeeded",
         costCents: outcome.costCents,
+        costUsd: outcome.costUsd,
         durationMs,
         commitSha: outcome.commitSha,
       };
@@ -72,6 +76,7 @@ function toRecord(
         attemptNumber,
         status: "failed",
         costCents: outcome.costCents,
+        costUsd: outcome.costUsd,
         durationMs,
         error: outcome.error,
       };
@@ -81,8 +86,9 @@ function toRecord(
         attemptNumber,
         status: "budgetExceeded",
         costCents: outcome.costCents,
+        costUsd: outcome.costUsd,
         durationMs,
-        error: "Task budget exceeded",
+        error: TASK_BUDGET_EXCEEDED_REASON,
       };
     case "providerOutOfCredit":
       return {
@@ -90,6 +96,7 @@ function toRecord(
         attemptNumber,
         status: "failed",
         costCents: outcome.costCents,
+        costUsd: outcome.costUsd,
         durationMs,
         error: outcome.error,
       };
@@ -115,13 +122,16 @@ export async function runTaskWithRetries(
     attemptsMade += 1;
     const startedAt = ports.now();
     const raw = await runAttemptSafely(context, attemptsMade, previousError);
+    if (raw !== "aborted" && raw.kind === "walletExhausted") {
+      return { status: "halted", spentCents, attemptsMade: attemptsMade - 1, reason: WALLET_EXHAUSTED_REASON, cause: "wallet" };
+    }
     const outcome = raw === "aborted" ? raw : await verifyOutcome(context, raw);
     const record = toRecord(task.id, attemptsMade, outcome, ports.now() - startedAt);
     await ports.recordAttempt(record);
     spentCents += record.costCents;
 
     if (outcome !== "aborted" && outcome.kind === "providerOutOfCredit") {
-      return { status: "halted", spentCents, attemptsMade, reason: outcome.error };
+      return { status: "halted", spentCents, attemptsMade, reason: outcome.error, cause: "provider" };
     }
     if (record.status === "succeeded") return { status: "done", spentCents, attemptsMade };
     if (record.status === "cancelled") return { status: "cancelled", spentCents, attemptsMade };

@@ -1,4 +1,5 @@
 import z from "zod";
+import { CREDITS_PER_USD } from "./billing/credits";
 
 export const SignupRequest = z.object({
   name: z.string().optional(),
@@ -15,8 +16,14 @@ export const SigninResponse = z.object({
   jwtToken: z.string(),
 });
 
+export const MAX_TOP_UP_USD = 10_000;
+
 export const AddCreditsRequest = z.object({
-  amount: z.number().int().positive("Amount must be a positive integer"),
+  amount: z
+    .number()
+    .int()
+    .positive("Amount must be a positive integer")
+    .max(MAX_TOP_UP_USD * CREDITS_PER_USD, `Amount cannot exceed $${MAX_TOP_UP_USD}`),
 });
 
 export const UserCreditsResponse = z.object({

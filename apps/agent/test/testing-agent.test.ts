@@ -25,6 +25,7 @@ function reviewInput(overrides: Partial<Parameters<typeof reviewAfterVerificatio
     projectId: "project",
     sessionId: "session",
     userId: "user",
+    jobId: "job",
     worktreeDir: "/tmp/appwright-testing-agent-not-a-repo",
     verifyResults: [{ ok: true, check: "tsc" as const, errors: [] }],
     sessionModel: "fake-model",

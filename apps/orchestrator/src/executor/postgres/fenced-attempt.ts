@@ -31,6 +31,7 @@ function enforceFence(
   return {
     kind: "failed",
     costCents: outcome.costCents,
+    costUsd: outcome.costUsd,
     error: `Write fence violated: ${describeViolations(violations)}`,
   };
 }

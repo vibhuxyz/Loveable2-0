@@ -131,6 +131,7 @@ describe("browser tools in the agent loop", () => {
       projectId: "p",
       sessionId: "s",
       userId: "u",
+      jobId: "job",
       worktreeDir: join(workDir, "not-a-repo"),
       verifyResults: [{ ok: true, check: "tsc", errors: [] }],
       sessionModel: "step-model",

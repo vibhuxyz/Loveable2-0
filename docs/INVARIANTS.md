@@ -74,5 +74,5 @@
 | Completed tasks never re-execute; dependencies complete before dependents | V4 | D30, D36 |
 | Retries are bounded and idempotent | V3/V6 | D44 |
 | A restored checkpoint invalidates transcript written after it | V3 | D44 |
-| A run's budget is reserved atomically (seat hold), so N concurrent runs cannot each pass the same check | V3 | D45 |
+| A run's budget is reserved atomically (seat hold), so N concurrent runs cannot each pass the same check | V3 | D45 | ✅ `CreditHold` row per job; `packages/db/test/credit-wallet.test.ts`, `packages/blueprint/test/wallet-integration.test.ts` |
 | Plan validation never LLM-repairs; invalid plan is rejected, not patched | V4 | D39 |

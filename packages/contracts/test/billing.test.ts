@@ -80,3 +80,12 @@ describe("UpgradePlanRequest", () => {
     expect(UpgradePlanRequest.safeParse({ plan: "FREE", creditsUsd: 0 }).success).toBe(false);
   });
 });
+
+describe("isBalanceTooLow", () => {
+  it("is true below the smallest build a run can pay for and false at or above it", async () => {
+    const { isBalanceTooLow, usdToCredits } = await import("../src");
+    expect(isBalanceTooLow(0)).toBe(true);
+    expect(isBalanceTooLow(usdToCredits(0.04))).toBe(true);
+    expect(isBalanceTooLow(usdToCredits(0.05))).toBe(false);
+  });
+});

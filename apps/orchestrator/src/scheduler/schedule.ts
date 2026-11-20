@@ -20,15 +20,9 @@ function capacityGate(
 
 function budgetGate(
   remainingCents: number,
-  capacity: SchedulerCapacity,
+  neededCents: number,
 ): WaitReason | undefined {
-  return remainingCents < capacity.estimatedCostCents
-    ? {
-        kind: "budget",
-        remainingCents,
-        neededCents: capacity.estimatedCostCents,
-      }
-    : undefined;
+  return remainingCents < neededCents ? { kind: "budget", remainingCents, neededCents } : undefined;
 }
 
 export function selectNextTasks(
@@ -44,11 +38,12 @@ export function selectNextTasks(
   let remainingCents = capacity.budgetRemainingCents;
 
   for (const task of candidates) {
+    const neededCents = capacity.estimateCentsFor?.(task.id) ?? capacity.estimatedCostCents;
     const reason =
       dependencyGate(task, statusById) ??
       ownershipGate(task, active) ??
       capacityGate(active.length, capacity) ??
-      budgetGate(remainingCents, capacity);
+      budgetGate(remainingCents, neededCents);
 
     if (reason) {
       waiting.push({ taskId: task.id, reason });
@@ -56,7 +51,7 @@ export function selectNextTasks(
     }
     dispatch.push(task.id);
     active.push(task);
-    remainingCents -= capacity.estimatedCostCents;
+    remainingCents -= neededCents;
   }
   return { dispatch, waiting };
 }

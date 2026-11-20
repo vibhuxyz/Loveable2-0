@@ -19,7 +19,7 @@ export function providerChain(model: string, plan: PlanId): Provider[] {
   return models.map((id) => new OpenAiProvider({ model: id }));
 }
 
-export function taskBudget(nowMs: number, effort?: EffortLevel): Budget {
+export function taskBudget(nowMs: number, effort?: EffortLevel, ceilingUsd?: number): Budget {
   const scaled = scaleBudget(
     {
       maxCostUsd: AGENT_LOOP_LIMITS.maxTaskCostUsd,
@@ -30,7 +30,7 @@ export function taskBudget(nowMs: number, effort?: EffortLevel): Budget {
   return {
     maxIterations: scaled.maxIterations,
     maxTokens: AGENT_LOOP_LIMITS.maxTokens,
-    maxCostUsd: scaled.maxCostUsd,
+    maxCostUsd: ceilingUsd === undefined ? scaled.maxCostUsd : Math.min(scaled.maxCostUsd, ceilingUsd),
     deadline: nowMs + AGENT_LOOP_LIMITS.taskDeadlineMs,
   };
 }
@@ -57,11 +57,12 @@ export function trackAttempt(conversationEmit: AgentEventSink | undefined): { em
 
 export function finishAttempt(stopReason: StopReason, totals: AttemptTotals): GeneratedAttempt {
   const costCents = Math.round(totals.costUsd * CENTS_PER_USD);
-  if (stopReason === "completed") return { kind: "completed", costCents, writtenPaths: totals.writtenPaths };
-  if (stopReason === "budgetExceeded") return { kind: "budgetExceeded", costCents };
+  const costUsd = totals.costUsd;
+  if (stopReason === "completed") return { kind: "completed", costCents, costUsd, writtenPaths: totals.writtenPaths };
+  if (stopReason === "budgetExceeded") return { kind: "budgetExceeded", costCents, costUsd };
   if (stopReason === "fatalError" && isProviderCreditsDepleted(totals.lastError)) {
-    return { kind: "providerOutOfCredit", costCents, error: totals.lastError };
+    return { kind: "providerOutOfCredit", costCents, costUsd, error: totals.lastError };
   }
-  return { kind: "failed", costCents, error: totals.lastError || `Agent stopped: ${stopReason}` };
+  return { kind: "failed", costCents, costUsd, error: totals.lastError || `Agent stopped: ${stopReason}` };
 }
 

@@ -31,6 +31,7 @@ export interface ReviewInput {
   readonly projectId: string;
   readonly sessionId: string;
   readonly userId: string;
+  readonly jobId: string;
   readonly worktreeDir: string;
   readonly verifyResults: readonly VerificationResult[];
   readonly sessionModel: string;

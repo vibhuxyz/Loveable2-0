@@ -152,3 +152,17 @@ export type {
 export { StaleLeaseError, assertFenceCurrent, isFenceCurrent, withJobFence, type JobFenceRef } from "./lib/job-fence";
 export { chargeUsage, ledgerTotalForJob, type ChargeResult, type LedgerReconciliation, type UsageCharge } from "./lib/billing-ledger";
 export { getTurnRecord, markTurnCommitted, markTurnCompleted, startTurnRecord, type TurnStatus } from "./lib/turn-record";
+export {
+  MAX_GRANT_CREDITS,
+  applyGrant,
+  creditsAsNumber,
+  isUniqueViolation,
+  ensureHold,
+  grantCredits,
+  holdRemainingCredits,
+  ledgerBalance,
+  releaseHold,
+  releaseSettledHolds,
+  spendableCredits,
+} from "./credit-wallet";
+export type { GrantInput, GrantKind, GrantResult, HoldState, LedgerBalance } from "./credit-wallet";
