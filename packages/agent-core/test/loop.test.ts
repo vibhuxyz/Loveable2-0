@@ -49,6 +49,7 @@ function baseParams(
     budget: freshBudget(),
     signal: new AbortController().signal,
     sessionId: "test-session",
+    usagePurpose: "chat" as const,
     ...overrides,
   };
 }

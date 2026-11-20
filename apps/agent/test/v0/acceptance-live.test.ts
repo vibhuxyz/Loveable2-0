@@ -41,6 +41,7 @@ async function runPrompt(sandbox: LiveSandbox): Promise<RunEvidence> {
     emit: (event) => { events.push(event); },
     budget: { ...BUDGET, deadline: Date.now() + RUN_DEADLINE_MS },
     signal: new AbortController().signal, sessionId: `v0-acceptance-${sandbox.kind}`,
+    usagePurpose: "build_task",
   });
   const usage = events.flatMap((event) => (event.type === "usage" ? [event] : []));
   const read = await sandbox.client.readFile("package.json");

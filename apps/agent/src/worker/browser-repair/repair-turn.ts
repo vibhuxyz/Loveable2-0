@@ -22,6 +22,7 @@ export function createRepairTurn(deps: RepairTurnDeps): (prompt: string) => Prom
     deps.messages.push({ role: "user", type: "text", content: prompt });
     const guard = guardTools(ALL_TOOLS);
     const stopReason = await runAgentLoop({
+      usagePurpose: "browser_repair",
       messages: deps.messages,
       tools: guard.tools,
       provider: deps.provider,

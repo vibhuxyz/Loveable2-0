@@ -66,6 +66,7 @@ export async function runTestingAgent(input: {
   const messages: Message[] = [{ role: "user", type: "text", content: `${testingPrompt(input.evidence)}${input.brief ?? ""}` }];
   const captured = captureFinalText(input.review.emit);
   const stopReason = await runAgentLoop({
+    usagePurpose: "testing",
     messages,
     tools: [...READ_ONLY_TOOLS, ...(input.extraTools ?? [])],
     provider: reviewProvider(input.review),

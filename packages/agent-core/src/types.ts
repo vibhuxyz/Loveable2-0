@@ -110,7 +110,7 @@ const usageEvent = z.object({
   outputTokens: z.number().int().nonnegative(),
   cachedInputTokens: z.number().int().nonnegative().optional(),
   costUsd: z.number().nonnegative(),
-  purpose: z.enum(CHARGE_PURPOSES).optional(),
+  purpose: z.enum(CHARGE_PURPOSES),
 });
 
 const agentEndEvent = z.object({

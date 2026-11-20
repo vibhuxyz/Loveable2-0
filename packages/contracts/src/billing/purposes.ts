@@ -8,6 +8,9 @@ export const CHARGE_PURPOSES = [
   "theme",
   "planner",
   "handoff",
+  "testing",
+  "browser_repair",
+  "visual_review",
 ] as const;
 
 export type ChargePurpose = (typeof CHARGE_PURPOSES)[number];

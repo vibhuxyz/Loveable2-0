@@ -73,6 +73,7 @@ describe("runAgentLoop with malformed tool arguments", () => {
       budget: { maxIterations: 5, maxTokens: 100_000, maxCostUsd: 5, deadline: Date.now() + 60_000 },
       signal: new AbortController().signal,
       sessionId: "test-session",
+      usagePurpose: "chat",
     });
     expect(stopReason).toBe("completed");
     expect(executed).toEqual([]);

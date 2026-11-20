@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { ChargePurpose } from "@repo/contracts";
 import { DEFAULT_PROVIDER_RETRY_DELAY_MS, collectTurnWithRetry, runToolCalls } from "./agent-loop";
 import { costUsd } from "./providers/pricing";
 import type { Provider, ToolSpec } from "./providers/types";
@@ -32,6 +33,7 @@ export interface RunAgentLoopParams {
   onApprovalRequired?: ApprovalHook;
   fallbackProviders?: Provider[];
   providerRetryDelayMs?: number;
+  usagePurpose: ChargePurpose;
 }
 
 function toToolSpecs(tools: Tool[]): ToolSpec[] {
@@ -117,6 +119,7 @@ export async function runAgentLoop(
           outputTokens: usage.outputTokens,
           ...(usage.cachedInputTokens ? { cachedInputTokens: usage.cachedInputTokens } : {}),
           costUsd: costUsdThisTurn,
+          purpose: params.usagePurpose,
         });
       } else {
         estimatedTokens += Math.ceil(

@@ -91,6 +91,7 @@ describe("runAgentLoop closes unfinished tool calls", () => {
       budget: { maxIterations: 5, maxTokens: 100_000, maxCostUsd: 5, deadline: Date.now() + 60_000 },
       signal: new AbortController().signal,
       sessionId: "s",
+      usagePurpose: "chat",
     });
     expect(stopReason).toBe("fatalError");
     const closing = events.find((event) => event.type === "tool_error");

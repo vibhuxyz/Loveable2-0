@@ -80,6 +80,7 @@ for (let attempt = 0; attempt <= MAX_VERIFY_ATTEMPTS; attempt++) {
     },
     signal: controller.signal,
     sessionId: crypto.randomUUID(),
+    usagePurpose: "chat",
   });
 
   if (stopReason !== "completed") break;

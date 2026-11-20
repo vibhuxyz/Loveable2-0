@@ -28,6 +28,7 @@ test("a second identical read inside one loop run returns the reuse note, not th
     budget: { maxIterations: 10, maxTokens: 100_000, maxCostUsd: 5, deadline: Date.now() + 60_000 },
     signal: new AbortController().signal,
     sessionId: "guard-loop",
+    usagePurpose: "chat",
   });
   const results = events.flatMap((event) => (event.type === "tool_call_end" ? [event.result] : []));
   expect(stopReason).toBe("completed");

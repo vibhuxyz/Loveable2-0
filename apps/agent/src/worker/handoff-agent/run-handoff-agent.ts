@@ -72,6 +72,7 @@ async function askHandoff(input: HandoffInput, prompt: string, tool: Tool): Prom
   const messages: Message[] = [{ role: "user", type: "text", content: prompt }];
   const captured = captureFinalText(input.emit);
   const stopReason = await runAgentLoop({
+    usagePurpose: "handoff",
     messages,
     tools: [tool],
     provider: handoffProvider(input),

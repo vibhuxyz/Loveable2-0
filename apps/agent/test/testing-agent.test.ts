@@ -86,7 +86,7 @@ describe("runTestingAgent", () => {
         provider: new FakeProvider([
           { kind: "toolCall", toolCallId: "write-1", toolName: "write_file", args: { path: "src/app/page.tsx", content: "nope" } },
           { kind: "toolCall", toolCallId: "read-1", toolName: "read_file", args: { path: "src/app/shop/page.tsx" } },
-          { kind: "text", text: '{"status":"fail","notes":"Shop overflows","mustFix":["Fix the shop page overflow"]}' },
+          { kind: "text", text: '{"status":"fail","notes":"Shop overflows","mustFix":["Fix the shop page overflow"]}', usage: { inputTokens: 10, outputTokens: 5 } },
         ]),
         sessionModel: "fake-model",
         runtime,
@@ -100,6 +100,7 @@ describe("runTestingAgent", () => {
     expect(review).toEqual({ status: "fail", notes: "Shop overflows", mustFix: ["Fix the shop page overflow"] });
     expect(events.some((event) => event.type === "tool_error" && event.error.includes("unknown tool"))).toBe(true);
     expect(events.some((event) => event.type === "tool_call_end" && event.toolCallId === "read-1")).toBe(true);
+    expect(events.filter((event) => event.type === "usage").map((event) => event.purpose)).toEqual(["testing"]);
   });
 });
 

@@ -10,7 +10,7 @@ export interface UsageCharge {
   readonly sequence: number;
   readonly userId: string;
   readonly sessionId: string;
-  readonly purpose?: ChargePurpose;
+  readonly purpose: ChargePurpose;
   readonly costUsd: number;
   readonly credits: number;
   readonly inputTokens: number;
@@ -43,7 +43,7 @@ export async function chargeUsage(charge: UsageCharge): Promise<ChargeResult> {
       await tx.billingEntry.create({
         data: {
           kind: USAGE_KIND, jobId: charge.fence.jobId, fencingToken: charge.fence.fencingToken, sequence: charge.sequence,
-          userId: charge.userId, sessionId: charge.sessionId, purpose: charge.purpose ?? null, costUsd: charge.costUsd, credits: charge.credits,
+          userId: charge.userId, sessionId: charge.sessionId, purpose: charge.purpose, costUsd: charge.costUsd, credits: charge.credits,
         },
       });
       const session = await tx.session.update({

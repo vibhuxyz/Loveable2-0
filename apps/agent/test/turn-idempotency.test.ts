@@ -44,7 +44,7 @@ describe("turn idempotency, fencing and the billing ledger (dev database, own ro
     const stale = { jobId: job.id, fencingToken: job.fencingToken };
     await prisma.job.update({ where: { id: job.id }, data: { fencingToken: { increment: 1 } } });
     await expect(assertFenceCurrent(stale)).rejects.toBeInstanceOf(StaleLeaseError);
-    const charge = chargeUsage({ fence: stale, sequence: 0, userId, sessionId, costUsd: 1, credits: USAGE_CREDITS, inputTokens: 1, outputTokens: 1 });
+    const charge = chargeUsage({ purpose: "build_task", fence: stale, sequence: 0, userId, sessionId, costUsd: 1, credits: USAGE_CREDITS, inputTokens: 1, outputTokens: 1 });
     await expect(charge).rejects.toBeInstanceOf(StaleLeaseError);
     const ledger = await ledgerTotalForJob(job.id, prisma);
     const balance = await prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { credits: true } });
@@ -54,7 +54,7 @@ describe("turn idempotency, fencing and the billing ledger (dev database, own ro
 
   it("the same usage event can be charged only once (unique ledger key), and the balance moves once", async () => {
     const fence = { jobId: job.id, fencingToken: job.fencingToken };
-    const input = { fence, sequence: 0, userId, sessionId, costUsd: 0.5, credits: USAGE_CREDITS, inputTokens: 10, outputTokens: 1 };
+    const input = { purpose: "build_task" as const, fence, sequence: 0, userId, sessionId, costUsd: 0.5, credits: USAGE_CREDITS, inputTokens: 10, outputTokens: 1 };
     const [first, second] = [await chargeUsage(input), await chargeUsage(input)];
     expect([first.kind, second.kind]).toEqual(["charged", "duplicate"]);
     const ledger = await ledgerTotalForJob(job.id, prisma);

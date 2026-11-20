@@ -1,4 +1,5 @@
 import { afterAll, describe, expect, it } from "bun:test";
+import { CHARGE_PURPOSES } from "@repo/contracts";
 import { chargeCall, grantCredits, ledgerBalance, prisma } from "../src";
 
 const createdUserIds: string[] = [];
@@ -76,6 +77,14 @@ describe("chargeCall", () => {
     await charge(userId);
     const ledger = await ledgerBalance(userId);
     expect(ledger.balanceCredits).toBe(await balanceOf(userId));
+  });
+
+  it("the database accepts every purpose the contract lists", async () => {
+    const { userId } = await seedUser();
+    for (const purpose of CHARGE_PURPOSES) {
+      expect((await charge(userId, { purpose })).kind).toBe("charged");
+    }
+    expect(await prisma.billingEntry.count({ where: { userId, kind: "usage" } })).toBe(CHARGE_PURPOSES.length);
   });
 
   it("the database rejects a purpose outside the fixed list", async () => {

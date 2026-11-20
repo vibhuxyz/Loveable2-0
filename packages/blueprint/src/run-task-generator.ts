@@ -140,6 +140,7 @@ async function runCodingLoop(input: CodingLoopInput): Promise<GeneratedAttempt> 
   const [primary, ...fallback] = options.providers ?? providerChain(chosenModel, plan);
   const guard = guardTools([...ALL_TOOLS, ...(options.extraTools ?? [])]);
   const stopReason = await runAgentLoop({
+    usagePurpose: "build_task",
     messages: await taskMessages(task, runtime, previousError),
     tools: guard.tools,
     provider: primary ?? new OpenAiProvider({ model: chosenModel }),

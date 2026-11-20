@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { FakeProvider, type Runtime } from "@repo/agent-core";
+import { FakeProvider, type AgentEvent, type Runtime } from "@repo/agent-core";
 import { handoffMessage, handoffPrompt, isHandoffPath, parseHandoffSummary, runHandoffAgent } from "../src/worker/handoff-agent";
 
 const runtimeWrites: { path: string; content: string }[] = [];
@@ -55,6 +55,7 @@ describe("runHandoffAgent", () => {
     runtimeWrites.length = 0;
     const published: string[] = [];
     const persisted: string[] = [];
+    const events: AgentEvent[] = [];
     await runHandoffAgent({
       sessionId: "session",
       sessionModel: "fake-model",
@@ -65,10 +66,12 @@ describe("runHandoffAgent", () => {
       provider: new FakeProvider([
         { kind: "toolCall", toolCallId: "bad", toolName: "write_file", args: { path: "src/app/page.tsx", content: "nope" } },
         { kind: "toolCall", toolCallId: "good", toolName: "write_file", args: { path: "/app/memory/PRD.md", content: "# PRD\nBuilt the shop." } },
-        { kind: "text", text: '{"title":"Shop page complete","bullets":["The shop page is verified and ready to continue."]}' },
+        { kind: "text", text: '{"title":"Shop page complete","bullets":["The shop page is verified and ready to continue."]}', usage: { inputTokens: 10, outputTokens: 5 } },
       ]),
       runtime,
-      emit: async () => {},
+      emit: async (event) => {
+        events.push(event);
+      },
       signal: new AbortController().signal,
       persist: async (fields) => {
         persisted.push(fields.content);
@@ -79,6 +82,7 @@ describe("runHandoffAgent", () => {
       },
     });
     expect(runtimeWrites).toEqual([{ path: "app/memory/PRD.md", content: "# PRD\nBuilt the shop.\n" }]);
+    expect(events.filter((event) => event.type === "usage").map((event) => event.purpose)).toEqual(["handoff"]);
     expect(published).toEqual(["Delegated to Handoff Agent", "Handoff Agent finished"]);
     expect(persisted).toEqual([handoffMessage(true, { title: "Shop page complete", bullets: ["The shop page is verified and ready to continue."] })]);
   });

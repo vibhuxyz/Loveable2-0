@@ -42,6 +42,7 @@ export async function runTrial(params: RunTrialParams): Promise<TrialResult> {
     const systemPrompt = await buildSystemPrompt(runtime);
     const collector = createTraceCollector();
     const stopReason = await runAgentLoop({
+      usagePurpose: "build_task",
       messages: [{ role: "user", type: "text", content: `${systemPrompt}\n\n---\n\n${evalCase.prompt}` }],
       tools: ALL_TOOLS,
       provider,

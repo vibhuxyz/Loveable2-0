@@ -16,6 +16,7 @@ function repairRoundLimit(context: PathContext): number {
 async function runLoopOnce(context: PathContext, messages: Message[], sink: AgentEventSink): Promise<string> {
   const { projectId, runtime, provider, signal } = context;
   return runAgentLoop({
+    usagePurpose: "build_task",
     messages,
     tools: guardTools(ALL_TOOLS).tools,
     provider,

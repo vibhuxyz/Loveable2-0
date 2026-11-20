@@ -324,6 +324,7 @@ export async function executeAgentJob(
         const guard = guardTools([...ALL_TOOLS, ...interactiveTools]);
         const attemptCredits = await reserveForJob({ userId, jobId: job.id });
         stopReason = await runAgentLoop({
+          usagePurpose: "chat",
           messages,
           tools: guard.tools,
           provider: provider ?? new OpenAiProvider({ model: sessionModel }),

@@ -59,6 +59,7 @@ function buildPorts(fixture: Fixture, afterTask?: (taskId: string) => Promise<vo
       const attempt = await withAttemptAllowance(wallet, async (ceilingUsd) => {
         const spendUsd = Math.min(TASK_COST_USD, ceilingUsd ?? TASK_COST_USD);
         await chargeUsage({
+          purpose: "build_task",
           fence: { jobId: fixture.jobId, fencingToken: 1 },
           sequence: sequence++,
           userId: fixture.userId,

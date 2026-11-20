@@ -28,6 +28,7 @@ async function runModuleLoop(options: ModuleAgentOptions, prompt: string, ceilin
   const { emit, totals } = trackAttempt(options.conversationEmit);
   const [primary, ...fallback] = options.providers ?? providerChain(options.model, options.plan);
   const stopReason = await runAgentLoop({
+    usagePurpose: "build_task",
     messages: [
       { role: "user", type: "text", content: systemPrompt },
       { role: "user", type: "text", content: prompt },

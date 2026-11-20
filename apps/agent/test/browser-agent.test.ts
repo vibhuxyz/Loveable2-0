@@ -98,6 +98,7 @@ describe("browser tools in the agent loop", () => {
         budget: budget(),
         signal: new AbortController().signal,
         sessionId: "s",
+        usagePurpose: "testing",
       });
       expect(stop).toBe("completed");
       expect(provider.seen).toHaveLength(5);

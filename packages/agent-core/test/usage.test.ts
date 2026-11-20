@@ -42,6 +42,7 @@ async function run(
     },
     signal: new AbortController().signal,
     sessionId: "s1",
+    usagePurpose: "chat",
   });
   return { stopReason, events };
 }
@@ -76,6 +77,7 @@ describe("usage accounting", () => {
       inputTokens: 1000,
       outputTokens: 500,
       costUsd: costUsd("gpt-5.4-mini", { inputTokens: 1000, outputTokens: 500 }),
+      purpose: "chat",
     });
   });
 
