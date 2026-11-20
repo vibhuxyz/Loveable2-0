@@ -57,7 +57,7 @@ import { createJobInteractiveTools } from "./interactive-tools";
 import { createPersist, publishStatus } from "./persist";
 import { recordTurnCommit } from "./record-turn-commit";
 import { reportSandboxStartFailure } from "./report-sandbox-start-failure";
-import { reserveForJob } from "./job-wallet";
+import { meterJobProvider, reserveForJob } from "./job-wallet";
 import { runBlueprintPath } from "./run-blueprint-path";
 import { shouldRunBlueprintPath } from "./should-run-blueprint";
 import { freshStoredAnalysis } from "./stored-analysis";
@@ -243,7 +243,7 @@ export async function executeAgentJob(
       () =>
         classify(
           currentTurnText(effectiveRows),
-          provider ?? new OpenAiProvider({ model: plannerModel(user.plan) }),
+          meterJobProvider(provider ?? new OpenAiProvider({ model: plannerModel(user.plan) }), { emit, sessionId: session.id, purpose: "planner" }),
         ),
     );
 

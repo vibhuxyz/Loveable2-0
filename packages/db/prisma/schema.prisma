@@ -548,6 +548,7 @@ model BillingEntry {
   fencingToken   Int?
   sequence       Int?
   idempotencyKey String?  @unique(map: "uq_billing_entries__idempotency_key")
+  purpose        String?
   costUsd        Float    @default(0)
   credits        BigInt
   createdAt      DateTime @default(now())

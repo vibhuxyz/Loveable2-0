@@ -155,6 +155,7 @@ export { getTurnRecord, markTurnCommitted, markTurnCompleted, startTurnRecord, t
 export {
   MAX_GRANT_CREDITS,
   applyGrant,
+  chargeCall,
   creditsAsNumber,
   isUniqueViolation,
   ensureHold,
@@ -165,4 +166,4 @@ export {
   releaseSettledHolds,
   spendableCredits,
 } from "./credit-wallet";
-export type { GrantInput, GrantKind, GrantResult, HoldState, LedgerBalance } from "./credit-wallet";
+export type { CallCharge, CallChargeResult, GrantInput, GrantKind, GrantResult, HoldState, LedgerBalance } from "./credit-wallet";

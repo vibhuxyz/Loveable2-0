@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { AttachmentSchema } from "@repo/contracts";
+import { AttachmentSchema, CHARGE_PURPOSES } from "@repo/contracts";
 
 const textMessage = z.object({
   role: z.enum(["user", "assistant"]),
@@ -110,6 +110,7 @@ const usageEvent = z.object({
   outputTokens: z.number().int().nonnegative(),
   cachedInputTokens: z.number().int().nonnegative().optional(),
   costUsd: z.number().nonnegative(),
+  purpose: z.enum(CHARGE_PURPOSES).optional(),
 });
 
 const agentEndEvent = z.object({

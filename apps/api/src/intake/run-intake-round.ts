@@ -21,10 +21,15 @@ export interface IntakeRoundResult {
   analysis?: PromptAnalysis;
 }
 
+export interface IntakeProviders {
+  questions: Provider;
+  reply: Provider;
+}
+
 interface IntakeRoundInput {
   request: IntakeRequest;
   projectId: string | null;
-  provider: Provider;
+  providers: IntakeProviders;
   onProgress: (progress: IntakeProgress) => void;
 }
 
@@ -40,7 +45,8 @@ async function chatResult(prompt: string, provider: Provider): Promise<IntakeRou
 }
 
 async function analyzeRequest(input: IntakeRoundInput): Promise<PromptAnalysis> {
-  const { request, projectId, provider } = input;
+  const { request, projectId } = input;
+  const provider = input.providers.questions;
   const ownedSessionId = projectId === null ? undefined : request.sessionId;
   const [hasBuiltApp, recentMessages] = await Promise.all([
     projectId === null ? false : projectHasBuiltApp(projectId),
@@ -64,7 +70,8 @@ async function analyzeRequest(input: IntakeRoundInput): Promise<PromptAnalysis> 
 }
 
 async function questionsResult(input: IntakeRoundInput, analysis: PromptAnalysis): Promise<IntakeRoundResult> {
-  const { request, provider, onProgress } = input;
+  const { request, onProgress } = input;
+  const provider = input.providers.questions;
   onProgress(INTAKE_PROGRESS.writingQuestions);
   const generated = await generateIntakeQuestions(request.prompt, provider, AbortSignal.timeout(QUESTIONS_TIMEOUT_MS), request.answers ?? {});
   const questions = withCreativeChoiceQuestions(generated, request.answers);
@@ -75,18 +82,18 @@ async function questionsResult(input: IntakeRoundInput, analysis: PromptAnalysis
 }
 
 export async function runIntakeRound(input: IntakeRoundInput): Promise<IntakeRoundResult> {
-  const { request, projectId, provider, onProgress } = input;
+  const { request, projectId, providers, onProgress } = input;
   const isChatAllowed = canReplyInChat(request, projectId);
   if (isChatAllowed && isConversationalMessage(request.prompt)) {
     onProgress(INTAKE_PROGRESS.writingReply);
-    return chatResult(request.prompt, provider);
+    return chatResult(request.prompt, providers.reply);
   }
   onProgress(INTAKE_PROGRESS.checkingProject);
   const analysis = await analyzeRequest(input);
   const action = intakeAction(analysis.suggestedPath, { canReplyInChat: isChatAllowed });
   if (action === "reply") {
     onProgress(INTAKE_PROGRESS.writingReply);
-    return chatResult(request.prompt, provider);
+    return chatResult(request.prompt, providers.reply);
   }
   if (action === "plan") return questionsResult(input, analysis);
   onProgress(INTAKE_PROGRESS.skippingQuestions);

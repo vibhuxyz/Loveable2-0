@@ -1,7 +1,8 @@
-import { bestModelForPlan, OpenAiProvider } from "@repo/agent-core";
+import { bestModelForPlan } from "@repo/agent-core";
 import { isBalanceTooLow, ThemeOptionsRequest } from "@repo/contracts";
 import { prisma } from "@repo/db";
 import { Router } from "express";
+import { RequestMetering } from "../metering";
 import { generateThemeOptions } from "../themes";
 import { conversationRateLimitOk } from "../workflow/rate-limit";
 
@@ -28,6 +29,7 @@ themeRouter.post("/v1/theme-options", async (req, res) => {
   if (!user || isBalanceTooLow(Number(user.credits))) {
     return res.status(402).json(failure(res, "OUT_OF_CREDITS", "Out of credits"));
   }
-  const provider = new OpenAiProvider({ model: bestModelForPlan(user.plan) });
+  const metering = new RequestMetering({ userId: req.userId! });
+  const provider = metering.providerFor("theme", bestModelForPlan(user.plan));
   res.json(await generateThemeOptions(parsed.data, provider));
 });

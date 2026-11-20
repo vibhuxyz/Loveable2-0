@@ -3,6 +3,7 @@ import {
   type Attachment,
   type ProjectSpecification,
 } from "@repo/contracts";
+import { createMeteredProvider } from "../providers/metered";
 import { OpenAiProvider, supportsVision } from "../providers/openai";
 import type { Message } from "../types";
 import type { Provider } from "../providers/types";
@@ -47,7 +48,8 @@ export async function analyzeMultimodalPrompt(
 ): Promise<MultimodalAnalysisResult> {
   const attachments = input.attachments ?? [];
   const modelToUse = resolveVisionModel(input.model ?? "gpt-5.4-mini", attachments);
-  const provider = customProvider ?? new OpenAiProvider({ model: modelToUse });
+  const baseProvider = customProvider ?? new OpenAiProvider({ model: modelToUse });
+  const provider = input.meter ? createMeteredProvider(baseProvider, input.meter) : baseProvider;
 
   const promptContent = buildMultimodalAnalysisPrompt(input.prompt, attachments);
   const messages: Message[] = [

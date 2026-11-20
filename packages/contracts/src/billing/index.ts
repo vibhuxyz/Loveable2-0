@@ -1,4 +1,5 @@
 export { CENTS_PER_USD, CREDITS_PER_USD, creditsToCents, creditsToUsd, usdToCredits } from "./credits";
+export { CHARGE_PURPOSES, type ChargePurpose } from "./purposes";
 export {
   AGENT_LOOP_LIMITS,
   LOOP_DEADLINE_MINUTES,

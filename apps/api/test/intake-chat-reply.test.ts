@@ -23,7 +23,7 @@ const TWEAK_DECISION = JSON.stringify({
 });
 
 function roundFor(prompt: string, provider: Provider) {
-  return runIntakeRound({ request: { prompt }, projectId: null, provider, onProgress: () => {} });
+  return runIntakeRound({ request: { prompt }, projectId: null, providers: { questions: provider, reply: provider }, onProgress: () => {} });
 }
 
 describe("intakeAction", () => {

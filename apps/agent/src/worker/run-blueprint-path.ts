@@ -1,6 +1,7 @@
 import {
   OpenAiProvider,
   analyzeMultimodalPrompt,
+  createMeteredProvider,
   plannerModel,
   type AgentEventSink,
   type Runtime,
@@ -27,6 +28,7 @@ import {
 } from "@repo/blueprint";
 import { publishChannel, sessionChannel, type SseAssetRequestFrame } from "@repo/cache";
 import { formatSpecificationSummary } from "./format-spec-summary";
+import { createJobMeter } from "./job-wallet";
 import { prepareBuildEnvironment } from "./integrations";
 import { createTaskInteractiveTools } from "./interactive-tools";
 import { formatDroppedPages } from "./plan-message";
@@ -74,7 +76,7 @@ export interface RunBlueprintPathOptions {
 
 type FreshPlanOptions = Pick<
   RunBlueprintPathOptions,
-  "sessionId" | "prompt" | "theme" | "userPlan" | "attachments" | "persist" | "answers"
+  "sessionId" | "prompt" | "theme" | "userPlan" | "attachments" | "persist" | "answers" | "emit"
 >;
 
 function delegatedEntries(labelByTitle: ReadonlyMap<string, string>): { title: string; label: string }[] {
@@ -88,7 +90,8 @@ async function approvedPlan(blueprintId: string, theme: ThemeOption | undefined)
 }
 
 async function freshPlan(options: FreshPlanOptions): Promise<ApprovedBlueprint> {
-  const { sessionId, prompt, theme, userPlan, attachments, persist } = options;
+  const { sessionId, prompt, theme, userPlan, attachments, persist, emit } = options;
+  const plannerMeter = createJobMeter({ emit, sessionId, purpose: "planner" });
   let specification: ProjectSpecification | undefined;
   if (attachments && attachments.length > 0) {
     publishStatus(sessionId, "RUNNING", "Analyzing request and reference attachments…");
@@ -96,6 +99,7 @@ async function freshPlan(options: FreshPlanOptions): Promise<ApprovedBlueprint> 
       prompt,
       attachments,
       model: plannerModel(userPlan),
+      meter: plannerMeter,
     });
     if (analysis.ok) {
       specification = analysis.specification;
@@ -113,7 +117,7 @@ async function freshPlan(options: FreshPlanOptions): Promise<ApprovedBlueprint> 
     theme,
     specification,
     answers: options.answers,
-    provider: new OpenAiProvider({ model: plannerModel(userPlan) }),
+    provider: createMeteredProvider(new OpenAiProvider({ model: plannerModel(userPlan) }), plannerMeter),
   });
   return { plan, persisted: await persistBlueprint(sessionId, plan, { specification }) };
 }

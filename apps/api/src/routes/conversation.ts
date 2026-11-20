@@ -1,4 +1,4 @@
-import { OpenAiProvider, plannerModel, providerFor } from "@repo/agent-core";
+import { plannerModel, providerFor } from "@repo/agent-core";
 import { cancelFlagKey, CANCEL_FLAG_TTL_SECONDS, set as cacheSet } from "@repo/cache";
 import {
   PromptQuestionsRequest,
@@ -13,6 +13,7 @@ import { requireAuthAllowingQueryToken } from "@repo/auth";
 import { setTraceContext } from "@repo/logger";
 import { analysisForPrompt, IntakeQuestionsError, persistChatTurn, runIntakeRound } from "../intake";
 import { log } from "../log";
+import { RequestMetering } from "../metering";
 import { ownedBlueprintSessionId, ownedSessionProjectId } from "../ownership";
 import { attachSseClient, publishIntakeProgress, publishStatus } from "../stream/sse";
 import {
@@ -110,14 +111,21 @@ conversationRouter.post("/conversation/questions", async (req, res) => {
     });
   }
   try {
-    const provider = new OpenAiProvider({ model: plannerModel(user.plan) });
-    log.info("intake questions model", { userId: req.userId, model: provider.model, provider: providerFor(provider.model) });
+    const model = plannerModel(user.plan);
+    log.info("intake questions model", { userId: req.userId, model, provider: providerFor(model) });
     const sessionId = parsed.data.sessionId;
     const projectId = sessionId ? await ownedSessionProjectId(sessionId, req.userId!) : null;
+    const metering = new RequestMetering({
+      userId: req.userId!,
+      ...(sessionId && projectId ? { sessionId } : {}),
+    });
     const { questions, action, reply, analysis } = await runIntakeRound({
       request: parsed.data,
       projectId,
-      provider,
+      providers: {
+        questions: metering.providerFor("intake_questions", model),
+        reply: metering.providerFor("intake_reply", model),
+      },
       onProgress: (progress) => {
         if (sessionId && projectId) publishIntakeProgress(sessionId, progress);
       },

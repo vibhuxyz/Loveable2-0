@@ -11,6 +11,7 @@ import { createLogger } from "@repo/logger";
 import { publishDelta, publishStatus, type PersistFields } from "./persist";
 
 const log = createLogger("agent-job");
+const DEFAULT_USAGE_PURPOSE = "build_task";
 
 export interface EmitAdapterOptions {
   sessionId: string;
@@ -75,7 +76,7 @@ export function createEmitAdapter(opts: EmitAdapterOptions): {
         break;
       case "usage": {
         const credits = usdToCredits(event.costUsd);
-        const charged = await chargeUsage({ fence, sequence: usageSequence++, userId, sessionId, costUsd: event.costUsd, credits, inputTokens: event.inputTokens, outputTokens: event.outputTokens });
+        const charged = await chargeUsage({ fence, sequence: usageSequence++, userId, sessionId, purpose: event.purpose ?? DEFAULT_USAGE_PURPOSE, costUsd: event.costUsd, credits, inputTokens: event.inputTokens, outputTokens: event.outputTokens });
         if (charged.kind === "duplicate") break;
         await publishChannel(sessionChannel(sessionId), {
           kind: "usage",

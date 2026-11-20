@@ -1,10 +1,12 @@
 import type { Attachment, ProjectSpecification } from "@repo/contracts";
+import type { UsageMeter } from "../providers/metered";
 
 export interface MultimodalAnalysisInput {
   prompt: string;
   attachments?: readonly Attachment[];
   model?: string;
   signal?: AbortSignal;
+  meter?: UsageMeter;
 }
 
 export type MultimodalAnalysisErrorCode =

@@ -43,6 +43,7 @@ export {
 } from "./model-router";
 export { providerCooldowns } from "./providers/provider-health";
 export { costUsd, priceFor } from "./providers/pricing";
+export { createMeteredProvider, type MeteredUsage, type UsageMeter } from "./providers/metered";
 export {
   isProviderCreditsDepleted,
   classifyProviderFailure,

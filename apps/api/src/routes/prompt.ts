@@ -1,5 +1,8 @@
-import { EnhancePromptRequest } from "@repo/contracts";
+import { bestAvailableModel } from "@repo/agent-core";
+import { EnhancePromptRequest, isBalanceTooLow } from "@repo/contracts";
+import { prisma } from "@repo/db";
 import { Router, type Response } from "express";
+import { RequestMetering } from "../metering";
 import {
   enhancePrompt,
   ENHANCE_TIMEOUT_MS,
@@ -47,10 +50,17 @@ promptRouter.post("/prompt/enhance", async (req, res) => {
       );
   }
 
+  const user = await prisma.user.findUnique({ where: { id: req.userId! }, select: { credits: true } });
+  if (!user || isBalanceTooLow(Number(user.credits))) {
+    return res.status(402).json(errorBody(res, "OUT_OF_CREDITS", "Out of credits"));
+  }
+
   const clientSignal = abortWhenClientLeaves(res);
+  const metering = new RequestMetering({ userId: req.userId! });
   const result = await enhancePrompt(
     prompt,
     AbortSignal.any([clientSignal, AbortSignal.timeout(ENHANCE_TIMEOUT_MS)]),
+    metering.providerFor("prompt_enhance", bestAvailableModel()),
   );
   if (result.ok) return res.json({ enhancedPrompt: result.enhancedPrompt });
   if (clientSignal.aborted) return;

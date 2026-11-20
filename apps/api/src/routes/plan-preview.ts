@@ -1,8 +1,9 @@
-import { OpenAiProvider, plannerModel } from "@repo/agent-core";
+import { plannerModel } from "@repo/agent-core";
 import { isBalanceTooLow, PlanPreviewRequest } from "@repo/contracts";
 import { prisma } from "@repo/db";
 import { Router } from "express";
 import { log } from "../log";
+import { RequestMetering } from "../metering";
 import { ownedSessionProjectId } from "../ownership";
 import { createPlanPreview, planFailure } from "../plan-preview";
 import { publishIntakeProgress } from "../stream/sse";
@@ -36,8 +37,9 @@ planPreviewRouter.post("/v1/sessions/:sessionId/plan-previews", async (req, res)
   }
 
   try {
-    const provider = new OpenAiProvider({ model: plannerModel(user.plan) });
     const sessionId = req.params.sessionId;
+    const metering = new RequestMetering({ userId: req.userId!, sessionId });
+    const provider = metering.providerFor("plan_preview", plannerModel(user.plan));
     res.status(201).json(await createPlanPreview({
       sessionId,
       request: parsed.data,
