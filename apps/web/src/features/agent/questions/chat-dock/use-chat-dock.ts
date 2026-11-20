@@ -16,7 +16,7 @@ export function useChatDock(input: {
   running: boolean;
 }) {
   const { questions, requirements } = usePendingDockItems(input.projectId, input.sessionId);
-  const { data: assetRequests = [] } = useAssetRequests(input.sessionId, input.running);
+  const { data: assetRequests = [] } = useAssetRequests(input.sessionId);
   const autoBlueprintIds = useMemo(() => autoImageBlueprintIds(input.messages), [input.messages]);
   const { auto, manual } = useMemo(
     () => splitAutoImageRequests(assetRequests.filter((request) => request.status === "PENDING"), autoBlueprintIds),

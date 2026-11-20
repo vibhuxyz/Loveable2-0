@@ -1,21 +1,9 @@
-import { lazy, Suspense } from "react";
 import { createRootRoute, createRoute, createRouter, redirect } from "@tanstack/react-router";
 import { RootLayout } from "@/app/layouts/RootLayout";
 import { DashboardPage } from "@/routes/DashboardPage";
 import { OpsPage } from "@/routes/OpsPage";
 import { ProjectPage } from "@/routes/ProjectPage";
-
-const SectionCatalogPage = lazy(() =>
-  import("@/features/section-catalog").then((module) => ({ default: module.SectionCatalogPage })),
-);
-
-function SectionCatalogRoute() {
-  return (
-    <Suspense fallback={<p className="p-6 text-sm text-muted">Loading sections</p>}>
-      <SectionCatalogPage />
-    </Suspense>
-  );
-}
+import { SectionCatalogRoute } from "@/routes/SectionCatalogRoute";
 
 const rootRoute = createRootRoute({ component: RootLayout });
 

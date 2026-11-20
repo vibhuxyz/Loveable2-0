@@ -4,18 +4,8 @@ import { useBillingModalStore } from "@/features/billing/store/billingModalStore
 import { Panel, PanelHeader } from "@/shared/components/ui/Panel";
 import { useFileTree } from "../hooks/useFileTree";
 import { DownloadCodeButton } from "./DownloadCodeButton";
+import { mergeFileTreePaths } from "../lib/merge-file-tree-paths";
 import { FileTree } from "./FileTree";
-
-export function mergeFileTreePaths(
-  diskPaths: readonly string[],
-  touched: Iterable<string>,
-): string[] {
-  const paths = new Set(diskPaths);
-  for (const relPath of touched) {
-    if (relPath.length > 0) paths.add(relPath);
-  }
-  return [...paths];
-}
 
 export function FilesPane({
   projectId,

@@ -2,6 +2,7 @@ import { useState, type DragEvent } from "react";
 import { ImagePlus, Upload, X } from "lucide-react";
 import { Button } from "@/shared/components/ui/Button";
 import { cn } from "@/shared/lib/cn";
+import { clipName, encodeImageAnswer, type SlotState } from "./encode-image-answer";
 
 const ACCEPTED_IMAGE_TYPES = ["image/png", "image/jpeg", "image/jpg"];
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
@@ -14,37 +15,10 @@ interface ImageSectionDropzonesProps {
   onContinue: (value: string) => void;
 }
 
-interface SlotState {
-  file: File | null;
-  previewUrl: string | null;
-  error: string | null;
-}
-
 function emptySlots(sections: readonly string[]): Record<string, SlotState> {
   return Object.fromEntries(
     sections.map((section) => [section, { file: null, previewUrl: null, error: null }]),
   );
-}
-
-function clipName(name: string): string {
-  if (name.length <= 24) return name;
-  const extIndex = name.lastIndexOf(".");
-  const ext = extIndex >= 0 ? name.slice(extIndex) : "";
-  return `${name.slice(0, Math.max(8, 24 - ext.length - 1))}…${ext}`;
-}
-
-export function encodeImageAnswer(
-  sections: readonly string[],
-  slots: Readonly<Record<string, SlotState>>,
-): string {
-  const parts = sections.map((section) => {
-    const file = slots[section]?.file;
-    return `${section}: ${file ? clipName(file.name) : "generate"}`;
-  });
-  const joined = parts.join("; ");
-  if (joined.length <= 200) return joined;
-  const uploaded = sections.filter((section) => slots[section]?.file).length;
-  return `${uploaded} uploaded, rest generate`;
 }
 
 function readDroppedFile(event: DragEvent<HTMLElement>): File | null {

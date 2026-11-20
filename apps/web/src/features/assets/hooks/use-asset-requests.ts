@@ -4,7 +4,7 @@ import { assetKeys } from "../api/query-keys";
 
 const POLL_INTERVAL_MS = 1000;
 
-export function useAssetRequests(sessionId?: string, _running = false) {
+export function useAssetRequests(sessionId?: string) {
   return useQuery({
     queryKey: assetKeys.requests(sessionId ?? "none"),
     queryFn: () => (sessionId ? assetsApi.listAssetRequests(sessionId) : Promise.resolve([])),
