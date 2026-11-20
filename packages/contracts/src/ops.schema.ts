@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { CHARGE_PURPOSES } from "./billing/purposes";
 
 export const OpsHealthStatusSchema = z.enum(["ok", "down", "idle", "unconfigured"]);
 export type OpsHealthStatus = z.infer<typeof OpsHealthStatusSchema>;
@@ -47,6 +48,13 @@ export const OpsCostSchema = z.object({
 });
 export type OpsCost = z.infer<typeof OpsCostSchema>;
 
+export const OpsPurposeSpendSchema = z.object({
+  purpose: z.enum(CHARGE_PURPOSES).nullable(),
+  credits: z.number().int().nonnegative(),
+  calls: z.number().int().nonnegative(),
+});
+export type OpsPurposeSpend = z.infer<typeof OpsPurposeSpendSchema>;
+
 export const OpsSessionRowSchema = z.object({
   id: z.string(),
   label: z.string(),
@@ -92,6 +100,7 @@ export const OpsOverviewSchema = z.object({
     groups: z.array(OpsErrorGroupSchema),
   }),
   cost: OpsCostSchema,
+  spendByPurpose: z.array(OpsPurposeSpendSchema),
   sessions: z.array(OpsSessionRowSchema),
   turns: z.array(OpsTurnRowSchema),
   events: z.array(OpsEventRowSchema),

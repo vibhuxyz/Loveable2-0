@@ -20,6 +20,7 @@ function emptyOps(overrides: Partial<LoadedOps> = {}): LoadedOps {
     sessions: [],
     messages: [],
     runEvents: [],
+    spendByPurpose: [],
     aggregates: {
       jobCount: 0,
       turnCount: 0,

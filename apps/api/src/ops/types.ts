@@ -47,10 +47,17 @@ export interface LoadedAggregates {
   readonly tokenOut: number;
 }
 
+export interface LoadedPurposeSpend {
+  readonly purpose: string | null;
+  readonly credits: number;
+  readonly calls: number;
+}
+
 export interface LoadedOps {
   readonly jobs: readonly LoadedJob[];
   readonly sessions: readonly LoadedSession[];
   readonly messages: readonly LoadedMessage[];
   readonly runEvents: readonly LoadedRunEvent[];
   readonly aggregates: LoadedAggregates;
+  readonly spendByPurpose: readonly LoadedPurposeSpend[];
 }

@@ -24,6 +24,15 @@ export function loadCounts(userId: string) {
   ]);
 }
 
+export function loadSpendByPurpose(userId: string) {
+  return prisma.billingEntry.groupBy({
+    by: ["purpose"],
+    where: { userId, kind: "usage" },
+    _sum: { credits: true },
+    _count: true,
+  });
+}
+
 export function loadJobs(userId: string) {
   return prisma.job.findMany({
     where: ownedJobWhere(userId),

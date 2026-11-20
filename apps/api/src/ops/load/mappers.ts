@@ -1,5 +1,5 @@
 import { FAILED_JOB_STATUS, STALE_AFTER_MS } from "../constants";
-import type { LoadedJob, LoadedMessage, LoadedRunEvent, LoadedSession } from "../types";
+import type { LoadedJob, LoadedMessage, LoadedPurposeSpend, LoadedRunEvent, LoadedSession } from "../types";
 
 export function mapJob(job: {
   id: string;
@@ -62,6 +62,14 @@ export function mapRunEvent(event: {
     createdAt: event.createdAt,
     sessionId: event.run.sessionId,
   };
+}
+
+export function mapPurposeSpend(row: {
+  purpose: string | null;
+  _sum: { credits: bigint | null };
+  _count: number;
+}): LoadedPurposeSpend {
+  return { purpose: row.purpose, credits: Number(row._sum.credits ?? 0n), calls: row._count };
 }
 
 function isSessionJobStale(

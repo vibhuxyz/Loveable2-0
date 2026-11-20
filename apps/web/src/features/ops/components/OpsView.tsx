@@ -30,7 +30,7 @@ export function OpsView() {
             <HealthPills probes={data.health} />
             <MetricGrid metrics={data.metrics} />
             <LatencyChart bars={data.bars} />
-            <SideCards totalErrors={data.errors.total} groups={data.errors.groups} cost={data.cost} />
+            <SideCards totalErrors={data.errors.total} groups={data.errors.groups} cost={data.cost} spendByPurpose={data.spendByPurpose} />
             <SessionsTable rows={data.sessions} />
             <TurnsTable rows={data.turns} />
             <EventsTable rows={data.events} />

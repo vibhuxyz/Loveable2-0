@@ -6,6 +6,7 @@ export function emptyLoadedOps(): LoadedOps {
     sessions: [],
     messages: [],
     runEvents: [],
+    spendByPurpose: [],
     aggregates: {
       jobCount: 0,
       turnCount: 0,

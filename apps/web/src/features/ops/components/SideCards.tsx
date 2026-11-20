@@ -1,14 +1,17 @@
-import type { OpsCost, OpsErrorGroup } from "@repo/contracts";
+import type { OpsCost, OpsErrorGroup, OpsPurposeSpend } from "@repo/contracts";
 import { formatUsd } from "@/shared/lib/formatters";
+import { SpendByPurposeCard } from "./SpendByPurposeCard";
 
 export function SideCards({
   totalErrors,
   groups,
   cost,
+  spendByPurpose,
 }: {
   totalErrors: number;
   groups: readonly OpsErrorGroup[];
   cost: OpsCost;
+  spendByPurpose: readonly OpsPurposeSpend[];
 }) {
   return (
     <div className="mt-8 grid gap-3 lg:grid-cols-2">
@@ -34,6 +37,7 @@ export function SideCards({
           Tokens in {cost.tokenIn.toLocaleString()} · out {cost.tokenOut.toLocaleString()}
         </p>
       </article>
+      <SpendByPurposeCard rows={spendByPurpose} />
     </div>
   );
 }

@@ -162,6 +162,7 @@ export {
   OpsMetricSchema,
   OpsMetricToneSchema,
   OpsOverviewSchema,
+  OpsPurposeSpendSchema,
   OpsSessionRowSchema,
   OpsTurnRowSchema,
   type OpsBar,
@@ -172,6 +173,7 @@ export {
   type OpsHealthStatus,
   type OpsMetric,
   type OpsOverview,
+  type OpsPurposeSpend,
   type OpsSessionRow,
   type OpsTurnRow,
 } from "./ops.schema";

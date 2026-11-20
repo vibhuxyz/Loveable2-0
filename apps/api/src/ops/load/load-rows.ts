@@ -1,14 +1,15 @@
 import { MAX_TABLE_ROWS } from "../constants";
 import type { LoadedOps } from "../types";
-import { mapJob, mapMessage, mapRunEvent, mapSession } from "./mappers";
-import { loadCounts, loadJobs, loadMessages, loadRunEvents, loadSessions } from "./queries";
+import { mapJob, mapMessage, mapPurposeSpend, mapRunEvent, mapSession } from "./mappers";
+import { loadCounts, loadJobs, loadMessages, loadRunEvents, loadSessions, loadSpendByPurpose } from "./queries";
 
 export async function loadOpsRows(userId: string, now: Date): Promise<LoadedOps> {
-  const [counts, jobs, sessions, runEvents] = await Promise.all([
+  const [counts, jobs, sessions, runEvents, spend] = await Promise.all([
     loadCounts(userId),
     loadJobs(userId),
     loadSessions(userId),
     loadRunEvents(userId),
+    loadSpendByPurpose(userId),
   ]);
   const [jobCount, turnCount, activeJobs, billing, tokens] = counts;
   const sessionIds = uniqueIds([
@@ -21,6 +22,7 @@ export async function loadOpsRows(userId: string, now: Date): Promise<LoadedOps>
     sessions: sessions.map((session) => mapSession(session, now)),
     messages: messages.map(mapMessage),
     runEvents: runEvents.map(mapRunEvent),
+    spendByPurpose: spend.map(mapPurposeSpend),
     aggregates: {
       jobCount,
       turnCount,

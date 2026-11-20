@@ -2,6 +2,7 @@ import type { OpsHealthProbe, OpsOverview } from "@repo/contracts";
 import { buildErrorGroups } from "./errors";
 import { buildEventRows } from "./events";
 import { buildMetrics } from "./metrics";
+import { buildSpendByPurpose } from "./spend";
 import { buildBars, buildSessionRows, buildTurnRows } from "./tables";
 import { durationMs, firstReplyMs, groupMessages } from "./timing";
 import type { LoadedOps } from "../types";
@@ -39,6 +40,7 @@ export function assembleOverview(
       tokenOut: loaded.aggregates.tokenOut,
       jobCount: loaded.aggregates.jobCount,
     },
+    spendByPurpose: buildSpendByPurpose(loaded.spendByPurpose),
     sessions: buildSessionRows(loaded.sessions),
     turns: buildTurnRows(loaded.jobs, messagesBySession, now),
     events: buildEventRows(loaded.jobs, loaded.messages, loaded.runEvents),
