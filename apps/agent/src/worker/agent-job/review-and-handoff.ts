@@ -1,0 +1,49 @@
+import type { Message as CoreMessage } from "@repo/agent-core";
+import type { VerificationResult } from "@repo/contracts";
+import { runHandoffAgent } from "../handoff-agent";
+import { reviewAfterVerification } from "../testing-agent";
+import type { TurnEnv } from "./types";
+
+export interface ReviewInput {
+  readonly verifyResults: VerificationResult[];
+  readonly messages: CoreMessage[];
+  readonly memorySection: string;
+}
+
+export async function reviewAndHandoff(env: TurnEnv, input: ReviewInput): Promise<void> {
+  const { context, provider, plan, effort, requestedModel, runtime, emit, signal } = env;
+  const { job, session, userId, worktreeDir, persist } = context;
+  const review = await reviewAfterVerification({
+    projectId: job.projectId,
+    sessionId: session.id,
+    userId,
+    worktreeDir,
+    verifyResults: input.verifyResults,
+    sessionModel: requestedModel,
+    plan,
+    effort,
+    ...(provider ? { provider } : {}),
+    runtime,
+    emit,
+    signal,
+    persist,
+    messages: input.messages,
+    jobId: job.id,
+  });
+  if (!review.passed) return;
+  await runHandoffAgent({
+    sessionId: session.id,
+    sessionModel: requestedModel,
+    plan,
+    effort,
+    worktreeDir,
+    memory: input.memorySection,
+    verifyResults: input.verifyResults,
+    testingNotes: review.notes,
+    ...(provider ? { provider } : {}),
+    runtime,
+    emit,
+    signal,
+    persist,
+  });
+}

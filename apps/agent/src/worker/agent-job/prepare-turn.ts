@@ -1,0 +1,46 @@
+import { buildSystemPrompt, formatProjectMemory, type Message as CoreMessage } from "@repo/agent-core";
+import { applyTheme, chosenThemeFromRows } from "@repo/blueprint";
+import { loadProjectMemoryRows } from "@repo/db";
+import { createLogger } from "@repo/logger";
+import { SandboxRuntime, type Sandbox } from "@repo/sandbox";
+import { restoreWorkspace } from "../../recovery";
+import { withSelectionApplied } from "../apply-selection";
+import { historyMessages } from "../history";
+import { HostMirrorRuntime } from "../host-mirror-runtime";
+import { keepPlatformEnvOutOfWorkspace } from "../keep-platform-env-out";
+import type { JobContext } from "./types";
+
+const log = createLogger("agent-job");
+
+export interface PreparedTurn {
+  readonly runtime: HostMirrorRuntime;
+  readonly chosenTheme: ReturnType<typeof chosenThemeFromRows>;
+  readonly effectiveRows: Awaited<ReturnType<typeof withSelectionApplied>>;
+  readonly memorySection: string;
+  readonly messages: CoreMessage[];
+}
+
+export async function prepareTurn(context: JobContext, sandbox: Sandbox): Promise<PreparedTurn> {
+  const { job, session, worktreeSessionId, worktreeDir, priorRows } = context;
+  if (job.retryCount > 0) {
+    const restored = await restoreWorkspace(sandbox, { remoteUrl: process.env.CHECKPOINT_REMOTE_URL });
+    log.info("recovered requeued job", { jobId: job.id, sessionId: session.id, outcome: restored });
+  }
+  const runtime = new HostMirrorRuntime(new SandboxRuntime(sandbox), job.projectId, worktreeSessionId);
+  await keepPlatformEnvOutOfWorkspace({ projectId: job.projectId, worktreeSessionId });
+  const chosenTheme = chosenThemeFromRows(priorRows);
+  if (chosenTheme) {
+    const themed = await applyTheme(runtime, chosenTheme);
+    log.info("applied chosen theme", { sessionId: session.id, theme: chosenTheme.id, written: themed });
+  }
+  const [effectiveRows, memoryRows] = await Promise.all([
+    withSelectionApplied(priorRows, worktreeDir),
+    loadProjectMemoryRows(job.projectId),
+  ]);
+  const memorySection = formatProjectMemory(memoryRows);
+  log.info("project memory assembled", { sessionId: session.id, memoryBytes: Buffer.byteLength(memorySection, "utf8") });
+  const systemPrompt = await buildSystemPrompt(runtime, { memorySection });
+  const systemMessage: CoreMessage = { role: "user", type: "text", content: systemPrompt };
+  const messages: CoreMessage[] = [systemMessage, ...historyMessages(effectiveRows)];
+  return { runtime, chosenTheme, effectiveRows, memorySection, messages };
+}
