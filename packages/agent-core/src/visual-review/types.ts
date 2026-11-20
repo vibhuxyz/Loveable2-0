@@ -1,3 +1,4 @@
+import type { UsageMeter } from "../providers/metered";
 import type { Provider } from "../providers/types";
 import type { VisualReview } from "./schema";
 
@@ -15,6 +16,7 @@ export interface ReviewOptions {
   readonly provider?: Provider;
   readonly model?: string;
   readonly signal?: AbortSignal;
+  readonly meter?: UsageMeter;
 }
 
 export type ReviewResult =

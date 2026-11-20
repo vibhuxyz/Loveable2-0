@@ -1,5 +1,6 @@
 import { describe, expect, it } from "bun:test";
 import { FakeProvider } from "../src/providers/fake";
+import type { MeteredUsage } from "../src/providers/metered";
 import { reviewScreenshots, type ReviewShot } from "../src/visual-review";
 
 const VALID = JSON.stringify({
@@ -56,5 +57,22 @@ describe("reviewScreenshots", () => {
   it("turns a provider failure into a reason instead of throwing", async () => {
     const result = await reviewScreenshots({ shots: shots(1), provider: new FakeProvider([]) });
     expect(result).toEqual({ ok: false, reason: "Visual review unavailable: FakeProvider: script exhausted" });
+  });
+
+  it("charges every model call it makes through the meter, including the repair retry", async () => {
+    const charges: MeteredUsage[] = [];
+    const usage = { inputTokens: 100, outputTokens: 50 };
+    const provider = new FakeProvider([
+      { kind: "text", text: "not json", usage },
+      { kind: "text", text: VALID, usage },
+    ]);
+    const result = await reviewScreenshots({ shots: shots(1), provider, meter: { charge: async (entry) => void charges.push(entry) } });
+    expect(result.ok).toBe(true);
+    expect(charges).toHaveLength(2);
+  });
+
+  it("charges nothing when no meter is given", async () => {
+    const result = await reviewScreenshots({ shots: shots(1), provider: new FakeProvider([{ kind: "text", text: VALID, usage: { inputTokens: 1, outputTokens: 1 } }]) });
+    expect(result.ok).toBe(true);
   });
 });

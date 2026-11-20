@@ -1,5 +1,6 @@
 import type { Attachment } from "@repo/contracts";
 import { extractJsonFromReply } from "../multimodal/parse-json";
+import { createMeteredProvider } from "../providers/metered";
 import { costUsd } from "../providers/pricing";
 import { OpenAiProvider } from "../providers/openai";
 import type { Provider } from "../providers/types";
@@ -88,7 +89,8 @@ export async function reviewScreenshots(options: ReviewOptions): Promise<ReviewR
   if (loaded.reviewed.length === 0) return { ok: false, reason: "Every screenshot was over the size limit" };
   const signal = options.signal ?? AbortSignal.timeout(REVIEW_TIMEOUT_MS);
   try {
-    const provider = options.provider ?? new OpenAiProvider({ model: options.model ?? VISUAL_REVIEW_MODEL });
+    const baseProvider = options.provider ?? new OpenAiProvider({ model: options.model ?? VISUAL_REVIEW_MODEL });
+    const provider = options.meter ? createMeteredProvider(baseProvider, options.meter) : baseProvider;
     return await runReview(provider, loaded, signal);
   } catch (error) {
     if (!(error instanceof Error)) throw error;

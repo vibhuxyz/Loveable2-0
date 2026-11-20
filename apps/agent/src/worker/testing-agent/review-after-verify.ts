@@ -29,7 +29,7 @@ async function loadBrowser(input: ReviewInput): Promise<BrowserBundle> {
   if (!(input.browserEnabled ?? isBrowserCheckEnabled())) return { check: undefined, issues: [] };
   const params = { projectId: input.projectId, sessionId: input.sessionId, worktreeDir: input.worktreeDir, persist: input.persist };
   const check = await runBrowserCheckStep(params);
-  return { check, issues: await reviewNewPages({ check, ...params }) };
+  return { check, issues: await reviewNewPages({ check, ...params, emit: input.emit }) };
 }
 
 function summaryNotes(review: TestingReview | undefined, measured: readonly string[]): string {

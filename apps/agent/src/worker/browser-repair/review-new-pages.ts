@@ -1,8 +1,9 @@
 import path from "node:path";
-import { reviewScreenshots, type VisualIssue } from "@repo/agent-core";
+import { reviewScreenshots, type AgentEventSink, type VisualIssue } from "@repo/agent-core";
 import type { BrowserCheckResult } from "@repo/browser";
 import { createLogger } from "@repo/logger";
 import { sessionBrowserReportPath } from "@repo/workspace";
+import { createJobMeter } from "../job-wallet";
 import type { PersistFields } from "../persist";
 import { readShots, type ShotFile } from "./read-shots";
 
@@ -15,6 +16,7 @@ export interface ReviewNewPagesParams {
   readonly projectId: string;
   readonly sessionId: string;
   readonly persist: (fields: PersistFields) => Promise<unknown>;
+  readonly emit: AgentEventSink;
 }
 
 export function isVisualReviewEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
@@ -32,13 +34,13 @@ export function shotsToReview(check: BrowserCheckResult, outputDir: string): Sho
 }
 
 export async function reviewNewPages(params: ReviewNewPagesParams): Promise<VisualIssue[]> {
-  const { check, projectId, sessionId, persist } = params;
+  const { check, projectId, sessionId, persist, emit } = params;
   if (!check || !isVisualReviewEnabled()) return [];
   const files = shotsToReview(check, sessionBrowserReportPath(projectId, sessionId));
   if (files.length === 0) return [];
   const { shots, skipped: oversized } = await readShots(files);
   if (oversized.length > 0) log.warn("screenshots too large to review", { sessionId, oversized });
-  const result = await reviewScreenshots({ shots });
+  const result = await reviewScreenshots({ shots, meter: createJobMeter({ emit, sessionId, purpose: "visual_review" }) });
   if (!result.ok) {
     log.warn("visual review skipped", { sessionId, reason: result.reason });
     await persist({ role: "assistant", type: "text", content: `⚠️ Visual review not run: ${result.reason}` });
