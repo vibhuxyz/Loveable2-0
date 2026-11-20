@@ -1,10 +1,10 @@
-import { useAuthStore } from "@/stores/authStore";
+import { useBalance } from "@/features/billing/hooks/useCredits";
 import { useBillingModalStore } from "@/features/billing/store/billingModalStore";
 import { CreditsBadge } from "@/features/billing/components/CreditsBadge";
 import { ProjectList } from "./ProjectList";
 
 export function ProjectsDashboard() {
-  const user = useAuthStore((s) => s.user)!;
+  const balance = useBalance();
   const openAddCredits = useBillingModalStore((s) => s.openAddCredits);
 
   return (
@@ -17,7 +17,7 @@ export function ProjectsDashboard() {
               One sentence in, a running app out. Pick up where you left off.
             </p>
           </div>
-          <CreditsBadge credits={user.credits ?? 0} onClick={openAddCredits} />
+          <CreditsBadge credits={balance} onClick={openAddCredits} />
         </div>
 
         <ProjectList />

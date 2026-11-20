@@ -1,7 +1,11 @@
-import { PlanIdSchema, creditsToUsd, usdToCredits } from "@repo/contracts";
+import { MAX_TOP_UP_USD, PlanIdSchema, usdToCredits } from "@repo/contracts";
 import { z } from "zod";
+import { formatCredits } from "@/shared/lib/formatters";
 
-export const creditsResponseSchema = z.object({ credits: z.number() });
+export const creditsResponseSchema = z.object({
+  credits: z.number(),
+  spendableCredits: z.number().optional(),
+});
 
 export const addCreditsResponseSchema = z.object({
   ok: z.boolean(),
@@ -20,7 +24,8 @@ export const customAmountFormSchema = z.object({
     .refine(
       (v) => !Number.isNaN(Number(v)) && Number(v) > 0,
       "Enter a positive dollar amount (e.g. 10)",
-    ),
+    )
+    .refine((v) => Number(v) <= MAX_TOP_UP_USD, `The most you can add at once is $${MAX_TOP_UP_USD.toLocaleString()}`),
 });
 export type CustomAmountForm = z.infer<typeof customAmountFormSchema>;
 
@@ -35,12 +40,13 @@ export interface CreditPackage {
   badge: string | null;
 }
 
+const MIN_DISPLAYABLE_CREDITS = 10_000;
+
 export function formatCreditsToDollars(credits: number): string {
-  const dollars = creditsToUsd(credits);
-  if (credits > 0 && dollars < 0.01) {
+  if (credits > 0 && credits < MIN_DISPLAYABLE_CREDITS) {
     return "< $0.01";
   }
-  return `$${dollars.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  return formatCredits(credits);
 }
 
 export const CREDIT_PACKAGES: CreditPackage[] = [

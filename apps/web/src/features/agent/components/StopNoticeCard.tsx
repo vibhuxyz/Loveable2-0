@@ -1,3 +1,4 @@
+import { isBalanceTooLow } from "@repo/contracts";
 import type { StopNotice } from "../schemas/agentSchemas";
 import { Button } from "@/shared/components/ui/Button";
 import {
@@ -18,7 +19,7 @@ export function StopNoticeCard({
   onResume: () => void;
   onAddCredits: () => void;
 }) {
-  const canAddCredits = notice.reason === "outOfCredits" && userCredits <= 0;
+  const canAddCredits = notice.reason === "outOfCredits" && isBalanceTooLow(userCredits);
 
   return (
     <div

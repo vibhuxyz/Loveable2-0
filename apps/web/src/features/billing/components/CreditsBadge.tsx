@@ -1,7 +1,6 @@
 import { CREDITS_PER_USD } from "@repo/contracts";
 import { Coins } from "lucide-react";
 import { cn } from "@/shared/lib/cn";
-import { useCredits } from "../hooks/useAddCredits";
 import { formatCreditsToDollars } from "../schemas/billingSchemas";
 
 export function CreditsBadge({
@@ -13,10 +12,6 @@ export function CreditsBadge({
   onClick?: () => void;
   className?: string;
 }) {
-  // Keeps the auth-store balance (this prop, and generation gating) on the
-  // server value after a top-up or a failed attempt.
-  useCredits();
-
   const tone =
     credits <= 0
       ? "border-danger/40 bg-danger/10 text-danger hover:bg-danger/20"

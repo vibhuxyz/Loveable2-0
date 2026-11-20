@@ -1,4 +1,6 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { useAuthStore } from "@/stores/authStore";
+import { setBalance, useBalance } from "@/features/billing/hooks/useCredits";
 import { useBillingModalStore } from "@/features/billing/store/billingModalStore";
 import { useProject } from "@/features/projects/hooks/useProject";
 import { useSession } from "@/features/agent/hooks/useSession";
@@ -33,18 +35,18 @@ export function ProjectWorkspace({
   const { data: project } = useProject(projectId);
   const { data: session } = useSession(projectId);
   const user = useAuthStore((s) => s.user);
-  const updateCredits = useAuthStore((s) => s.updateCredits);
+  const queryClient = useQueryClient();
   const activeTab = useWorkspaceStore((s) => s.activeTab);
   const openAddCredits = useBillingModalStore((s) => s.openAddCredits);
   const openUpgrade = useBillingModalStore((s) => s.openUpgrade);
   const newChat = useNewChat(projectId);
 
   useConversationStream(session?.id, session?.status, (usage) => {
-    if (usage.creditsRemaining !== undefined) updateCredits(usage.creditsRemaining);
+    if (usage.creditsRemaining !== undefined) setBalance(queryClient, usage.creditsRemaining);
   });
 
   const touched = useTouchedFiles();
-  const userCredits = user?.credits ?? 0;
+  const userCredits = useBalance();
 
   const rightPane = () => {
     switch (activeTab) {

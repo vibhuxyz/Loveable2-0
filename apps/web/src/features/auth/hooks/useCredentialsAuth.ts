@@ -1,10 +1,13 @@
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { setBalance } from "@/features/billing/hooks/useCredits";
 import { setToken } from "@/shared/lib/httpClient";
 import { useAuthStore } from "@/stores/authStore";
 import { authApi } from "../api/authApi";
+import { toSessionUser } from "../schemas/authSchemas";
 
 export function useCredentialsAuth(mode: "login" | "register") {
   const setUser = useAuthStore((s) => s.setUser);
+  const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: ({ email, password }: { email: string; password: string }) =>
@@ -13,7 +16,8 @@ export function useCredentialsAuth(mode: "login" | "register") {
         : authApi.register(email, password),
     onSuccess: (result) => {
       setToken(result.token);
-      setUser(result.user);
+      setBalance(queryClient, result.user.credits);
+      setUser(toSessionUser(result.user));
     },
   });
 }

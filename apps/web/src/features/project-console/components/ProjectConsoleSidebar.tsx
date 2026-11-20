@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/shared/lib/cn";
 import { useAuthStore } from "@/stores/authStore";
+import { useBalance } from "@/features/billing/hooks/useCredits";
 import { useProjects } from "@/features/projects/hooks/useProjects";
 import { formatCreditsToDollars } from "@/features/billing/schemas/billingSchemas";
 
@@ -62,7 +63,7 @@ export function ProjectConsoleSidebar({
   const [isProjectsOpen, setIsProjectsOpen] = useState(false);
   const user = useAuthStore((s) => s.user);
   const plan = user?.plan ?? "FREE";
-  const credits = user?.credits ?? 0;
+  const credits = useBalance();
   const { data: projects = [] } = useProjects();
 
   return (

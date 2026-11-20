@@ -1,9 +1,12 @@
 import { useEffect } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { Outlet } from "@tanstack/react-router";
 import { useAuthStore } from "@/stores/authStore";
 import { getToken } from "@/shared/lib/httpClient";
 import { authApi } from "@/features/auth/api/authApi";
 import { AuthScreen } from "@/features/auth/components/AuthScreen";
+import { toSessionUser } from "@/features/auth/schemas/authSchemas";
+import { setBalance } from "@/features/billing/hooks/useCredits";
 import { ErrorBoundary } from "@/shared/components/ErrorBoundary";
 import { Toaster } from "@/shared/components/toast";
 
@@ -13,6 +16,7 @@ export function RootLayout() {
   const setUser = useAuthStore((s) => s.setUser);
   const setChecking = useAuthStore((s) => s.setChecking);
   const signOut = useAuthStore((s) => s.signOut);
+  const queryClient = useQueryClient();
 
   useEffect(() => {
     if (!getToken()) {
@@ -21,10 +25,13 @@ export function RootLayout() {
     }
     authApi
       .me()
-      .then(setUser)
+      .then((user) => {
+        setBalance(queryClient, user.credits);
+        setUser(toSessionUser(user));
+      })
       .catch(() => signOut())
       .finally(() => setChecking(false));
-  }, [setUser, setChecking, signOut]);
+  }, [queryClient, setUser, setChecking, signOut]);
 
   // Any 401 from any call drops us back to the login screen, so an expired
   // token cannot leave the UI stuck on a page that will never load.

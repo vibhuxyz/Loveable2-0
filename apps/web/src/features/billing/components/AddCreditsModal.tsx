@@ -1,29 +1,28 @@
 import { useState, useEffect, useCallback } from "react";
 import { Coins, Check, AlertCircle, X, Crown, Sparkles } from "lucide-react";
-import { useAddCredits, useCredits } from "../hooks/useAddCredits";
+import { useAddCredits } from "../hooks/useAddCredits";
+import { useCredits } from "../hooks/useCredits";
 import { CREDIT_PACKAGES, formatCreditsToDollars } from "../schemas/billingSchemas";
 import { useBillingModalStore } from "../store/billingModalStore";
 import { CreditPackageRow } from "./CreditPackageRow";
 import { CustomAmountForm } from "./CustomAmountForm";
 
+const SUCCESS_CLOSE_DELAY_MS = 900;
+
 export function AddCreditsModal({
   isOpen,
   currentCredits,
   onClose,
-  onSuccess,
   onOpenUpgrade,
 }: {
   isOpen: boolean;
   currentCredits: number;
   onClose: () => void;
-  onSuccess: (newCredits: number) => void;
   onOpenUpgrade?: () => void;
 }) {
   const addCredits = useAddCredits();
   const creditsQuery = useCredits();
   const openSpecialOffer = useBillingModalStore((s) => s.openSpecialOffer);
-  // Prefer the refetch over the prop so an in-flight top-up or a failed
-  // generation cannot leave this dialog on a stale balance.
   const balance = creditsQuery.data?.credits ?? currentCredits;
 
   const [loadingId, setLoadingId] = useState<string | null>(null);
@@ -48,20 +47,19 @@ export function AddCreditsModal({
 
   if (!isOpen) return null;
 
-  const submit = async (amount: number, id: string) => {
+  const submit = (amount: number, id: string) => {
     setLoadingId(id);
-    try {
-      const res = await addCredits.mutateAsync(amount);
-      setSuccessMessage(`Successfully added +${formatCreditsToDollars(amount)} balance!`);
-      onSuccess(res.credits);
-      setTimeout(() => {
-        setSuccessMessage(null);
-        handleClose();
-        openSpecialOffer();
-      }, 900);
-    } finally {
-      setLoadingId(null);
-    }
+    addCredits.mutate(amount, {
+      onSuccess: () => {
+        setSuccessMessage(`Successfully added +${formatCreditsToDollars(amount)} balance!`);
+        setTimeout(() => {
+          setSuccessMessage(null);
+          handleClose();
+          openSpecialOffer();
+        }, SUCCESS_CLOSE_DELAY_MS);
+      },
+      onSettled: () => setLoadingId(null),
+    });
   };
 
   return (

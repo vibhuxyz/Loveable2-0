@@ -1,10 +1,12 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { Check, Gift, X } from "lucide-react";
 import { useAuthStore } from "@/stores/authStore";
 import { SpecialOfferTicket } from "./SpecialOfferTicket";
 import { PricingProCard } from "./PricingProCard";
 import { PricingMaxCard } from "./PricingMaxCard";
 import { billingApi } from "../api/billingApi";
+import { setBalance } from "../hooks/useCredits";
 import { useOfferCountdown } from "../hooks/useOfferCountdown";
 
 export function UpgradeModal({
@@ -17,7 +19,8 @@ export function UpgradeModal({
   onOpenAddCredits?: () => void;
 }) {
   const setPlan = useAuthStore((s) => s.setPlan);
-  const updateCredits = useAuthStore((s) => s.updateCredits);
+  const queryClient = useQueryClient();
+  const upgradeKey = useRef<string | null>(null);
 
   const [loadingTier, setLoadingTier] = useState<"pro" | "max" | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
@@ -53,9 +56,11 @@ export function UpgradeModal({
     setErrorMessage(null);
     const creditsUsd = tier === "pro" ? proCredits : maxCredits;
     try {
-      const result = await billingApi.upgradePlan({ plan: tier === "pro" ? "PRO" : "MAX", creditsUsd });
+      upgradeKey.current ??= crypto.randomUUID();
+      const result = await billingApi.upgradePlan({ plan: tier === "pro" ? "PRO" : "MAX", creditsUsd }, upgradeKey.current);
       setPlan(result.plan);
-      updateCredits(result.credits);
+      setBalance(queryClient, result.credits);
+      upgradeKey.current = null;
       setSuccessMessage(`🎉 Upgraded to Appwright ${result.plan}! +$${creditsUsd}.00 building balance added.`);
       setTimeout(handleClose, 1400);
     } catch (error) {

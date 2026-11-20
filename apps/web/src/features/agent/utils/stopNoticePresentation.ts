@@ -1,4 +1,5 @@
-import { AGENT_LOOP_LIMITS, creditsToUsd } from "@repo/contracts";
+import { AGENT_LOOP_LIMITS, isBalanceTooLow } from "@repo/contracts";
+import { formatCredits } from "@/shared/lib/formatters";
 import type { StopNotice } from "../schemas/agentSchemas";
 
 const VERIFICATION_DETAIL = /verification/i;
@@ -14,6 +15,10 @@ export function stopNoticeIcon(reason: string): string {
       return "🪙";
     case "budgetExceeded":
       return "⚠️";
+    case "providerOutOfCredit":
+      return "🛠️";
+    case "balanceReserved":
+      return "⏳";
     case "cancelled":
       return "⏹";
     case "fatalError":
@@ -29,6 +34,8 @@ export function stopNoticeBannerClass(reason: string): string {
     case "fatalError":
       return "border-danger/30 bg-danger/10 text-danger";
     case "budgetExceeded":
+    case "providerOutOfCredit":
+    case "balanceReserved":
       return "border-warning/30 bg-warning/10 text-warning";
     case "cancelled":
       return "border-border-soft bg-surface-2 text-foreground-secondary";
@@ -43,6 +50,8 @@ export function stopNoticeCardClass(reason: string): string {
     case "fatalError":
       return "border-danger/40 bg-danger/10 text-danger";
     case "budgetExceeded":
+    case "providerOutOfCredit":
+    case "balanceReserved":
       return "border-warning/40 bg-warning/10 text-warning";
     case "cancelled":
       return "border-border bg-surface-2 text-foreground-secondary";
@@ -54,9 +63,13 @@ export function stopNoticeCardClass(reason: string): string {
 export function stopNoticeShortLabel(notice: StopNotice, userCredits: number): string {
   switch (notice.reason) {
     case "outOfCredits":
-      return `Paused: Out of Balance ($${creditsToUsd(userCredits).toFixed(2)} remaining)`;
+      return `Paused: Out of Balance (${formatCredits(userCredits)} remaining)`;
     case "budgetExceeded":
       return "Paused: Run spending limit reached";
+    case "providerOutOfCredit":
+      return "Paused: AI provider out of capacity (your balance is unaffected)";
+    case "balanceReserved":
+      return "Not started: your balance is reserved by another run";
     case "cancelled":
       return "Stopped by user";
     case "maxIterations":
@@ -74,6 +87,10 @@ export function stopNoticeTitle(notice: StopNotice): string {
       return "Run Paused: Out of Balance";
     case "budgetExceeded":
       return "Run Paused: Spending Limit Reached";
+    case "providerOutOfCredit":
+      return "Run Paused: AI Provider Out of Capacity";
+    case "balanceReserved":
+      return "Run Not Started: Balance Reserved";
     case "cancelled":
       return "Run Cancelled: Stopped by User";
     case "maxIterations":
@@ -88,11 +105,15 @@ export function stopNoticeTitle(notice: StopNotice): string {
 export function stopNoticeDescription(notice: StopNotice, userCredits: number): string {
   switch (notice.reason) {
     case "outOfCredits":
-      return userCredits <= 0
-        ? "You have used your $10.00 free credit balance. Top up your balance in dollars or upgrade to Pro to continue building."
-        : `You have $${creditsToUsd(userCredits).toFixed(2)} balance available. Click Continue Building to proceed.`;
+      return isBalanceTooLow(userCredits)
+        ? `Your balance is ${formatCredits(userCredits)}, too low to continue a build. Add credits to continue.`
+        : `You have ${formatCredits(userCredits)} balance available. Click Continue Building to proceed.`;
     case "budgetExceeded":
-      return "The AI stopped because the token budget limit was reached. Click below to continue building.";
+      return "This run reached its spending limit. Your balance is unaffected. Click below to continue building.";
+    case "providerOutOfCredit":
+      return "Our AI provider is out of capacity on our side. Your balance is unaffected and no task was marked failed. Click below to try again.";
+    case "balanceReserved":
+      return "Another run on your account is holding your balance. Wait for it to finish or stop it, then click below.";
     case "cancelled":
       return "Execution was stopped. Click below to resume where the AI left off.";
     default:

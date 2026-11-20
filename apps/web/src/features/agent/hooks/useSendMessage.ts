@@ -1,6 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 import { agentApi, type SendMessagePayload } from "../api/agentApi";
+import { apiErrorCode } from "@/shared/lib/api-error";
 import { agentStore } from "../store/agentStore";
 
 export type OutgoingMessage = SendMessagePayload;
@@ -15,9 +16,12 @@ export function useSendMessage(sessionId: string | undefined) {
     },
     onError: (err: Error) => {
       agentStore.getState().setRunning(false);
-      if (err.message.toLowerCase().includes("credit")) {
-        agentStore.getState()
-          .setStopNotice({ reason: "outOfCredits", detail: err.message });
+      const code = apiErrorCode(err);
+      if (code === "OUT_OF_CREDITS") {
+        agentStore.getState().setStopNotice({ reason: "outOfCredits", detail: err.message });
+      }
+      if (code === "PROVIDER_UNAVAILABLE") {
+        agentStore.getState().setStopNotice({ reason: "providerOutOfCredit", detail: err.message });
       }
     },
   });

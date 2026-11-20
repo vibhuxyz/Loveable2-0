@@ -10,7 +10,7 @@ import { ProjectConsoleBottomGrid } from "./ProjectConsoleBottomGrid";
 import { useBillingModalStore } from "@/features/billing/store/billingModalStore";
 import { UpgradeModal } from "@/features/billing/components/UpgradeModal";
 import { AddCreditsModal } from "@/features/billing/components/AddCreditsModal";
-import { useAuthStore } from "@/stores/authStore";
+import { useBalance } from "@/features/billing/hooks/useCredits";
 import { useProjectConsoleOverview } from "../hooks/useProjectConsoleOverview";
 import {
   useConnectVercel,
@@ -32,9 +32,7 @@ export function ProjectConsoleView({
   const [activeTab, setActiveTab] = useState("overview");
   const [searchQuery, setSearchQuery] = useState("");
 
-  const user = useAuthStore((s) => s.user);
-  const credits = user?.credits ?? 0;
-  const updateCredits = useAuthStore((s) => s.updateCredits);
+  const credits = useBalance();
 
   const {
     isAddCreditsOpen,
@@ -165,7 +163,6 @@ export function ProjectConsoleView({
         isOpen={isAddCreditsOpen}
         currentCredits={credits}
         onClose={closeAddCredits}
-        onSuccess={updateCredits}
         onOpenUpgrade={openUpgrade}
       />
     </div>

@@ -9,10 +9,12 @@ import {
 export const billingApi = {
   getCredits: () =>
     httpClient.get("/user/credits").then(creditsResponseSchema.parse),
-  addCredits: (amount: number) =>
+  addCredits: (amount: number, idempotencyKey: string) =>
     httpClient
-      .post("/user/credits/add", { amount })
+      .post("/user/credits/add", { amount }, undefined, { "Idempotency-Key": idempotencyKey })
       .then(addCreditsResponseSchema.parse),
-  upgradePlan: (request: UpgradePlanRequest) =>
-    httpClient.post("/user/plan", request).then(upgradePlanResponseSchema.parse),
+  upgradePlan: (request: UpgradePlanRequest, idempotencyKey: string) =>
+    httpClient
+      .post("/user/plan", request, undefined, { "Idempotency-Key": idempotencyKey })
+      .then(upgradePlanResponseSchema.parse),
 };

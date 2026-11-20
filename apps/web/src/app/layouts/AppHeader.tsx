@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { Plus, Search } from "lucide-react";
 import { useAuthStore } from "@/stores/authStore";
 import { CreditsBadge } from "@/features/billing/components/CreditsBadge";
+import { useBalance } from "@/features/billing/hooks/useCredits";
 import { UpgradeButton } from "@/features/billing/components/UpgradeButton";
 import { AddCreditsModal } from "@/features/billing/components/AddCreditsModal";
 import { UpgradeModal } from "@/features/billing/components/UpgradeModal";
@@ -48,8 +49,7 @@ export function AppHeader({
   onUpgrade?: () => void;
 }) {
   const user = useAuthStore((s) => s.user);
-  const updateCredits = useAuthStore((s) => s.updateCredits);
-  const credits = user?.credits ?? 0;
+  const credits = useBalance();
   const isUpgraded = user != null && user.plan !== "FREE";
 
   const {
@@ -150,7 +150,6 @@ export function AppHeader({
         isOpen={isAddCreditsOpen}
         currentCredits={credits}
         onClose={closeAddCredits}
-        onSuccess={updateCredits}
         onOpenUpgrade={openUpgrade}
       />
 
@@ -163,10 +162,7 @@ export function AppHeader({
       <SpecialOfferModal
         isOpen={isSpecialOfferOpen}
         onClose={closeSpecialOffer}
-        onClaim={() => {
-          updateCredits(credits + 50000);
-          closeSpecialOffer();
-        }}
+        onClaim={closeSpecialOffer}
       />
     </>
   );

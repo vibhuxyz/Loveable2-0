@@ -9,6 +9,12 @@ export const userSchema = z.object({
 });
 export type User = z.infer<typeof userSchema>;
 
+export type SessionUser = Omit<User, "credits">;
+
+export function toSessionUser(user: User): SessionUser {
+  return { id: user.id, email: user.email, plan: user.plan };
+}
+
 export const authResponseSchema = z.object({
   token: z.string(),
   user: userSchema,

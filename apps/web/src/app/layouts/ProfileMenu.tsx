@@ -1,12 +1,15 @@
 import { useState, useRef, useEffect } from "react";
 import { LogOut, Crown, Coins, ChevronDown } from "lucide-react";
 import { useAuthStore } from "@/stores/authStore";
+import { useBalance } from "@/features/billing/hooks/useCredits";
+import { formatCredits } from "@/shared/lib/formatters";
 
 export function ProfileMenu({ onAddCredits }: { onAddCredits?: () => void }) {
   const [open, setOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const user = useAuthStore((s) => s.user);
   const signOut = useAuthStore((s) => s.signOut);
+  const balance = useBalance();
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -79,7 +82,7 @@ export function ProfileMenu({ onAddCredits }: { onAddCredits?: () => void }) {
             <div className="mt-2 flex items-center justify-between rounded-md bg-surface-2 px-2 py-1 text-[11px]">
               <span className="text-muted">Credits balance:</span>
               <span className="font-mono font-semibold text-foreground">
-                {(user?.credits ?? 0).toLocaleString()}
+                {formatCredits(balance)}
               </span>
             </div>
           </div>

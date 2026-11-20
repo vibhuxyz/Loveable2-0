@@ -1,3 +1,5 @@
+import { creditsToUsd } from "@repo/contracts";
+
 const dateTimeFormatter = new Intl.DateTimeFormat(undefined, {
   dateStyle: "medium",
   timeStyle: "short",
@@ -16,6 +18,13 @@ const usdFormatter = new Intl.NumberFormat(undefined, {
   maximumFractionDigits: 2,
 });
 
+const usdPreciseFormatter = new Intl.NumberFormat(undefined, {
+  style: "currency",
+  currency: "USD",
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 4,
+});
+
 export function formatDateTime(isoTimestamp: string): string {
   return dateTimeFormatter.format(new Date(isoTimestamp));
 }
@@ -26,6 +35,14 @@ export function formatClockTime(isoTimestamp: string): string {
 
 export function formatUsd(amount: number): string {
   return usdFormatter.format(amount);
+}
+
+export function formatCredits(credits: number): string {
+  return usdFormatter.format(creditsToUsd(credits));
+}
+
+export function formatCreditsPrecise(credits: number): string {
+  return usdPreciseFormatter.format(creditsToUsd(credits));
 }
 
 export function formatMs(ms: number | null | undefined): string {

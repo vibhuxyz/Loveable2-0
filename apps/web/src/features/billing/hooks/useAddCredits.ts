@@ -1,59 +1,27 @@
-import { useEffect, useRef } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useAuthStore } from "@/stores/authStore";
+import { useRef } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { billingApi } from "../api/billingApi";
+import { creditsQueryKey, setBalance } from "./useCredits";
 
-export const creditsQueryKey = ["user", "credits"] as const;
-
-// Balance shown in the badge and the balance used to gate generation both
-// come from the auth store. This query is the server copy: after a top-up
-// or a failed attempt it overwrites that store so the two cannot diverge.
-export function useCredits() {
-  const queryClient = useQueryClient();
-  const isSignedIn = useAuthStore((s) => s.user != null);
-  const updateCredits = useAuthStore((s) => s.updateCredits);
-  const seenMutationErrors = useRef(new Set<number>());
-
-  const query = useQuery({
-    queryKey: creditsQueryKey,
-    queryFn: () => billingApi.getCredits(),
-    enabled: isSignedIn,
-    staleTime: 0,
-    refetchOnMount: "always",
-    refetchOnWindowFocus: true,
-  });
-
-  useEffect(() => {
-    if (!query.isSuccess || query.data == null) return;
-    if (useAuthStore.getState().user?.credits === query.data.credits) return;
-    updateCredits(query.data.credits);
-  }, [query.isSuccess, query.data, updateCredits]);
-
-  // A failed generation does not spend credits (CreditCheckFix). Refetch so
-  // a cached $0 gate cannot stick after the attempt errors.
-  useEffect(() => {
-    return queryClient.getMutationCache().subscribe((event) => {
-      const mutation = event.mutation;
-      if (!mutation || mutation.state.status !== "error") return;
-      const mutationId = mutation.mutationId;
-      if (seenMutationErrors.current.has(mutationId)) return;
-      seenMutationErrors.current.add(mutationId);
-      void queryClient.invalidateQueries({ queryKey: creditsQueryKey });
-    });
-  }, [queryClient]);
-
-  return query;
+interface PendingTopUp {
+  amount: number;
+  idempotencyKey: string;
 }
 
 export function useAddCredits() {
   const queryClient = useQueryClient();
-  const updateCredits = useAuthStore((s) => s.updateCredits);
+  const pendingTopUp = useRef<PendingTopUp | null>(null);
 
   return useMutation({
-    mutationFn: (amount: number) => billingApi.addCredits(amount),
+    mutationFn: (amount: number) => {
+      const pending = pendingTopUp.current;
+      const idempotencyKey = pending?.amount === amount ? pending.idempotencyKey : crypto.randomUUID();
+      pendingTopUp.current = { amount, idempotencyKey };
+      return billingApi.addCredits(amount, idempotencyKey);
+    },
     onSuccess: (data) => {
-      updateCredits(data.credits);
-      queryClient.setQueryData(creditsQueryKey, { credits: data.credits });
+      pendingTopUp.current = null;
+      setBalance(queryClient, data.credits);
     },
     onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: creditsQueryKey });

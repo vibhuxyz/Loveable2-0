@@ -1,12 +1,9 @@
+import { isBalanceTooLow } from "@repo/contracts";
 import type { Msg, StopNotice } from "../schemas/agentSchemas";
 
 type ContentMatcher = (content: string) => StopNotice | null;
 
 const CONTENT_MATCHERS: ContentMatcher[] = [
-  (content) =>
-    content.toLowerCase().includes("out of credit")
-      ? { reason: "outOfCredits", detail: content }
-      : null,
   (content) => {
     const isBudgetNotice =
       content.startsWith("⚠️ Run paused:") ||
@@ -55,7 +52,7 @@ export function deriveActiveStopNotice(
   if (!raw) return null;
 
   const isOutOfCredits =
-    raw.reason === "outOfCredits" || (raw.reason === "budgetExceeded" && userCredits <= 0);
+    raw.reason === "outOfCredits" || (raw.reason === "budgetExceeded" && isBalanceTooLow(userCredits));
 
   return { reason: isOutOfCredits ? "outOfCredits" : raw.reason, detail: raw.detail };
 }

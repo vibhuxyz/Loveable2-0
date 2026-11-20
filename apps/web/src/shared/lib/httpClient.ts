@@ -1,3 +1,4 @@
+import { ApiError, codeFromErrorBody } from "./api-error";
 import { parseResponseJson } from "./parse-response";
 
 // Baked into the bundle at build time. A hardcoded localhost here means every
@@ -46,7 +47,11 @@ async function rejectIfBad(res: Response): Promise<void> {
   }
   if (!res.ok) {
     const body: unknown = await res.json().catch(() => ({}));
-    throw new Error(messageFromErrorBody(body, res.statusText));
+    throw new ApiError({
+      message: messageFromErrorBody(body, res.statusText),
+      status: res.status,
+      code: codeFromErrorBody(body),
+    });
   }
 }
 
@@ -71,10 +76,10 @@ function request(path: string, init: RequestInit = {}): Promise<Response> {
 export const httpClient = {
   get: <T>(path: string, signal?: AbortSignal) =>
     request(path, { signal }).then((r) => parseJson<T>(r)),
-  post: <T>(path: string, body?: unknown, signal?: AbortSignal) =>
+  post: <T>(path: string, body?: unknown, signal?: AbortSignal, extraHeaders?: Record<string, string>) =>
     request(path, {
       method: "POST",
-      headers: JSON_HEADERS,
+      headers: { ...JSON_HEADERS, ...extraHeaders },
       body: body !== undefined ? JSON.stringify(body) : undefined,
       signal,
     }).then((r) => parseJson<T>(r)),

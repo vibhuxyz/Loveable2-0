@@ -1,10 +1,13 @@
 import { Square } from "lucide-react";
+import { isBalanceTooLow } from "@repo/contracts";
+import { formatCredits } from "@/shared/lib/formatters";
 import type { StopNotice } from "../schemas/agentSchemas";
 import {
   stopNoticeBannerClass,
   stopNoticeIcon,
   stopNoticeShortLabel,
 } from "../utils/stopNoticePresentation";
+import { isLowBalance } from "../utils/lowBalance";
 
 export function RunStatusBar({
   running,
@@ -35,6 +38,15 @@ export function RunStatusBar({
             {statusDetail || "AI is working on your app…"}
           </span>
         </div>
+        {isLowBalance(userCredits) && (
+          <button
+            type="button"
+            onClick={onAddCredits}
+            className="mr-3 shrink-0 cursor-pointer text-[11px] font-semibold text-warning underline"
+          >
+            Low balance: {formatCredits(userCredits)} left. Add credits
+          </button>
+        )}
         <button
           type="button"
           onClick={onStop}
@@ -58,7 +70,7 @@ export function RunStatusBar({
             {stopNoticeShortLabel(activeStopNotice, userCredits)}
           </span>
         </div>
-        {activeStopNotice.reason === "outOfCredits" && userCredits <= 0 ? (
+        {activeStopNotice.reason === "outOfCredits" && isBalanceTooLow(userCredits) ? (
           <button
             type="button"
             onClick={onAddCredits}

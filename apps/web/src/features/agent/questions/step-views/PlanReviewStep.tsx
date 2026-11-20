@@ -1,6 +1,7 @@
 import { PLAN_PREVIEW_LIMITS, type PlanPreview } from "@repo/contracts";
 import type { ChoiceDraft } from "../types";
 import { ChoiceQuestionStep } from "./ChoiceQuestionStep";
+import { PlanCostNote } from "./PlanCostNote";
 import { PlanPagesList } from "./PlanPagesList";
 import { countLabel, summarizePlan } from "./plan-summary";
 
@@ -26,6 +27,7 @@ function Overview({ plan }: { plan: PlanPreview }) {
         </p>
       </div>
       <PlanPagesList pages={overview.pages} />
+      {plan.estimatedCostCents !== undefined && <PlanCostNote estimatedCostCents={plan.estimatedCostCents} />}
       {plan.features.length > 0 && (
         <p className="text-xs text-muted">
           <span className="text-foreground-secondary">Also included:</span> {plan.features.join(" · ")}
