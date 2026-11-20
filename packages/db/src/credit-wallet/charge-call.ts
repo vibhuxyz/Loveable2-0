@@ -36,7 +36,7 @@ export async function chargeCall(charge: CallCharge): Promise<CallChargeResult> 
       const session = charge.sessionId
         ? await tx.session.update({
             where: { id: charge.sessionId },
-            data: { cost: { increment: charge.costUsd }, tokenIn: { increment: charge.inputTokens }, tokenOut: { increment: charge.outputTokens } },
+            data: { cost: { increment: charge.costUsd }, costCredits: { increment: charge.credits }, tokenIn: { increment: charge.inputTokens }, tokenOut: { increment: charge.outputTokens } },
             select: { cost: true, tokenIn: true, tokenOut: true },
           })
         : undefined;

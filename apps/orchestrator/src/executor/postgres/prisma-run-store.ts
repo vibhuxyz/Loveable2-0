@@ -1,3 +1,4 @@
+import { usdToCredits } from "@repo/contracts";
 import { centsToUsd, recordCostUsd, toAttemptWrite, toExecutableTask, toPrismaRunStatus, toPrismaTaskStatus, usdToCents } from "./mappers";
 import type { PrismaRunClient } from "./prisma-client";
 import type { RunFinish, RunStore, StoredRun } from "./types";
@@ -70,7 +71,10 @@ export function createPrismaRunStore(config: PrismaRunStoreConfig): RunStore {
       });
       await client.run.update({
         where: { id: runId },
-        data: { totalCostUsd: { increment: recordCostUsd(record) } },
+        data: {
+          totalCostUsd: { increment: recordCostUsd(record) },
+          spentCredits: { increment: usdToCredits(recordCostUsd(record)) },
+        },
       });
     },
     async finishRun(runId, finish: RunFinish) {

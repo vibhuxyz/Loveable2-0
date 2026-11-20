@@ -22,6 +22,7 @@ export interface AttemptWrite {
   status: PrismaAttemptStatus;
   model: string;
   costUsd: number;
+  costCredits: number;
   durationMs: number;
   commitSha: string | null;
   error: string | null;
@@ -41,6 +42,7 @@ export interface PrismaRunClient {
         completedAt?: Date;
         error?: string | null;
         totalCostUsd?: { increment: number };
+        spentCredits?: { increment: number };
       };
     }): Promise<unknown>;
   };

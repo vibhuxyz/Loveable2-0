@@ -71,6 +71,16 @@ describe("chargeCall", () => {
     expect(result.kind === "charged" && result.session?.tokenIn).toBe(10);
   });
 
+  it("a session's costCredits equals the sum of its ledger usage rows", async () => {
+    const { userId, sessionId } = await seedUser();
+    await charge(userId, { sessionId, credits: 1_001 });
+    await charge(userId, { sessionId, credits: 2_500 });
+    const session = await prisma.session.findUniqueOrThrow({ where: { id: sessionId } });
+    const ledger = await prisma.billingEntry.aggregate({ where: { sessionId, kind: "usage" }, _sum: { credits: true } });
+    expect(session.costCredits).toBe(ledger._sum.credits ?? 0n);
+    expect(session.costCredits).toBe(3_501n);
+  });
+
   it("keeps the ledger equal to the balance", async () => {
     const { userId } = await seedUser();
     await charge(userId);

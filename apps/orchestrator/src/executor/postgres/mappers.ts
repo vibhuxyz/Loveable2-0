@@ -1,4 +1,4 @@
-import type { TaskStatus } from "@repo/contracts";
+import { usdToCredits, type TaskStatus } from "@repo/contracts";
 import { z } from "zod";
 import type { AttemptRecord, ExecutableTask } from "../types";
 import type {
@@ -79,6 +79,7 @@ export function toAttemptWrite(record: AttemptRecord, model: string): AttemptWri
     status: toPrismaAttemptStatus(record.status),
     model,
     costUsd: recordCostUsd(record),
+    costCredits: usdToCredits(recordCostUsd(record)),
     durationMs: record.durationMs,
     commitSha: record.commitSha ?? null,
     error: record.status === "cancelled" ? CANCELLED_ERROR : (record.error ?? null),

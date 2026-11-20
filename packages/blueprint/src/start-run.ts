@@ -1,3 +1,4 @@
+import { usdToCredits } from "@repo/contracts";
 import { prisma } from "@repo/db";
 
 export interface StartBlueprintRunInput {
@@ -14,6 +15,7 @@ export async function startBlueprintRun(input: StartBlueprintRunInput): Promise<
       trigger: "INITIAL",
       status: "QUEUED",
       budgetUsd: input.budgetUsd,
+      budgetCredits: usdToCredits(input.budgetUsd),
     },
     select: { id: true },
   });

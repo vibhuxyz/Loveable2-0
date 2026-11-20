@@ -87,6 +87,7 @@ model Session {
   model        String        @default("gpt-5.4-mini")
   effort       String        @default("medium")
   cost         Float         @default(0)
+  costCredits  BigInt        @default(0)
   tokenIn      Int           @default(0)
   tokenOut     Int           @default(0)
   // Wall-clock seconds a sandbox existed for this session, summed across
@@ -397,8 +398,10 @@ model Run {
   blueprintVersion Int
   trigger          RunTrigger
   status           RunStatus     @default(QUEUED)
-  budgetUsd        Float
+  budgetUsd        Float         @default(0)
   totalCostUsd     Float         @default(0)
+  budgetCredits    BigInt        @default(0)
+  spentCredits     BigInt        @default(0)
   startedAt        DateTime?
   completedAt      DateTime?
   error            String?
@@ -428,6 +431,7 @@ model TaskAttempt {
   status        TaskAttemptStatus @default(RUNNING)
   model         String
   costUsd       Float             @default(0)
+  costCredits   BigInt            @default(0)
   tokenIn       Int               @default(0)
   tokenOut      Int               @default(0)
   durationMs    Int?
