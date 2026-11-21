@@ -27,6 +27,6 @@ export type ReviewResult =
       readonly skipped: readonly { readonly shot: ShotRef; readonly reason: string }[];
       readonly model: string;
       readonly promptVersion: string;
-      readonly costUsd: number;
+      readonly costCredits: number;
     }
   | { readonly ok: false; readonly reason: string };

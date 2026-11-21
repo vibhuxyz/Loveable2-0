@@ -53,7 +53,7 @@ describe("credit holds", () => {
     const jobId = jobIds[0] as string;
     await ensureHold({ userId, jobId, targetRemainingCredits: 500_000 });
     const fence = { jobId, fencingToken: 1 };
-    await chargeUsage({ purpose: "build_task", fence, sequence: 0, userId, sessionId, costUsd: 0.1, credits: 100_000, inputTokens: 1, outputTokens: 1 });
+    await chargeUsage({ purpose: "build_task", fence, sequence: 0, userId, sessionId, credits: 100_000, inputTokens: 1, outputTokens: 1 });
     expect(await holdRemainingCredits(jobId)).toBe(400_000);
     expect(await spendableCredits(userId)).toBe(500_000);
   });
@@ -103,8 +103,8 @@ describe("credit grants and ledger", () => {
     await grantCredits({ userId, kind: "top_up", credits: 400_000, idempotencyKey: `t-${userId}` });
     await ensureHold({ userId, jobId, targetRemainingCredits: 600_000 });
     const fence = { jobId, fencingToken: 1 };
-    await chargeUsage({ purpose: "build_task", fence, sequence: 0, userId, sessionId, costUsd: 0.25, credits: 250_000, inputTokens: 1, outputTokens: 1 });
-    await chargeUsage({ purpose: "build_task", fence, sequence: 1, userId, sessionId, costUsd: 0.05, credits: 50_000, inputTokens: 1, outputTokens: 1 });
+    await chargeUsage({ purpose: "build_task", fence, sequence: 0, userId, sessionId, credits: 250_000, inputTokens: 1, outputTokens: 1 });
+    await chargeUsage({ purpose: "build_task", fence, sequence: 1, userId, sessionId, credits: 50_000, inputTokens: 1, outputTokens: 1 });
     const user = await prisma.user.findUniqueOrThrow({ where: { id: userId } });
     const ledger = await ledgerBalance(userId);
     expect(ledger.balanceCredits).toBe(Number(user.credits));
@@ -116,7 +116,7 @@ describe("edge cases", () => {
   it("a $0 usage event is skipped instead of crashing the run", async () => {
     const { userId, sessionId, jobIds } = await seedUser(500_000, 1);
     const jobId = jobIds[0] as string;
-    const result = await chargeUsage({ purpose: "build_task", fence: { jobId, fencingToken: 1 }, sequence: 0, userId, sessionId, costUsd: 0, credits: 0, inputTokens: 0, outputTokens: 0 });
+    const result = await chargeUsage({ purpose: "build_task", fence: { jobId, fencingToken: 1 }, sequence: 0, userId, sessionId, credits: 0, inputTokens: 0, outputTokens: 0 });
     expect(result).toMatchObject({ kind: "charged", creditsRemaining: 500_000 });
     expect(await prisma.billingEntry.count({ where: { userId, kind: "usage" } })).toBe(0);
   });

@@ -1,6 +1,7 @@
 import type { ChargePurpose } from "@repo/contracts";
 import { Prisma } from "../../generated/prisma/client";
 import { HOLD_HELD, USAGE_KIND } from "../credit-wallet/constants";
+import { toSessionTotals, type SessionTotals } from "../credit-wallet/session-totals";
 import { withJobFence, type JobFenceRef } from "./job-fence";
 
 const UNIQUE_VIOLATION = "P2002";
@@ -11,14 +12,13 @@ export interface UsageCharge {
   readonly userId: string;
   readonly sessionId: string;
   readonly purpose: ChargePurpose;
-  readonly costUsd: number;
   readonly credits: number;
   readonly inputTokens: number;
   readonly outputTokens: number;
 }
 
 export type ChargeResult =
-  | { readonly kind: "charged"; readonly session: { cost: number; tokenIn: number; tokenOut: number }; readonly creditsRemaining: number }
+  | { readonly kind: "charged"; readonly session: SessionTotals; readonly creditsRemaining: number }
   | { readonly kind: "duplicate" };
 
 function isUniqueViolation(error: unknown): boolean {
@@ -30,10 +30,10 @@ function isUniqueViolation(error: unknown): boolean {
 // or none of it does: a stale worker is rejected, a repeated event is a no-op.
 async function unchargedSnapshot(tx: Prisma.TransactionClient, charge: UsageCharge): Promise<ChargeResult> {
   const [session, user] = await Promise.all([
-    tx.session.findUniqueOrThrow({ where: { id: charge.sessionId }, select: { cost: true, tokenIn: true, tokenOut: true } }),
+    tx.session.findUniqueOrThrow({ where: { id: charge.sessionId }, select: { costCredits: true, tokenIn: true, tokenOut: true } }),
     tx.user.findUniqueOrThrow({ where: { id: charge.userId }, select: { credits: true } }),
   ]);
-  return { kind: "charged", session, creditsRemaining: Number(user.credits) };
+  return { kind: "charged", session: toSessionTotals(session), creditsRemaining: Number(user.credits) };
 }
 
 export async function chargeUsage(charge: UsageCharge): Promise<ChargeResult> {
@@ -43,20 +43,20 @@ export async function chargeUsage(charge: UsageCharge): Promise<ChargeResult> {
       await tx.billingEntry.create({
         data: {
           kind: USAGE_KIND, jobId: charge.fence.jobId, fencingToken: charge.fence.fencingToken, sequence: charge.sequence,
-          userId: charge.userId, sessionId: charge.sessionId, purpose: charge.purpose, costUsd: charge.costUsd, credits: charge.credits,
+          userId: charge.userId, sessionId: charge.sessionId, purpose: charge.purpose, credits: charge.credits,
         },
       });
       const session = await tx.session.update({
         where: { id: charge.sessionId },
-        data: { cost: { increment: charge.costUsd }, costCredits: { increment: charge.credits }, tokenIn: { increment: charge.inputTokens }, tokenOut: { increment: charge.outputTokens } },
-        select: { cost: true, tokenIn: true, tokenOut: true },
+        data: { costCredits: { increment: charge.credits }, tokenIn: { increment: charge.inputTokens }, tokenOut: { increment: charge.outputTokens } },
+        select: { costCredits: true, tokenIn: true, tokenOut: true },
       });
       await tx.creditHold.updateMany({
         where: { jobId: charge.fence.jobId, status: HOLD_HELD },
         data: { consumedCredits: { increment: charge.credits } },
       });
       const user = await tx.user.update({ where: { id: charge.userId }, data: { credits: { decrement: charge.credits } }, select: { credits: true } });
-      return { kind: "charged", session, creditsRemaining: Number(user.credits) } as const;
+      return { kind: "charged", session: toSessionTotals(session), creditsRemaining: Number(user.credits) } as const;
     });
   } catch (error) {
     if (isUniqueViolation(error)) return { kind: "duplicate" };

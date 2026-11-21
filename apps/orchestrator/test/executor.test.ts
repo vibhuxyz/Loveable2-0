@@ -14,8 +14,8 @@ import {
 const OPTIONS: ExecutorOptions = {
   maxConcurrent: 2,
   maxAttemptsPerTask: 3,
-  budgetCents: 1000,
-  estimatedCostCents: 10,
+  budgetCredits: 1000,
+  estimatedCostCredits: 10,
   retryFailed: false,
 };
 
@@ -51,7 +51,7 @@ function harness(script: HarnessScript = {}): Harness {
   const ports: ExecutorPorts = {
     async runAttempt(input) {
       order.push(`${input.task.id}#${input.attemptNumber}`);
-      return script.attempt?.(input) ?? { kind: "completed", costCents: 5 };
+      return script.attempt?.(input) ?? { kind: "completed", costCredits: 5 };
     },
     async verifyTask(target) {
       return script.verify?.(target) ?? { ok: true };
@@ -81,7 +81,7 @@ describe("executeRun", () => {
     expect(summary.outcome).toBe("completed");
     expect(summary.done).toEqual(["a", "b"]);
     expect(h.order).toEqual(["a#1", "b#1"]);
-    expect(summary.spentCents).toBe(10);
+    expect(summary.spentCredits).toBe(10);
   });
 
   it("retries with the previous error in context, then succeeds", async () => {
@@ -90,8 +90,8 @@ describe("executeRun", () => {
       attempt: (input) => {
         seen.push(input.previousError);
         return input.attemptNumber < 2
-          ? { kind: "failed", costCents: 1, error: "boom" }
-          : { kind: "completed", costCents: 1 };
+          ? { kind: "failed", costCredits: 1, error: "boom" }
+          : { kind: "completed", costCredits: 1 };
       },
     });
     const summary = await executeRun([task("a")], h.ports, OPTIONS, never);
@@ -114,8 +114,8 @@ describe("executeRun", () => {
     const h = harness({
       attempt: (input) =>
         input.task.id === "a"
-          ? { kind: "failed", costCents: 1, error: "nope" }
-          : { kind: "completed", costCents: 1 },
+          ? { kind: "failed", costCredits: 1, error: "nope" }
+          : { kind: "completed", costCredits: 1 },
     });
     const summary = await executeRun(
       [task("a"), task("b", { dependsOn: ["a"] }), task("c", { dependsOn: ["b"] }), task("d")],
@@ -131,7 +131,7 @@ describe("executeRun", () => {
   });
 
   it("does not retry after a task budget is exceeded", async () => {
-    const h = harness({ attempt: () => ({ kind: "budgetExceeded", costCents: 7 }) });
+    const h = harness({ attempt: () => ({ kind: "budgetExceeded", costCredits: 7 }) });
     const summary = await executeRun([task("a")], h.ports, OPTIONS, never);
     expect(summary.failed).toEqual(["a"]);
     expect(h.records).toHaveLength(1);
@@ -139,8 +139,8 @@ describe("executeRun", () => {
   });
 
   it("halts the whole run once when the model provider is out of credit, without spending retries", async () => {
-    const outOfCredit: AttemptOutcome = { kind: "providerOutOfCredit", costCents: 0, error: "OpenAI request failed: 402 credits are depleted" };
-    const h = harness({ attempt: (input) => (input.task.id === "a" ? outOfCredit : { kind: "completed", costCents: 5 }) });
+    const outOfCredit: AttemptOutcome = { kind: "providerOutOfCredit", costCredits: 0, error: "OpenAI request failed: 402 credits are depleted" };
+    const h = harness({ attempt: (input) => (input.task.id === "a" ? outOfCredit : { kind: "completed", costCredits: 5 }) });
     const summary = await executeRun([task("a"), task("b"), task("c", { dependsOn: ["a"] })], h.ports, { ...OPTIONS, maxConcurrent: 1 }, never);
     expect(summary.outcome).toBe("provider_out_of_credit");
     expect(summary.haltReason).toContain("402");
@@ -156,9 +156,9 @@ describe("executeRun", () => {
   it("lets in-flight tasks settle after the halt but starts nothing new", async () => {
     const h = harness({
       attempt: async (input) => {
-        if (input.task.id === "a") return { kind: "providerOutOfCredit", costCents: 0, error: "402" };
+        if (input.task.id === "a") return { kind: "providerOutOfCredit", costCredits: 0, error: "402" };
         await new Promise((resolve) => setTimeout(resolve, 5));
-        return { kind: "completed", costCents: 5 };
+        return { kind: "completed", costCredits: 5 };
       },
     });
     const summary = await executeRun([task("a"), task("b"), task("c")], h.ports, { ...OPTIONS, maxConcurrent: 2 }, never);
@@ -169,11 +169,11 @@ describe("executeRun", () => {
   });
 
   it("stops dispatching when the run budget is exhausted", async () => {
-    const h = harness({ attempt: () => ({ kind: "completed", costCents: 10 }) });
+    const h = harness({ attempt: () => ({ kind: "completed", costCredits: 10 }) });
     const summary = await executeRun(
       [task("a"), task("b", { dependsOn: ["a"] })],
       h.ports,
-      { ...OPTIONS, budgetCents: 15 },
+      { ...OPTIONS, budgetCredits: 15 },
       never,
     );
     expect(summary.outcome).toBe("budget_exhausted");
@@ -236,7 +236,7 @@ describe("executeRun", () => {
         peak = Math.max(peak, active);
         await Bun.sleep(5);
         active -= 1;
-        return { kind: "completed", costCents: 1 };
+        return { kind: "completed", costCredits: 1 };
       },
     });
     await executeRun(
@@ -257,7 +257,7 @@ describe("executeRun", () => {
         peak = Math.max(peak, active);
         await Bun.sleep(5);
         active -= 1;
-        return { kind: "completed", costCents: 1 };
+        return { kind: "completed", costCredits: 1 };
       },
     });
     await executeRun([task("a"), task("b"), task("c")], h.ports, OPTIONS, never);

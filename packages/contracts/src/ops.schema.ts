@@ -40,8 +40,7 @@ export const OpsErrorGroupSchema = z.object({
 export type OpsErrorGroup = z.infer<typeof OpsErrorGroupSchema>;
 
 export const OpsCostSchema = z.object({
-  credits: z.number(),
-  costUsd: z.number(),
+  credits: z.number().int().nonnegative(),
   tokenIn: z.number().int().nonnegative(),
   tokenOut: z.number().int().nonnegative(),
   jobCount: z.number().int().nonnegative(),

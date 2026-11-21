@@ -8,8 +8,8 @@ import {
 
 const ROOMY: SchedulerCapacity = {
   maxConcurrent: 4,
-  budgetRemainingCents: 1000,
-  estimatedCostCents: 10,
+  budgetRemainingCredits: 1000,
+  estimatedCostCredits: 10,
 };
 
 function task(
@@ -77,7 +77,7 @@ describe("scheduler", () => {
   it("stops dispatching when the budget runs out", () => {
     const decision = selectNextTasks([task("a"), task("b")], {
       ...ROOMY,
-      budgetRemainingCents: 10,
+      budgetRemainingCredits: 10,
     });
     expect(decision.dispatch).toEqual(["a"]);
     expect(decision.waiting[0]?.reason.kind).toBe("budget");

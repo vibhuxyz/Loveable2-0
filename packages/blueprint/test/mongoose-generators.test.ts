@@ -75,7 +75,7 @@ describe("generators emit Mongoose, never Prisma", () => {
   test("data model task fails clearly without entities", async () => {
     const { runtime } = recordingRuntime();
     const result = await generateDataModelAttempt(taskWith({}), runtime);
-    expect(result).toEqual({ kind: "failed", costCents: 0, error: "No entities to model" });
+    expect(result).toEqual({ kind: "failed", costCredits: 0, error: "No entities to model" });
   });
 
   test("seed script connects, inserts through the model and disconnects", async () => {

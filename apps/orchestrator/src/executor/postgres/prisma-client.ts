@@ -5,8 +5,8 @@ export type PrismaAttemptStatus = "RUNNING" | "SUCCEEDED" | "FAILED";
 export interface RunRow {
   sessionId: string;
   blueprintVersion: number;
-  budgetUsd: number;
-  totalCostUsd: number;
+  budgetCredits: bigint;
+  spentCredits: bigint;
 }
 
 export interface TaskRow {
@@ -21,7 +21,6 @@ export interface TaskRow {
 export interface AttemptWrite {
   status: PrismaAttemptStatus;
   model: string;
-  costUsd: number;
   costCredits: number;
   durationMs: number;
   commitSha: string | null;
@@ -32,7 +31,7 @@ export interface PrismaRunClient {
   run: {
     findUnique(args: {
       where: { id: string };
-      select: { sessionId: true; blueprintVersion: true; budgetUsd: true; totalCostUsd: true };
+      select: { sessionId: true; blueprintVersion: true; budgetCredits: true; spentCredits: true };
     }): Promise<RunRow | null>;
     update(args: {
       where: { id: string };
@@ -41,7 +40,6 @@ export interface PrismaRunClient {
         startedAt?: Date;
         completedAt?: Date;
         error?: string | null;
-        totalCostUsd?: { increment: number };
         spentCredits?: { increment: number };
       };
     }): Promise<unknown>;

@@ -27,7 +27,7 @@ export interface SseDeltaFrame {
 
 export interface SseUsageFrame {
   kind: "usage";
-  cost: number;
+  costCredits: number;
   tokenIn: number;
   tokenOut: number;
   creditsRemaining?: number;

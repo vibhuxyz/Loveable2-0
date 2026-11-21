@@ -4,8 +4,8 @@ import type { AttemptInput, AttemptOutcome, AttemptRecord, ExecutableTask } from
 
 export interface StoredRun {
   id: string;
-  budgetCents: number;
-  spentCents: number;
+  budgetCredits: number;
+  spentCredits: number;
   tasks: ExecutableTask[];
 }
 

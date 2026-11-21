@@ -39,7 +39,7 @@ export {
   type WaitReason,
 } from "./scheduler";
 
-export { runBudgetCents, taskBudgetCents, type BudgetLevels } from "./budget";
+export { runBudgetCredits, taskBudgetCredits, type BudgetLevels } from "./budget";
 
 export {
   executeRun,

@@ -6,7 +6,7 @@ export interface AttemptAllowance {
 }
 
 export interface RunWallet {
-  remainingCents(): Promise<number>;
+  remainingCredits(): Promise<number>;
   openAttempt(): Promise<AttemptAllowance | undefined>;
 }
 

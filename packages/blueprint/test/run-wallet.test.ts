@@ -45,12 +45,12 @@ describe("run wallet", () => {
     expect(await wallet.openAttempt()).toBeUndefined();
   });
 
-  it("reports the remaining balance in cents, picking up a top-up", async () => {
+  it("reports the remaining balance in credits, picking up a top-up", async () => {
     const ports = portsWith(40_000);
     const wallet = createRunWallet({ ports, taskCapUsd: 2 });
-    expect(await wallet.remainingCents()).toBe(4);
+    expect(await wallet.remainingCredits()).toBe(40_000);
     ports.set(2_000_000);
-    expect(await wallet.remainingCents()).toBe(200);
+    expect(await wallet.remainingCredits()).toBe(2_000_000);
   });
 
   it("returns walletExhausted without running the work when nothing can be paid for", async () => {
@@ -58,9 +58,9 @@ describe("run wallet", () => {
     let ran = false;
     const result = await withAttemptAllowance(wallet, async () => {
       ran = true;
-      return { kind: "completed", costCents: 0 };
+      return { kind: "completed", costCredits: 0 };
     });
-    expect(result).toEqual({ kind: "walletExhausted", costCents: 0 });
+    expect(result).toEqual({ kind: "walletExhausted", costCredits: 0 });
     expect(ran).toBe(false);
   });
 

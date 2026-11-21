@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { FakeProvider } from "../src/providers/fake";
 import { createMeteredProvider, type MeteredUsage } from "../src/providers/metered";
-import { costUsd } from "../src/providers/pricing";
+import { costCredits } from "../src/providers/pricing";
 import type { Provider, ProviderChunk } from "../src/providers/types";
 
 const MODEL = "gpt-5.4-mini";
@@ -23,7 +23,7 @@ describe("createMeteredProvider", () => {
     const { charges, meter } = recordingMeter();
     const provider = createMeteredProvider(new FakeProvider([{ kind: "text", text: "hi", usage: USAGE }], MODEL), meter);
     await drain(provider);
-    expect(charges).toEqual([{ model: MODEL, ...USAGE, costUsd: costUsd(MODEL, USAGE) }]);
+    expect(charges).toEqual([{ model: MODEL, ...USAGE, costCredits: costCredits(MODEL, USAGE) }]);
   });
 
   test("passes every chunk through unchanged", async () => {

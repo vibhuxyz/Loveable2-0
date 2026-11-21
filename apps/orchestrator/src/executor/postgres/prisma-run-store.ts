@@ -1,5 +1,4 @@
-import { usdToCredits } from "@repo/contracts";
-import { centsToUsd, recordCostUsd, toAttemptWrite, toExecutableTask, toPrismaRunStatus, toPrismaTaskStatus, usdToCents } from "./mappers";
+import { toAttemptWrite, toExecutableTask, toPrismaRunStatus, toPrismaTaskStatus } from "./mappers";
 import type { PrismaRunClient } from "./prisma-client";
 import type { RunFinish, RunStore, StoredRun } from "./types";
 
@@ -15,7 +14,7 @@ export function createPrismaRunStore(config: PrismaRunStoreConfig): RunStore {
   async function loadRun(runId: string): Promise<StoredRun | undefined> {
     const run = await client.run.findUnique({
       where: { id: runId },
-      select: { sessionId: true, blueprintVersion: true, budgetUsd: true, totalCostUsd: true },
+      select: { sessionId: true, blueprintVersion: true, budgetCredits: true, spentCredits: true },
     });
     if (!run) return undefined;
     const blueprint = await client.blueprint.findUnique({
@@ -42,8 +41,8 @@ export function createPrismaRunStore(config: PrismaRunStoreConfig): RunStore {
     if (!blueprint) return undefined;
     return {
       id: runId,
-      budgetCents: usdToCents(run.budgetUsd),
-      spentCents: usdToCents(run.totalCostUsd),
+      budgetCredits: Number(run.budgetCredits),
+      spentCredits: Number(run.spentCredits),
       tasks: blueprint.tasks.map(toExecutableTask),
     };
   }
@@ -71,10 +70,7 @@ export function createPrismaRunStore(config: PrismaRunStoreConfig): RunStore {
       });
       await client.run.update({
         where: { id: runId },
-        data: {
-          totalCostUsd: { increment: recordCostUsd(record) },
-          spentCredits: { increment: usdToCredits(recordCostUsd(record)) },
-        },
+        data: { spentCredits: { increment: record.costCredits } },
       });
     },
     async finishRun(runId, finish: RunFinish) {

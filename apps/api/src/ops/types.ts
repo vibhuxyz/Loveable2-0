@@ -42,7 +42,6 @@ export interface LoadedAggregates {
   readonly turnCount: number;
   readonly activeJobs: number;
   readonly credits: number;
-  readonly costUsd: number;
   readonly tokenIn: number;
   readonly tokenOut: number;
 }

@@ -1,4 +1,5 @@
 import type { Session } from "@/features/agent/schemas/agentSchemas";
+import { formatCreditsPrecise } from "@/shared/lib/formatters";
 
 export function SessionStats({ session }: { session: Session | undefined }) {
   if (!session) return null;
@@ -6,10 +7,10 @@ export function SessionStats({ session }: { session: Session | undefined }) {
   return (
     <div
       className="hidden shrink-0 items-center gap-1.5 rounded-full border border-border-soft bg-surface px-3 py-1 font-mono text-xs text-muted transition-colors hover:border-border md:flex"
-      title={`Session spend: $${session.cost.toFixed(4)} · ${session.tokenIn.toLocaleString()} in · ${session.tokenOut.toLocaleString()} out`}
+      title={`Session spend: ${formatCreditsPrecise(session.costCredits)} · ${session.tokenIn.toLocaleString()} in · ${session.tokenOut.toLocaleString()} out`}
     >
       <span className="font-semibold text-foreground">
-        ${session.cost.toFixed(4)}
+        {formatCreditsPrecise(session.costCredits)}
       </span>
       <span className="text-muted/60">·</span>
       <span className="text-foreground-secondary">

@@ -58,7 +58,7 @@ export async function getProjectOverview(
     (acc, s) => acc + s.tokenIn + s.tokenOut,
     0,
   );
-  const totalCostUsd = project.sessions.reduce((acc, s) => acc + s.cost, 0);
+  const totalCostCredits = project.sessions.reduce((acc, s) => acc + Number(s.costCredits), 0);
   const messageCount = project.sessions.reduce(
     (acc, s) => acc + s.messages.length,
     0,
@@ -132,7 +132,7 @@ export async function getProjectOverview(
       sessionCount: project.sessions.length,
       messageCount,
       totalTokens,
-      totalCostUsd,
+      totalCostCredits,
       assetCount: project.assets.length,
     },
     database: primaryDb

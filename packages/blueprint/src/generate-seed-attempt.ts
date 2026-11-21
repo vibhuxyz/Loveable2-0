@@ -61,9 +61,9 @@ export async function generateSeedAttempt(
   runtime: Runtime,
 ): Promise<GeneratedAttempt> {
   if (task.entities.length === 0) {
-    return { kind: "failed", costCents: 0, error: "No entities to seed" };
+    return { kind: "failed", costCredits: 0, error: "No entities to seed" };
   }
 
   await runtime.writeFile(SEED_FILE, buildSeedFile(task.entities));
-  return { kind: "completed", costCents: 0, writtenPaths: [SEED_FILE] };
+  return { kind: "completed", costCredits: 0, writtenPaths: [SEED_FILE] };
 }

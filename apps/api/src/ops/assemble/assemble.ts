@@ -35,7 +35,6 @@ export function assembleOverview(
     errors: buildErrorGroups(loaded.jobs),
     cost: {
       credits: loaded.aggregates.credits,
-      costUsd: loaded.aggregates.costUsd,
       tokenIn: loaded.aggregates.tokenIn,
       tokenOut: loaded.aggregates.tokenOut,
       jobCount: loaded.aggregates.jobCount,

@@ -21,7 +21,7 @@ export function createJobMeter(input: JobMeterInput): UsageMeter {
         inputTokens: usage.inputTokens,
         outputTokens: usage.outputTokens,
         cachedInputTokens: usage.cachedInputTokens,
-        costUsd: usage.costUsd,
+        costCredits: usage.costCredits,
       });
     },
   };

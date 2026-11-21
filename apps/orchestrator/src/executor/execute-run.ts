@@ -25,7 +25,7 @@ interface RunContext {
   ports: ExecutorPorts;
   options: ExecutorOptions;
   signal: AbortSignal;
-  spentCents: number;
+  spentCredits: number;
   haltReason: string | undefined;
   haltCause: HaltCause | undefined;
   cappedTaskIds: Set<string>;
@@ -75,7 +75,7 @@ async function startTask(context: RunContext, taskId: string): Promise<void> {
 
 async function settleTask(context: RunContext, { taskId, result }: Settled): Promise<void> {
   context.inflight.delete(taskId);
-  context.spentCents += result.spentCents;
+  context.spentCredits += result.spentCredits;
   if (result.status === "halted" && context.haltReason === undefined) {
     context.haltReason = result.reason;
     context.haltCause = result.cause;
@@ -90,22 +90,22 @@ async function settleTask(context: RunContext, { taskId, result }: Settled): Pro
 }
 
 function estimateFor(context: RunContext, taskId: string): number {
-  return context.options.estimateCentsFor?.(taskId) ?? context.options.estimatedCostCents;
+  return context.options.estimateCreditsFor?.(taskId) ?? context.options.estimatedCostCredits;
 }
 
-async function remainingCents(context: RunContext): Promise<number> {
-  const { ports, options, spentCents } = context;
-  return ports.remainingBudgetCents ? ports.remainingBudgetCents() : options.budgetCents - spentCents;
+async function remainingCredits(context: RunContext): Promise<number> {
+  const { ports, options, spentCredits } = context;
+  return ports.remainingBudgetCredits ? ports.remainingBudgetCredits() : options.budgetCredits - spentCredits;
 }
 
 async function decide(context: RunContext): Promise<SchedulerDecision> {
   const { options, inflight } = context;
-  const inflightEstimateCents = [...inflight.keys()].reduce((sum, taskId) => sum + estimateFor(context, taskId), 0);
+  const inflightEstimateCredits = [...inflight.keys()].reduce((sum, taskId) => sum + estimateFor(context, taskId), 0);
   return selectNextTasks(toSchedulable(context.tasks, context.states), {
     maxConcurrent: options.maxConcurrent,
-    estimatedCostCents: options.estimatedCostCents,
-    estimateCentsFor: options.estimateCentsFor,
-    budgetRemainingCents: (await remainingCents(context)) - inflightEstimateCents,
+    estimatedCostCredits: options.estimatedCostCredits,
+    estimateCreditsFor: options.estimateCreditsFor,
+    budgetRemainingCredits: (await remainingCredits(context)) - inflightEstimateCredits,
   });
 }
 
@@ -141,7 +141,7 @@ export async function executeRun(
     ports,
     options,
     signal,
-    spentCents: 0,
+    spentCredits: 0,
     haltReason: undefined,
     haltCause: undefined,
     cappedTaskIds: new Set(),
@@ -158,7 +158,7 @@ export async function executeRun(
     tasks,
     states: context.states,
     waiting,
-    spentCents: context.spentCents,
+    spentCredits: context.spentCredits,
     wasCancelled: signal.aborted,
     haltReason: context.haltReason,
     haltCause: context.haltCause,

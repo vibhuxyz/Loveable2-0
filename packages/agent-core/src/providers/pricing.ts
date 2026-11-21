@@ -1,3 +1,4 @@
+import { CREDITS_PER_USD } from "@repo/contracts";
 import { providerFor } from "./openai";
 import type { TokenUsage } from "./types";
 
@@ -11,6 +12,7 @@ interface Price {
 }
 
 const TOKENS_PER_PRICE_UNIT = 1_000_000;
+const FLOAT_NOISE_DIGITS = 6;
 
 const PRICES: Record<string, Price> = {
   "gpt-5.4": { in: 1.25, out: 10 },
@@ -54,11 +56,12 @@ export function priceFor(model: string): Price {
   return PRICES[model] ?? FALLBACKS[providerFor(model)] ?? FALLBACKS.openai!;
 }
 
-export function costUsd(model: string, usage: TokenUsage): number {
+export function costCredits(model: string, usage: TokenUsage): number {
   const price = priceFor(model);
   const cachedTokens = Math.min(Math.max(usage.cachedInputTokens ?? 0, 0), usage.inputTokens);
   const cachedPrice = price.cachedIn ?? price.in;
   const uncachedTokens = usage.inputTokens - cachedTokens;
-  const total = uncachedTokens * price.in + cachedTokens * cachedPrice + usage.outputTokens * price.out;
-  return total / TOKENS_PER_PRICE_UNIT;
+  const totalUsd = uncachedTokens * price.in + cachedTokens * cachedPrice + usage.outputTokens * price.out;
+  const credits = (totalUsd * CREDITS_PER_USD) / TOKENS_PER_PRICE_UNIT;
+  return Math.ceil(Number(credits.toFixed(FLOAT_NOISE_DIGITS)));
 }

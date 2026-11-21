@@ -14,7 +14,7 @@ export const statusFrameSchema = z.object({
 });
 export const deltaFrameSchema = z.object({ delta: z.string() });
 export const usageFrameSchema = z.object({
-  cost: z.number(),
+  costCredits: z.number(),
   tokenIn: z.number(),
   tokenOut: z.number(),
   creditsRemaining: z.number().optional(),

@@ -1,11 +1,11 @@
-import { runBudgetCents } from "../../budget";
+import { runBudgetCredits } from "../../budget";
 import { executeRun } from "../execute-run";
 import type { ExecutorOptions, RunOutcome, RunSummary } from "../types";
 import { createPostgresPorts, type PostgresPortsConfig } from "./create-ports";
 import type { RunFinalStatus } from "./types";
 
-export type PersistedRunOptions = Omit<ExecutorOptions, "budgetCents"> & {
-  userRemainingCents?: number | undefined;
+export type PersistedRunOptions = Omit<ExecutorOptions, "budgetCredits"> & {
+  userRemainingCredits?: number | undefined;
 };
 
 export type PersistedRunResult =
@@ -29,13 +29,13 @@ export async function runPersistedRun(
   const run = await store.loadRun(runId);
   if (!run) return { found: false, reason: `Run ${runId} or its blueprint tasks not found` };
   await store.startRun(runId);
-  const { userRemainingCents = Number.POSITIVE_INFINITY, ...executorOptions } = options;
-  const budgetCents = runBudgetCents({
-    userRemainingCents,
-    runCapCents: run.budgetCents,
-    runSpentCents: run.spentCents,
+  const { userRemainingCredits = Number.POSITIVE_INFINITY, ...executorOptions } = options;
+  const budgetCredits = runBudgetCredits({
+    userRemainingCredits,
+    runCapCredits: run.budgetCredits,
+    runSpentCredits: run.spentCredits,
   });
-  const summary = await executeRun(run.tasks, createPostgresPorts(config), { ...executorOptions, budgetCents }, signal);
+  const summary = await executeRun(run.tasks, createPostgresPorts(config), { ...executorOptions, budgetCredits }, signal);
   await store.finishRun(runId, { status: FINAL_STATUS_BY_OUTCOME[summary.outcome] });
   return { found: true, summary };
 }

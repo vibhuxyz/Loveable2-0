@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { createMeteredProvider, OpenAiProvider, type MeteredUsage, type Provider, type UsageMeter } from "@repo/agent-core";
-import { usdToCredits, type ChargePurpose } from "@repo/contracts";
+import type { ChargePurpose } from "@repo/contracts";
 import { chargeCall } from "@repo/db";
 import { publishUsage } from "../stream/sse";
 
@@ -30,8 +30,7 @@ export class RequestMetering {
       purpose,
       ...(sessionId ? { sessionId } : {}),
       idempotencyKey: `call:${userId}:${this.meteringId}:${this.callCount++}`,
-      costUsd: usage.costUsd,
-      credits: usdToCredits(usage.costUsd),
+      credits: usage.costCredits,
       inputTokens: usage.inputTokens,
       outputTokens: usage.outputTokens,
     });

@@ -4,15 +4,15 @@ import { executeRun, type ExecutableTask, type ExecutorOptions, type ExecutorPor
 import { createRunWallet, dbWalletPorts, withAttemptAllowance } from "../src/run-wallet";
 
 const TASK_COST_USD = 0.15;
-const TASK_ESTIMATE_CENTS = 15;
+const TASK_ESTIMATE_CREDITS = 150_000;
 const CREDITS_PER_USD = 1_000_000;
 const createdUserIds: string[] = [];
 
 const OPTIONS: ExecutorOptions = {
   maxConcurrent: 1,
   maxAttemptsPerTask: 1,
-  budgetCents: 0,
-  estimatedCostCents: TASK_ESTIMATE_CENTS,
+  budgetCredits: 0,
+  estimatedCostCredits: TASK_ESTIMATE_CREDITS,
   retryFailed: false,
 };
 
@@ -64,12 +64,11 @@ function buildPorts(fixture: Fixture, afterTask?: (taskId: string) => Promise<vo
           sequence: sequence++,
           userId: fixture.userId,
           sessionId: fixture.sessionId,
-          costUsd: spendUsd,
           credits: Math.ceil(spendUsd * CREDITS_PER_USD),
           inputTokens: 1,
           outputTokens: 1,
         });
-        return { kind: "completed", costCents: Math.round(spendUsd * 100), costUsd: spendUsd } as const;
+        return { kind: "completed", costCredits: Math.ceil(spendUsd * CREDITS_PER_USD) } as const;
       });
       await afterTask?.(input.task.id);
       return attempt;
@@ -80,7 +79,7 @@ function buildPorts(fixture: Fixture, afterTask?: (taskId: string) => Promise<vo
     async setTaskStatus() {},
     async recordAttempt() {},
     now: () => Date.now(),
-    remainingBudgetCents: () => wallet.remainingCents(),
+    remainingBudgetCredits: () => wallet.remainingCredits(),
   };
   return { ports, started };
 }
@@ -144,6 +143,6 @@ describe("a build against a real wallet", () => {
     const spentCredits = start - Number(user.credits);
     expect(ledger.usedCredits).toBe(spentCredits);
     expect(ledger.balanceCredits).toBe(Number(user.credits));
-    expect(Math.round(session.cost * CREDITS_PER_USD)).toBe(spentCredits);
+    expect(Number(session.costCredits)).toBe(spentCredits);
   });
 });

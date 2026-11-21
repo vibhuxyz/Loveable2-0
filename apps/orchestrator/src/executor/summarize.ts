@@ -6,7 +6,7 @@ interface SummaryInput {
   tasks: readonly ExecutableTask[];
   states: ReadonlyMap<string, TaskState>;
   waiting: WaitingTask[];
-  spentCents: number;
+  spentCredits: number;
   wasCancelled: boolean;
   haltReason: string | undefined;
   haltCause: HaltCause | undefined;
@@ -38,7 +38,7 @@ export function summarize(input: SummaryInput): RunSummary {
     failed: idsWithStatus(tasks, states, "failed"),
     blocked: idsWithStatus(tasks, states, "blocked"),
     unstarted,
-    spentCents: input.spentCents,
+    spentCredits: input.spentCredits,
     waiting: input.waiting,
     haltReason: input.haltReason,
   };

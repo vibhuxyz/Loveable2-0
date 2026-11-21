@@ -109,7 +109,7 @@ const usageEvent = z.object({
   inputTokens: z.number().int().nonnegative(),
   outputTokens: z.number().int().nonnegative(),
   cachedInputTokens: z.number().int().nonnegative().optional(),
-  costUsd: z.number().nonnegative(),
+  costCredits: z.number().int().nonnegative(),
   purpose: z.enum(CHARGE_PURPOSES),
 });
 

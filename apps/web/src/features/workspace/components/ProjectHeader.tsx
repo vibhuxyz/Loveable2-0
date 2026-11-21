@@ -6,6 +6,7 @@ import { useAuthStore } from "@/stores/authStore";
 import { NewChatButton } from "@/features/agent/composer";
 import { DeployButton } from "@/features/deployments/components/DeployButton";
 import { AppHeader } from "@/app/layouts/AppHeader";
+import { formatCreditsPrecise } from "@/shared/lib/formatters";
 import { workspaceApi } from "../api/workspaceApi";
 import { PermissionModeSelect } from "./PermissionModeSelect";
 import { SessionSwitcher } from "./SessionSwitcher";
@@ -136,7 +137,7 @@ function ProjectChip({
             <SessionSwitcher projectId={projectId} activeSessionId={session?.id} />
             {session && (
               <div className="border-t border-border-soft px-2.5 pt-2 pb-1 text-[11px] text-muted">
-                ${session.cost.toFixed(4)} · {session.tokenIn}↑ {session.tokenOut}↓ this session
+                {formatCreditsPrecise(session.costCredits)} · {session.tokenIn}↑ {session.tokenOut}↓ this session
               </div>
             )}
           </div>

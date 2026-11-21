@@ -41,7 +41,7 @@ describe("projectHasBuiltApp", () => {
 
   it("counts a completed blueprint run", async () => {
     const { projectId, sessionId } = await projectWithSession("built-app-run");
-    await prisma.run.create({ data: { sessionId, blueprintVersion: 1, trigger: "INITIAL", status: "COMPLETED", budgetUsd: 1 } });
+    await prisma.run.create({ data: { sessionId, blueprintVersion: 1, trigger: "INITIAL", status: "COMPLETED", budgetCredits: 1_000_000 } });
     expect(await projectHasBuiltApp(projectId)).toBe(true);
   });
 });

@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { OpenAiProvider, buildSystemPrompt, runAgentLoop, type AgentEvent, type Message } from "@repo/agent-core";
+import { creditsToUsd } from "@repo/contracts";
 import { ALL_TOOLS } from "@repo/tools";
 import { PROVIDER_KINDS, openSandbox, type LiveSandbox } from "./fixture";
 
@@ -51,7 +52,7 @@ async function runPrompt(sandbox: LiveSandbox): Promise<RunEvidence> {
     errors: events.flatMap((event) => (event.type === "error" ? [event.message.slice(0, 300)] : [])),
     inputTokens: usage.reduce((sum, event) => sum + event.inputTokens, 0),
     outputTokens: usage.reduce((sum, event) => sum + event.outputTokens, 0),
-    costUsd: usage.reduce((sum, event) => sum + event.costUsd, 0),
+    costUsd: creditsToUsd(usage.reduce((sum, event) => sum + event.costCredits, 0)),
     estimatedInputTokens: ESTIMATED_INPUT_TOKENS_PER_RUN, estimatedOutputTokens: ESTIMATED_OUTPUT_TOKENS_PER_RUN,
     packageJson: JSON.parse(read.content),
   };

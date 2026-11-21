@@ -12,7 +12,6 @@ export function emptyLoadedOps(): LoadedOps {
       turnCount: 0,
       activeJobs: 0,
       credits: 0,
-      costUsd: 0,
       tokenIn: 0,
       tokenOut: 0,
     },

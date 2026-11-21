@@ -18,13 +18,13 @@ function isInstallable(type: string): type is InstallableType {
 }
 
 function failed(error: string): GeneratedAttempt {
-  return { kind: "failed", costCents: 0, error };
+  return { kind: "failed", costCredits: 0, error };
 }
 
 async function deliverScaffold(task: TaskDetail, runtime: Runtime): Promise<GeneratedAttempt> {
   const projectTree = await runtime.listDir(".");
   await deliverPageScaffold(defaultHomePage(task), { runtime, projectTree, siteName: DEFAULT_SITE_NAME });
-  return { kind: "completed", costCents: 0 };
+  return { kind: "completed", costCredits: 0 };
 }
 
 async function installAll(type: InstallableType, runtime: Runtime): Promise<string[]> {

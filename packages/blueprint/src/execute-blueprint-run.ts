@@ -14,7 +14,7 @@ import {
   type RunStore,
   type RunSummary,
 } from "orchestrator";
-import { estimateCostCents, loadCostHistory } from "./cost-estimate";
+import { estimateCostCredits, loadCostHistory } from "./cost-estimate";
 import { createRunTaskGenerator } from "./run-task-generator";
 import { createRunWallet, dbWalletPorts } from "./run-wallet";
 
@@ -66,7 +66,7 @@ async function taskEstimator(tasks: readonly { id: string }[]): Promise<(taskId:
     prisma.task.findMany({ where: { id: { in: tasks.map((task) => task.id) } }, select: { id: true, type: true } }),
   ]);
   const typeById = new Map(rows.map((row) => [row.id, row.type]));
-  return (taskId) => estimateCostCents(history, typeById.get(taskId));
+  return (taskId) => estimateCostCredits(history, typeById.get(taskId));
 }
 
 export async function executeBlueprintRun(
@@ -99,7 +99,7 @@ export async function executeBlueprintRun(
     ports: dbWalletPorts({ userId, jobId }),
     taskCapUsd: AGENT_LOOP_LIMITS.maxTaskCostUsd,
   });
-  const [budgetCents, estimateCentsFor] = await Promise.all([wallet.remainingCents(), taskEstimator(run.tasks)]);
+  const [budgetCredits, estimateCreditsFor] = await Promise.all([wallet.remainingCredits(), taskEstimator(run.tasks)]);
 
   const generator = createRunTaskGenerator({
     sessionId,
@@ -122,7 +122,7 @@ export async function executeBlueprintRun(
     generator,
     verifier,
     now: () => Date.now(),
-    remainingBudgetCents: () => wallet.remainingCents(),
+    remainingBudgetCredits: () => wallet.remainingCredits(),
   });
 
   const summary = await executeRun(
@@ -131,9 +131,9 @@ export async function executeBlueprintRun(
     {
       maxConcurrent: DEFAULT_MAX_CONCURRENT_TASKS,
       maxAttemptsPerTask: DEFAULT_MAX_ATTEMPTS_PER_TASK,
-      budgetCents,
-      estimatedCostCents: 0,
-      estimateCentsFor,
+      budgetCredits,
+      estimatedCostCredits: 0,
+      estimateCreditsFor,
       retryFailed: true,
     },
     signal,

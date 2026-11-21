@@ -15,7 +15,7 @@ import {
 const OPTIONS = {
   maxConcurrent: 2,
   maxAttemptsPerTask: 1,
-  estimatedCostCents: 10,
+  estimatedCostCredits: 10,
   retryFailed: false,
 };
 
@@ -46,7 +46,7 @@ function memoryStore(tasks: ExecutableTask[]): MemoryStore {
     finished,
     async loadRun(runId) {
       return runId === "run-1"
-        ? { id: runId, budgetCents: 500, spentCents: 100, tasks }
+        ? { id: runId, budgetCredits: 500, spentCredits: 100, tasks }
         : undefined;
     },
     async startRun() {},
@@ -78,7 +78,7 @@ describe("runPersistedRun", () => {
   it("reports an unknown run without touching the store", async () => {
     const store = memoryStore([]);
     const result = await runPersistedRun(
-      { ...config(store, () => ({ kind: "completed", costCents: 1 })), runId: "nope" },
+      { ...config(store, () => ({ kind: "completed", costCredits: 1 })), runId: "nope" },
       OPTIONS,
       new AbortController().signal,
     );
@@ -89,7 +89,7 @@ describe("runPersistedRun", () => {
   it("persists status, attempts and a completed finish", async () => {
     const store = memoryStore([task("a")]);
     const result = await runPersistedRun(
-      config(store, () => ({ kind: "completed", costCents: 5, writtenPaths: ["src/a/x.ts"] })),
+      config(store, () => ({ kind: "completed", costCredits: 5, writtenPaths: ["src/a/x.ts"] })),
       OPTIONS,
       new AbortController().signal,
     );
@@ -102,7 +102,7 @@ describe("runPersistedRun", () => {
   it("fails an attempt that writes outside the task's owned paths", async () => {
     const store = memoryStore([task("a")]);
     await runPersistedRun(
-      config(store, () => ({ kind: "completed", costCents: 5, writtenPaths: ["src/other/x.ts"] })),
+      config(store, () => ({ kind: "completed", costCredits: 5, writtenPaths: ["src/other/x.ts"] })),
       OPTIONS,
       new AbortController().signal,
     );
@@ -114,7 +114,7 @@ describe("runPersistedRun", () => {
   it("fails a task whose verification is red", async () => {
     const store = memoryStore([task("a")]);
     await runPersistedRun(
-      config(store, () => ({ kind: "completed", costCents: 5 }), false),
+      config(store, () => ({ kind: "completed", costCredits: 5 }), false),
       OPTIONS,
       new AbortController().signal,
     );

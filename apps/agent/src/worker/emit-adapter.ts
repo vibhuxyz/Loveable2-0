@@ -5,7 +5,6 @@ import {
   type AgentEventSink,
 } from "@repo/agent-core";
 import { publishChannel, sessionChannel } from "@repo/cache";
-import { usdToCredits } from "@repo/contracts";
 import { chargeUsage, type JobFenceRef } from "@repo/db";
 import { createLogger } from "@repo/logger";
 import { publishDelta, publishStatus, type PersistFields } from "./persist";
@@ -74,8 +73,7 @@ export function createEmitAdapter(opts: EmitAdapterOptions): {
         });
         break;
       case "usage": {
-        const credits = usdToCredits(event.costUsd);
-        const charged = await chargeUsage({ fence, sequence: usageSequence++, userId, sessionId, purpose: event.purpose, costUsd: event.costUsd, credits, inputTokens: event.inputTokens, outputTokens: event.outputTokens });
+        const charged = await chargeUsage({ fence, sequence: usageSequence++, userId, sessionId, purpose: event.purpose, credits: event.costCredits, inputTokens: event.inputTokens, outputTokens: event.outputTokens });
         if (charged.kind === "duplicate") break;
         await publishChannel(sessionChannel(sessionId), {
           kind: "usage",

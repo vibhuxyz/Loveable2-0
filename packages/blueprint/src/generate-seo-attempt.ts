@@ -64,5 +64,5 @@ export async function generateSeoAttempt(
 
   await Promise.all(files.map((file) => runtime.writeFile(file.path, file.content)));
 
-  return { kind: "completed", costCents: 0, writtenPaths: files.map((file) => file.path) };
+  return { kind: "completed", costCredits: 0, writtenPaths: files.map((file) => file.path) };
 }

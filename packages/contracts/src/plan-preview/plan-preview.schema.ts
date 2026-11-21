@@ -20,6 +20,6 @@ export type PlanPreviewRequest = z.infer<typeof PlanPreviewRequest>;
 export const PlanPreviewSchema = PlanSummarySchema.extend({
   blueprintId: z.string().min(1),
   entities: z.array(z.string().min(1).max(PLAN_SUMMARY_LIMITS.maxNameChars)).max(PLAN_PREVIEW_LIMITS.maxEntities),
-  estimatedCostCents: z.number().int().nonnegative().optional(),
+  estimatedCostCredits: z.number().int().nonnegative().optional(),
 });
 export type PlanPreview = z.infer<typeof PlanPreviewSchema>;

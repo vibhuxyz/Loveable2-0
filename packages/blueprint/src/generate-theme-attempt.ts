@@ -41,14 +41,14 @@ export async function generateThemeAttempt(
 ): Promise<GeneratedAttempt> {
   if (task.design.theme) {
     const written = await applyTheme(runtime, task.design.theme);
-    return { kind: "completed", costCents: 0, writtenPaths: written };
+    return { kind: "completed", costCredits: 0, writtenPaths: written };
   }
   const existing = await runtime.readFile(GLOBALS_CSS_PATH).catch(() => "");
   const override = themeOverrideBlock(task.design);
   if (existing.includes(override.trim())) {
-    return { kind: "completed", costCents: 0, writtenPaths: [] };
+    return { kind: "completed", costCredits: 0, writtenPaths: [] };
   }
 
   await runtime.writeFile(GLOBALS_CSS_PATH, `${existing}\n${override}`);
-  return { kind: "completed", costCents: 0, writtenPaths: [GLOBALS_CSS_PATH] };
+  return { kind: "completed", costCredits: 0, writtenPaths: [GLOBALS_CSS_PATH] };
 }

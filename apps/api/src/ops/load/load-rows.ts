@@ -28,7 +28,6 @@ export async function loadOpsRows(userId: string, now: Date): Promise<LoadedOps>
       turnCount,
       activeJobs,
       credits: Number(billing._sum.credits ?? 0n),
-      costUsd: billing._sum.costUsd ?? 0,
       tokenIn: tokens._sum.tokenIn ?? 0,
       tokenOut: tokens._sum.tokenOut ?? 0,
     },

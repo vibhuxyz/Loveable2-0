@@ -21,7 +21,7 @@ export async function generatePublicApiAttempt(
 ): Promise<GeneratedAttempt> {
   const entity = findEntityForTask(task);
   if (!entity) {
-    return { kind: "failed", costCents: 0, error: "No matching entity found for this api task" };
+    return { kind: "failed", costCredits: 0, error: "No matching entity found for this api task" };
   }
 
   const slug = toSlug(entity.name);
@@ -31,5 +31,5 @@ export async function generatePublicApiAttempt(
   ];
 
   await Promise.all(files.map((file) => runtime.writeFile(file.path, file.content)));
-  return { kind: "completed", costCents: 0, writtenPaths: files.map((file) => file.path) };
+  return { kind: "completed", costCredits: 0, writtenPaths: files.map((file) => file.path) };
 }

@@ -11,7 +11,7 @@ export function describeWait(reason: WaitReason): string {
     case "capacity":
       return `waiting on capacity (${reason.maxConcurrent} running)`;
     case "budget":
-      return `budget exhausted (${reason.remainingCents} cents left, ${reason.neededCents} needed)`;
+      return `budget exhausted (${reason.remainingCredits} credits left, ${reason.neededCredits} needed)`;
     default: {
       const unreachable: never = reason;
       return unreachable;

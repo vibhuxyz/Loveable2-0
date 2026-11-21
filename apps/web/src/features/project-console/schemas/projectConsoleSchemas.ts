@@ -31,7 +31,7 @@ export const projectOverviewMetricsSchema = z.object({
   sessionCount: z.number(),
   messageCount: z.number(),
   totalTokens: z.number(),
-  totalCostUsd: z.number(),
+  totalCostCredits: z.number(),
   assetCount: z.number(),
 });
 export type ProjectOverviewMetrics = z.infer<typeof projectOverviewMetricsSchema>;

@@ -134,7 +134,7 @@ async function runPlannedTasks(options: RunBlueprintPathOptions, approved: Appro
   const runId = await startBlueprintRun({
     sessionId,
     blueprintVersion: approved.persisted.blueprintVersion,
-    budgetUsd: creditsToUsd(credits),
+    budgetCredits: credits,
   });
   publishStatus(sessionId, "RUNNING", "Plan formulated. Building tasks…");
 

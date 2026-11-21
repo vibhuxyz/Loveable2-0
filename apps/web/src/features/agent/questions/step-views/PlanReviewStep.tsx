@@ -27,7 +27,7 @@ function Overview({ plan }: { plan: PlanPreview }) {
         </p>
       </div>
       <PlanPagesList pages={overview.pages} />
-      {plan.estimatedCostCents !== undefined && <PlanCostNote estimatedCostCents={plan.estimatedCostCents} />}
+      {plan.estimatedCostCredits !== undefined && <PlanCostNote estimatedCostCredits={plan.estimatedCostCredits} />}
       {plan.features.length > 0 && (
         <p className="text-xs text-muted">
           <span className="text-foreground-secondary">Also included:</span> {plan.features.join(" · ")}

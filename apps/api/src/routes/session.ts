@@ -43,7 +43,7 @@ function serializeSession(s: {
   title: string | null;
   model: string;
   effort?: string;
-  cost: number;
+  costCredits: bigint;
   tokenIn: number;
   tokenOut: number;
   status: string;
@@ -61,7 +61,7 @@ function serializeSession(s: {
     title: s.title,
     model: s.model,
     effort: parseEffortLevel(s.effort),
-    cost: s.cost,
+    costCredits: Number(s.costCredits),
     tokenIn: s.tokenIn,
     tokenOut: s.tokenOut,
     status: s.status as SessionResponse["status"],

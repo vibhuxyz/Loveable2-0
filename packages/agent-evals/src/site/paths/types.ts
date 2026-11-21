@@ -32,5 +32,5 @@ export interface PathOutcome {
     readonly blocked: readonly string[];
     readonly unstarted: readonly string[];
   };
-  readonly attempts?: readonly { readonly taskId: string; readonly status: string; readonly costCents: number; readonly durationMs: number; readonly error: string | undefined }[];
+  readonly attempts?: readonly { readonly taskId: string; readonly status: string; readonly costCredits: number; readonly durationMs: number; readonly error: string | undefined }[];
 }

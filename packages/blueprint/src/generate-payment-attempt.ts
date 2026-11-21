@@ -112,5 +112,5 @@ export async function generatePaymentAttempt(
     { path: "src/app/api/payments/verify/route.ts", content: VERIFY_PAYMENT_ROUTE },
   ];
   await Promise.all(files.map((file) => runtime.writeFile(file.path, file.content)));
-  return { kind: "completed", costCents: 0, writtenPaths: files.map((file) => file.path) };
+  return { kind: "completed", costCredits: 0, writtenPaths: files.map((file) => file.path) };
 }

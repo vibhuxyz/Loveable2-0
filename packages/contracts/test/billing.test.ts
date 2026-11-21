@@ -4,7 +4,6 @@ import {
   AVAILABLE_MODELS,
   UpgradePlanRequest,
   canUseModel,
-  creditsToCents,
   creditsToUsd,
   loopSpendLimits,
   requiredPlanFor,
@@ -15,12 +14,10 @@ describe("credits", () => {
   it("converts dollars and credits both ways", () => {
     expect(usdToCredits(10)).toBe(10_000_000);
     expect(creditsToUsd(243_536_591)).toBeCloseTo(243.54, 2);
-    expect(creditsToCents(243_536_591)).toBe(24_353);
   });
 
   it("never reports a negative balance", () => {
     expect(creditsToUsd(-5)).toBe(0);
-    expect(creditsToCents(-5)).toBe(0);
   });
 
   it("rounds a partial credit up so spend is never under-charged", () => {

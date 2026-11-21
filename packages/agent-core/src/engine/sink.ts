@@ -37,7 +37,7 @@ export function consoleSink(): AgentEventSink {
           inTextStream = false;
         }
         console.log(
-          `    $${event.costUsd.toFixed(4)}  ${event.inputTokens}↑ ${event.outputTokens}↓`,
+          `    ${event.costCredits} credits  ${event.inputTokens}↑ ${event.outputTokens}↓`,
         );
         break;
       case "agent_end":

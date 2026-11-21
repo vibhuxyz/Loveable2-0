@@ -19,7 +19,7 @@ export function loadCounts(userId: string) {
     prisma.job.count({ where: ownedJob }),
     prisma.turnRecord.count({ where: { job: ownedJob } }),
     prisma.job.count({ where: { ...ownedJob, status: { in: ACTIVE } } }),
-    prisma.billingEntry.aggregate({ where: { userId, kind: "usage" }, _sum: { credits: true, costUsd: true } }),
+    prisma.billingEntry.aggregate({ where: { userId, kind: "usage" }, _sum: { credits: true } }),
     prisma.session.aggregate({ where: { project: { userId } }, _sum: { tokenIn: true, tokenOut: true } }),
   ]);
 }

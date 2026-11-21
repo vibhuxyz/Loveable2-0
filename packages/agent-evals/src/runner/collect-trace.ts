@@ -1,4 +1,5 @@
 import type { AgentEvent, AgentEventSink } from "@repo/agent-core";
+import { creditsToUsd } from "@repo/contracts";
 import type { ToolCallRecord } from "../core/types";
 
 export interface TraceCollector {
@@ -39,6 +40,6 @@ export function createTraceCollector(): TraceCollector {
         .join("");
     },
     costUsd: () =>
-      events.reduce((total, event) => (event.type === "usage" ? total + event.costUsd : total), 0),
+      events.reduce((total, event) => (event.type === "usage" ? total + creditsToUsd(event.costCredits) : total), 0),
   };
 }

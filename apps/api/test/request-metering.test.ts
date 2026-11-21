@@ -1,14 +1,13 @@
 import "../src/env";
 import { afterAll, beforeAll, describe, expect, it } from "bun:test";
-import { createMeteredProvider, costUsd, FakeProvider } from "@repo/agent-core";
-import { usdToCredits } from "@repo/contracts";
+import { createMeteredProvider, costCredits, FakeProvider } from "@repo/agent-core";
 import { grantCredits, prisma } from "@repo/db";
 import { RequestMetering } from "../src/metering";
 
 const MODEL = "gpt-5.4-mini";
 const STARTING_CREDITS = 2_000_000;
 const USAGE = { inputTokens: 3_000, outputTokens: 1_000 };
-const EXPECTED_CREDITS = usdToCredits(costUsd(MODEL, USAGE));
+const EXPECTED_CREDITS = costCredits(MODEL, USAGE);
 
 async function drain(metering: RequestMetering, purpose: "theme" | "plan_preview", usage?: typeof USAGE): Promise<void> {
   const inner = new FakeProvider([{ kind: "text", text: "ok", ...(usage ? { usage } : {}) }], MODEL);

@@ -1,17 +1,17 @@
 export interface BudgetLevels {
-  userRemainingCents: number;
-  runCapCents: number;
-  runSpentCents: number;
-  taskCapCents: number;
+  userRemainingCredits: number;
+  runCapCredits: number;
+  runSpentCredits: number;
+  taskCapCredits: number;
 }
 
-export function runBudgetCents(
-  levels: Pick<BudgetLevels, "userRemainingCents" | "runCapCents" | "runSpentCents">,
+export function runBudgetCredits(
+  levels: Pick<BudgetLevels, "userRemainingCredits" | "runCapCredits" | "runSpentCredits">,
 ): number {
-  const runRemaining = levels.runCapCents - levels.runSpentCents;
-  return Math.max(0, Math.min(levels.userRemainingCents, runRemaining));
+  const runRemaining = levels.runCapCredits - levels.runSpentCredits;
+  return Math.max(0, Math.min(levels.userRemainingCredits, runRemaining));
 }
 
-export function taskBudgetCents(levels: BudgetLevels): number {
-  return Math.min(runBudgetCents(levels), Math.max(0, levels.taskCapCents));
+export function taskBudgetCredits(levels: BudgetLevels): number {
+  return Math.min(runBudgetCredits(levels), Math.max(0, levels.taskCapCredits));
 }

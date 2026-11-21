@@ -3,7 +3,7 @@ export interface MeteredUsage {
   readonly inputTokens: number;
   readonly outputTokens: number;
   readonly cachedInputTokens: number;
-  readonly costUsd: number;
+  readonly costCredits: number;
 }
 
 export interface UsageMeter {

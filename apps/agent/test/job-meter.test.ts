@@ -1,6 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "bun:test";
-import { FakeProvider, costUsd, reviewScreenshots, type Provider } from "@repo/agent-core";
-import { usdToCredits } from "@repo/contracts";
+import { FakeProvider, costCredits, reviewScreenshots, type Provider } from "@repo/agent-core";
 import { ensureHold, grantCredits, holdRemainingCredits, prisma } from "@repo/db";
 import { createEmitAdapter } from "../src/worker/emit-adapter";
 import type { AgentEventSink } from "@repo/agent-core";
@@ -11,7 +10,7 @@ const MODEL = "gpt-5.4-mini";
 const STARTING_CREDITS = 1_000_000;
 const HOLD_CREDITS = 500_000;
 const USAGE = { inputTokens: 2_000, outputTokens: 800 };
-const PLANNER_CREDITS = usdToCredits(costUsd(MODEL, USAGE));
+const PLANNER_CREDITS = costCredits(MODEL, USAGE);
 
 describe("a metered planner call inside a job", () => {
   let userId: string;

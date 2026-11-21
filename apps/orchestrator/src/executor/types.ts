@@ -14,8 +14,7 @@ export interface AttemptInput {
 }
 
 interface Spend {
-  costCents: number;
-  costUsd?: number | undefined;
+  costCredits: number;
 }
 
 export type AttemptOutcome =
@@ -37,8 +36,7 @@ export interface AttemptRecord {
   taskId: string;
   attemptNumber: number;
   status: AttemptStatus;
-  costCents: number;
-  costUsd?: number | undefined;
+  costCredits: number;
   durationMs: number;
   error?: string | undefined;
   commitSha?: string | undefined;
@@ -50,15 +48,15 @@ export interface ExecutorPorts {
   setTaskStatus(taskId: string, status: TaskStatus): Promise<void>;
   recordAttempt(record: AttemptRecord): Promise<void>;
   now(): number;
-  remainingBudgetCents?(): Promise<number>;
+  remainingBudgetCredits?(): Promise<number>;
 }
 
 export interface ExecutorOptions {
   maxConcurrent: number;
   maxAttemptsPerTask: number;
-  budgetCents: number;
-  estimatedCostCents: number;
-  estimateCentsFor?: ((taskId: string) => number) | undefined;
+  budgetCredits: number;
+  estimatedCostCredits: number;
+  estimateCreditsFor?: ((taskId: string) => number) | undefined;
   retryFailed: boolean;
 }
 
@@ -78,12 +76,12 @@ export interface RunSummary {
   failed: string[];
   blocked: string[];
   unstarted: string[];
-  spentCents: number;
+  spentCredits: number;
   waiting: WaitingTask[];
 }
 
 export type TaskResult =
-  | { status: "done"; spentCents: number; attemptsMade: number }
-  | { status: "failed"; spentCents: number; attemptsMade: number; reason: string }
-  | { status: "cancelled"; spentCents: number; attemptsMade: number }
-  | { status: "halted"; spentCents: number; attemptsMade: number; reason: string; cause: HaltCause };
+  | { status: "done"; spentCredits: number; attemptsMade: number }
+  | { status: "failed"; spentCredits: number; attemptsMade: number; reason: string }
+  | { status: "cancelled"; spentCredits: number; attemptsMade: number }
+  | { status: "halted"; spentCredits: number; attemptsMade: number; reason: string; cause: HaltCause };

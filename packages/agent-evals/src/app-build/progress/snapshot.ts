@@ -1,3 +1,4 @@
+import { creditsToUsd } from "@repo/contracts";
 import { prisma } from "@repo/db";
 import { MAX_ERROR_CHARS, MAX_FAILED_TASKS_REPORTED, MAX_STOP_MESSAGES_SCANNED } from "./constants";
 import { latestStopReason } from "./stop-reason";
@@ -18,7 +19,7 @@ function countByStatus(statuses: readonly string[]): Record<string, number> {
 export async function readBuildSnapshot(target: SnapshotTarget): Promise<BuildSnapshot> {
   const [job, run, tasks, stopMessages] = await Promise.all([
     prisma.job.findUnique({ where: { id: target.jobId }, select: { status: true, error: true } }),
-    prisma.run.findFirst({ where: { sessionId: target.sessionId }, orderBy: { createdAt: "desc" }, select: { id: true, status: true, totalCostUsd: true } }),
+    prisma.run.findFirst({ where: { sessionId: target.sessionId }, orderBy: { createdAt: "desc" }, select: { id: true, status: true, spentCredits: true } }),
     prisma.task.findMany({
       where: { blueprintId: target.blueprintId },
       orderBy: { createdAt: "asc" },
@@ -45,7 +46,7 @@ export async function readBuildSnapshot(target: SnapshotTarget): Promise<BuildSn
     stopReason: latestStopReason(stopMessages),
     taskCounts: countByStatus(tasks.map((task) => task.status)),
     failedTasks,
-    costUsd: run?.totalCostUsd ?? 0,
+    costUsd: creditsToUsd(Number(run?.spentCredits ?? 0n)),
     attemptCount: tasks.reduce((total, task) => total + task.attempts.length, 0),
   };
 }

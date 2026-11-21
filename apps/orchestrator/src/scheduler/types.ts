@@ -9,16 +9,16 @@ export interface SchedulableTask {
 
 export interface SchedulerCapacity {
   maxConcurrent: number;
-  budgetRemainingCents: number;
-  estimatedCostCents: number;
-  estimateCentsFor?: ((taskId: string) => number) | undefined;
+  budgetRemainingCredits: number;
+  estimatedCostCredits: number;
+  estimateCreditsFor?: ((taskId: string) => number) | undefined;
 }
 
 export type WaitReason =
   | { kind: "dependency"; blockedOn: string[] }
   | { kind: "ownership"; conflictsWith: string }
   | { kind: "capacity"; maxConcurrent: number }
-  | { kind: "budget"; remainingCents: number; neededCents: number }
+  | { kind: "budget"; remainingCredits: number; neededCredits: number }
   | { kind: "upstream_failed"; failedDependencies: string[] };
 
 export interface WaitingTask {

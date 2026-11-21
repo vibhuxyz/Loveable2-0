@@ -8,11 +8,11 @@ export async function generateAdminCrudAttempt(
   runtime: Runtime,
 ): Promise<GeneratedAttempt> {
   if (task.entities.length === 0) {
-    return { kind: "failed", costCents: 0, error: "No entities to generate admin CRUD for" };
+    return { kind: "failed", costCredits: 0, error: "No entities to generate admin CRUD for" };
   }
 
   const files = task.entities.flatMap((entity) => generateAdminCrud(entity));
   await Promise.all(files.map((file) => runtime.writeFile(file.path, file.content)));
 
-  return { kind: "completed", costCents: 0, writtenPaths: files.map((file) => file.path) };
+  return { kind: "completed", costCredits: 0, writtenPaths: files.map((file) => file.path) };
 }

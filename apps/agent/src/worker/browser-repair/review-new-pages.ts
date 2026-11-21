@@ -46,8 +46,8 @@ export async function reviewNewPages(params: ReviewNewPagesParams): Promise<Visu
     await persist({ role: "assistant", type: "text", content: `⚠️ Visual review not run: ${result.reason}` });
     return [];
   }
-  const { review, model, promptVersion, costUsd, reviewed, skipped } = result;
-  log.info("visual review", { sessionId, model, promptVersion, costUsd, reviewed: reviewed.length, skipped, issues: review.issues.length });
+  const { review, model, promptVersion, costCredits, reviewed, skipped } = result;
+  log.info("visual review", { sessionId, model, promptVersion, costCredits, reviewed: reviewed.length, skipped, issues: review.issues.length });
   const scores = Object.entries(review.scores).map(([name, score]) => `${name} ${score}/5`).join(", ");
   const severe = review.issues.filter((issue) => issue.severity === "severe").length;
   await persist({

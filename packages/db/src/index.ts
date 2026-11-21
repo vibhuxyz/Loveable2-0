@@ -157,6 +157,7 @@ export {
   applyGrant,
   chargeCall,
   creditsAsNumber,
+  toSessionTotals,
   isUniqueViolation,
   ensureHold,
   grantCredits,
@@ -166,4 +167,4 @@ export {
   releaseSettledHolds,
   spendableCredits,
 } from "./credit-wallet";
-export type { CallCharge, CallChargeResult, GrantInput, GrantKind, GrantResult, HoldState, LedgerBalance } from "./credit-wallet";
+export type { SessionTotals, CallCharge, CallChargeResult, GrantInput, GrantKind, GrantResult, HoldState, LedgerBalance } from "./credit-wallet";

@@ -55,7 +55,7 @@ export const SessionResponse = z.object({
   title: z.string().nullable(),
   model: z.string(),
   effort: EffortLevelSchema.optional(),
-  cost: z.number(),
+  costCredits: z.number().int().nonnegative(),
   tokenIn: z.number(),
   tokenOut: z.number(),
   status: SessionStatus,

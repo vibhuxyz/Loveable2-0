@@ -1,5 +1,5 @@
 import type { Message } from "../../types";
-import { costUsd } from "../pricing";
+import { costCredits } from "../pricing";
 import type { Provider, ProviderChunk, ToolSpec } from "../types";
 import type { UsageMeter } from "./types";
 
@@ -14,7 +14,7 @@ export function createMeteredProvider(provider: Provider, meter: UsageMeter): Pr
             inputTokens: chunk.inputTokens,
             outputTokens: chunk.outputTokens,
             cachedInputTokens: chunk.cachedInputTokens ?? 0,
-            costUsd: costUsd(provider.model, chunk),
+            costCredits: costCredits(provider.model, chunk),
           });
         }
         yield chunk;

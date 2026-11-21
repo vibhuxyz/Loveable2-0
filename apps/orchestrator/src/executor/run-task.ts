@@ -29,7 +29,7 @@ async function runAttemptSafely(
   } catch (error) {
     if (signal.aborted || isAbortError(error)) return "aborted";
     const message = error instanceof Error ? error.message : String(error);
-    return { kind: "failed", costCents: 0, error: `Attempt crashed: ${message}` };
+    return { kind: "failed", costCredits: 0, error: `Attempt crashed: ${message}` };
   }
 }
 
@@ -44,8 +44,7 @@ async function verifyOutcome(
   if (verdict.ok) return outcome;
   return {
     kind: "failed",
-    costCents: outcome.costCents,
-    costUsd: outcome.costUsd,
+    costCredits: outcome.costCredits,
     error: `${VERIFICATION_FAILED_PREFIX}${verdict.error}`,
   };
 }
@@ -57,7 +56,7 @@ function toRecord(
   durationMs: number,
 ): AttemptRecord {
   if (outcome === "aborted") {
-    return { taskId, attemptNumber, status: "cancelled", costCents: 0, durationMs };
+    return { taskId, attemptNumber, status: "cancelled", costCredits: 0, durationMs };
   }
   switch (outcome.kind) {
     case "completed":
@@ -65,8 +64,7 @@ function toRecord(
         taskId,
         attemptNumber,
         status: "succeeded",
-        costCents: outcome.costCents,
-        costUsd: outcome.costUsd,
+        costCredits: outcome.costCredits,
         durationMs,
         commitSha: outcome.commitSha,
       };
@@ -75,8 +73,7 @@ function toRecord(
         taskId,
         attemptNumber,
         status: "failed",
-        costCents: outcome.costCents,
-        costUsd: outcome.costUsd,
+        costCredits: outcome.costCredits,
         durationMs,
         error: outcome.error,
       };
@@ -85,8 +82,7 @@ function toRecord(
         taskId,
         attemptNumber,
         status: "budgetExceeded",
-        costCents: outcome.costCents,
-        costUsd: outcome.costUsd,
+        costCredits: outcome.costCredits,
         durationMs,
         error: TASK_BUDGET_EXCEEDED_REASON,
       };
@@ -95,8 +91,7 @@ function toRecord(
         taskId,
         attemptNumber,
         status: "failed",
-        costCents: outcome.costCents,
-        costUsd: outcome.costUsd,
+        costCredits: outcome.costCredits,
         durationMs,
         error: outcome.error,
       };
@@ -114,7 +109,7 @@ export async function runTaskWithRetries(
   signal: AbortSignal,
 ): Promise<TaskResult> {
   const context: AttemptContext = { task, ports, signal };
-  let spentCents = 0;
+  let spentCredits = 0;
   let previousError: string | undefined;
   let attemptsMade = task.attemptsMade;
 
@@ -123,24 +118,24 @@ export async function runTaskWithRetries(
     const startedAt = ports.now();
     const raw = await runAttemptSafely(context, attemptsMade, previousError);
     if (raw !== "aborted" && raw.kind === "walletExhausted") {
-      return { status: "halted", spentCents, attemptsMade: attemptsMade - 1, reason: WALLET_EXHAUSTED_REASON, cause: "wallet" };
+      return { status: "halted", spentCredits, attemptsMade: attemptsMade - 1, reason: WALLET_EXHAUSTED_REASON, cause: "wallet" };
     }
     const outcome = raw === "aborted" ? raw : await verifyOutcome(context, raw);
     const record = toRecord(task.id, attemptsMade, outcome, ports.now() - startedAt);
     await ports.recordAttempt(record);
-    spentCents += record.costCents;
+    spentCredits += record.costCredits;
 
     if (outcome !== "aborted" && outcome.kind === "providerOutOfCredit") {
-      return { status: "halted", spentCents, attemptsMade, reason: outcome.error, cause: "provider" };
+      return { status: "halted", spentCredits, attemptsMade, reason: outcome.error, cause: "provider" };
     }
-    if (record.status === "succeeded") return { status: "done", spentCents, attemptsMade };
-    if (record.status === "cancelled") return { status: "cancelled", spentCents, attemptsMade };
+    if (record.status === "succeeded") return { status: "done", spentCredits, attemptsMade };
+    if (record.status === "cancelled") return { status: "cancelled", spentCredits, attemptsMade };
     previousError = record.error;
     if (record.status === "budgetExceeded") break;
   }
   return {
     status: "failed",
-    spentCents,
+    spentCredits,
     attemptsMade,
     reason: previousError ?? "Task failed",
   };

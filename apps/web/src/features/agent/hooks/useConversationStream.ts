@@ -10,7 +10,7 @@ import { agentStore } from "../store/agentStore";
 import type { SessionStatus } from "../schemas/agentSchemas";
 
 export interface SessionUsage {
-  cost: number;
+  costCredits: number;
   tokenIn: number;
   tokenOut: number;
   creditsRemaining?: number;

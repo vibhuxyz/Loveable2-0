@@ -30,8 +30,7 @@ function enforceFence(
   if (violations.length === 0) return outcome;
   return {
     kind: "failed",
-    costCents: outcome.costCents,
-    costUsd: outcome.costUsd,
+    costCredits: outcome.costCredits,
     error: `Write fence violated: ${describeViolations(violations)}`,
   };
 }

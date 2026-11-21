@@ -1,3 +1,4 @@
+import { usdToCredits } from "@repo/contracts";
 import { buildTaskDetail, createRunTaskGenerator, type TaskDetail } from "@repo/blueprint";
 import { generateDependencyManifest } from "@repo/planner";
 import { runTsc } from "@repo/verify";
@@ -13,7 +14,6 @@ import { SITE_TEMPLATE, TASK_MAX_ATTEMPTS, TASK_RUN_DEADLINE_MS } from "../const
 import { StubRunStore } from "./stub-run-store";
 import type { PathContext, PathOutcome } from "./types";
 
-const CENTS_PER_USD = 100;
 const FINAL_VERIFY_SESSION = "site-eval";
 
 function executableTasks(context: PathContext): ExecutableTask[] {
@@ -72,8 +72,8 @@ export async function runTaskPath(context: PathContext): Promise<PathOutcome> {
     {
       maxConcurrent: DEFAULT_MAX_CONCURRENT_TASKS,
       maxAttemptsPerTask: context.repair === "production" ? DEFAULT_MAX_ATTEMPTS_PER_TASK : TASK_MAX_ATTEMPTS,
-      budgetCents: Math.ceil(context.generationCapUsd * CENTS_PER_USD),
-      estimatedCostCents: 0,
+      budgetCredits: usdToCredits(context.generationCapUsd),
+      estimatedCostCredits: 0,
       retryFailed: false,
     },
     AbortSignal.any([signal, deadline]),
@@ -87,6 +87,6 @@ export async function runTaskPath(context: PathContext): Promise<PathOutcome> {
     deliveredFiles: [],
     deliverySkipped: [],
     taskSummary: { outcome: summary.outcome, done: summary.done, failed: summary.failed, blocked: summary.blocked, unstarted: summary.unstarted },
-    attempts: store.attempts.map((attempt) => ({ taskId: attempt.taskId, status: attempt.status, costCents: attempt.costCents, durationMs: attempt.durationMs, error: attempt.error })),
+    attempts: store.attempts.map((attempt) => ({ taskId: attempt.taskId, status: attempt.status, costCredits: attempt.costCredits, durationMs: attempt.durationMs, error: attempt.error })),
   };
 }

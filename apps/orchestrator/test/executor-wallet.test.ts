@@ -13,8 +13,8 @@ const never = new AbortController().signal;
 const OPTIONS: ExecutorOptions = {
   maxConcurrent: 1,
   maxAttemptsPerTask: 3,
-  budgetCents: 1000,
-  estimatedCostCents: 10,
+  budgetCredits: 1000,
+  estimatedCostCredits: 10,
   retryFailed: false,
 };
 
@@ -24,7 +24,7 @@ function task(id: string, dependsOn: string[] = []): ExecutableTask {
 
 function portsFor(script: {
   attempt: (taskId: string) => AttemptOutcome;
-  remainingBudgetCents?: () => Promise<number>;
+  remainingBudgetCredits?: () => Promise<number>;
 }): { ports: ExecutorPorts; started: string[]; statuses: Map<string, TaskStatus> } {
   const started: string[] = [];
   const statuses = new Map<string, TaskStatus>();
@@ -41,7 +41,7 @@ function portsFor(script: {
     },
     async recordAttempt() {},
     now: () => 0,
-    ...(script.remainingBudgetCents ? { remainingBudgetCents: script.remainingBudgetCents } : {}),
+    ...(script.remainingBudgetCredits ? { remainingBudgetCredits: script.remainingBudgetCredits } : {}),
   };
   return { ports, started, statuses };
 }
@@ -49,10 +49,10 @@ function portsFor(script: {
 describe("wallet budget", () => {
   it("pauses before a task it cannot pay for and starts nothing", async () => {
     const { ports, started } = portsFor({
-      attempt: () => ({ kind: "completed", costCents: 0 }),
-      remainingBudgetCents: async () => 5,
+      attempt: () => ({ kind: "completed", costCredits: 0 }),
+      remainingBudgetCredits: async () => 5,
     });
-    const summary = await executeRun([task("a")], ports, { ...OPTIONS, estimatedCostCents: 30 }, never);
+    const summary = await executeRun([task("a")], ports, { ...OPTIONS, estimatedCostCredits: 30 }, never);
     expect(summary.outcome).toBe("budget_exhausted");
     expect(started).toEqual([]);
     expect(summary.waiting[0]?.reason.kind).toBe("budget");
@@ -60,13 +60,13 @@ describe("wallet budget", () => {
 
   it("lets tasks that cost nothing run on an empty wallet", async () => {
     const { ports, started } = portsFor({
-      attempt: () => ({ kind: "completed", costCents: 0 }),
-      remainingBudgetCents: async () => 0,
+      attempt: () => ({ kind: "completed", costCredits: 0 }),
+      remainingBudgetCredits: async () => 0,
     });
     const summary = await executeRun(
       [task("schema"), task("page", ["schema"])],
       ports,
-      { ...OPTIONS, estimateCentsFor: (taskId) => (taskId === "schema" ? 0 : 40) },
+      { ...OPTIONS, estimateCreditsFor: (taskId) => (taskId === "schema" ? 0 : 40) },
       never,
     );
     expect(started).toEqual(["schema"]);
@@ -80,14 +80,14 @@ describe("wallet budget", () => {
     const { ports, started } = portsFor({
       attempt: (taskId) => {
         if (taskId === "a") remaining = 500;
-        return { kind: "completed", costCents: 0 };
+        return { kind: "completed", costCredits: 0 };
       },
-      remainingBudgetCents: async () => remaining,
+      remainingBudgetCredits: async () => remaining,
     });
     const summary = await executeRun(
       [task("a"), task("b", ["a"]), task("c", ["b"])],
       ports,
-      { ...OPTIONS, estimatedCostCents: 15 },
+      { ...OPTIONS, estimatedCostCredits: 15 },
       never,
     );
     expect(summary.outcome).toBe("completed");
@@ -96,7 +96,7 @@ describe("wallet budget", () => {
 
   it("pauses the run, leaves the task pending and spends no retry when the wallet refuses an attempt", async () => {
     const { ports, started, statuses } = portsFor({
-      attempt: (taskId) => (taskId === "a" ? { kind: "walletExhausted", costCents: 0 } : { kind: "completed", costCents: 0 }),
+      attempt: (taskId) => (taskId === "a" ? { kind: "walletExhausted", costCredits: 0 } : { kind: "completed", costCredits: 0 }),
     });
     const summary = await executeRun([task("a"), task("b")], ports, OPTIONS, never);
     expect(summary.outcome).toBe("budget_exhausted");
@@ -109,14 +109,14 @@ describe("wallet budget", () => {
 
 describe("a task that hits its own spending cap", () => {
   it("pauses the run as a spending limit instead of reporting a provider failure", async () => {
-    const { ports } = portsFor({ attempt: () => ({ kind: "budgetExceeded", costCents: 200 }) });
+    const { ports } = portsFor({ attempt: () => ({ kind: "budgetExceeded", costCredits: 200 }) });
     const summary = await executeRun([task("a")], ports, OPTIONS, never);
     expect(summary.failed).toEqual(["a"]);
     expect(summary.outcome).toBe("budget_exhausted");
   });
 
   it("stays partial when a task fails for another reason", async () => {
-    const { ports } = portsFor({ attempt: () => ({ kind: "failed", costCents: 1, error: "type error" }) });
+    const { ports } = portsFor({ attempt: () => ({ kind: "failed", costCredits: 1, error: "type error" }) });
     const summary = await executeRun([task("a")], ports, OPTIONS, never);
     expect(summary.outcome).toBe("partial");
   });

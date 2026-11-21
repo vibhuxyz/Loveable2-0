@@ -1,7 +1,7 @@
 import { z } from "zod";
-import type { ChargePurpose } from "@repo/contracts";
+import { usdToCredits, type ChargePurpose } from "@repo/contracts";
 import { DEFAULT_PROVIDER_RETRY_DELAY_MS, collectTurnWithRetry, runToolCalls } from "./agent-loop";
-import { costUsd } from "./providers/pricing";
+import { costCredits } from "./providers/pricing";
 import type { Provider, ToolSpec } from "./providers/types";
 import type { Runtime } from "./runtime";
 import type { AgentEventSink, Budget, Message, StopReason } from "./types";
@@ -59,7 +59,8 @@ export async function runAgentLoop(
   const nextSeq = () => seq++;
   let iterations = 0;
   let estimatedTokens = 0;
-  let totalCostUsd = 0;
+  let totalCostCredits = 0;
+  const maxCostCredits = usdToCredits(budget.maxCostUsd);
 
   const openCallIds = new Set<string>();
 
@@ -90,7 +91,7 @@ export async function runAgentLoop(
       if (Date.now() > budget.deadline) return end("timeout");
       if (iterations >= budget.maxIterations) return end("maxIterations");
       if (estimatedTokens >= budget.maxTokens) return end("budgetExceeded");
-      if (totalCostUsd >= budget.maxCostUsd) return end("budgetExceeded");
+      if (totalCostCredits >= maxCostCredits) return end("budgetExceeded");
       iterations++;
 
       const {
@@ -108,8 +109,8 @@ export async function runAgentLoop(
       );
 
       if (usage) {
-        const costUsdThisTurn = costUsd(billedModel, usage);
-        totalCostUsd += costUsdThisTurn;
+        const costCreditsThisTurn = costCredits(billedModel, usage);
+        totalCostCredits += costCreditsThisTurn;
         await emit({
           type: "usage",
           seq: nextSeq(),
@@ -118,7 +119,7 @@ export async function runAgentLoop(
           inputTokens: usage.inputTokens,
           outputTokens: usage.outputTokens,
           ...(usage.cachedInputTokens ? { cachedInputTokens: usage.cachedInputTokens } : {}),
-          costUsd: costUsdThisTurn,
+          costCredits: costCreditsThisTurn,
           purpose: params.usagePurpose,
         });
       } else {

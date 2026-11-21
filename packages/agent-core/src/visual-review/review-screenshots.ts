@@ -1,7 +1,7 @@
 import type { Attachment } from "@repo/contracts";
 import { extractJsonFromReply } from "../multimodal/parse-json";
 import { createMeteredProvider } from "../providers/metered";
-import { costUsd } from "../providers/pricing";
+import { costCredits } from "../providers/pricing";
 import { OpenAiProvider } from "../providers/openai";
 import type { Provider } from "../providers/types";
 import type { Message } from "../types";
@@ -48,18 +48,18 @@ function loadShots(shots: readonly ReviewShot[]): Loaded {
   return loaded;
 }
 
-async function ask(provider: Provider, messages: Message[], signal: AbortSignal): Promise<{ text: string; costUsd: number }> {
+async function ask(provider: Provider, messages: Message[], signal: AbortSignal): Promise<{ text: string; costCredits: number }> {
   const parts: string[] = [];
   let bytes = 0;
   let cost = 0;
   for await (const chunk of provider.stream(messages, [], { signal })) {
-    if (chunk.type === "usage") cost += costUsd(provider.model, chunk);
+    if (chunk.type === "usage") cost += costCredits(provider.model, chunk);
     if (chunk.type !== "text_delta") continue;
     bytes += Buffer.byteLength(chunk.delta, "utf8");
     if (bytes > MAX_REPLY_BYTES) throw new Error(`Visual review reply exceeded ${MAX_REPLY_BYTES} bytes`);
     parts.push(chunk.delta);
   }
-  return { text: parts.join(""), costUsd: cost };
+  return { text: parts.join(""), costCredits: cost };
 }
 
 function parseReview(text: string): { review: VisualReview } | { error: string } {
@@ -72,7 +72,7 @@ async function runReview(provider: Provider, loaded: Loaded, signal: AbortSignal
   const answer = await ask(provider, [first], signal);
   const parsed = parseReview(answer.text);
   const base = { reviewed: loaded.reviewed, skipped: loaded.skipped, model: provider.model, promptVersion: VISUAL_REVIEW_PROMPT_VERSION };
-  if ("review" in parsed) return { ok: true, review: parsed.review, ...base, costUsd: answer.costUsd };
+  if ("review" in parsed) return { ok: true, review: parsed.review, ...base, costCredits: answer.costCredits };
   const retry = await ask(
     provider,
     [first, { role: "assistant", type: "text", content: answer.text }, { role: "user", type: "text", content: buildRepairPrompt(answer.text, parsed.error) }],
@@ -80,7 +80,7 @@ async function runReview(provider: Provider, loaded: Loaded, signal: AbortSignal
   );
   const repaired = parseReview(retry.text);
   if ("error" in repaired) return { ok: false, reason: `Visual review returned invalid JSON twice: ${repaired.error.slice(0, 300)}` };
-  return { ok: true, review: repaired.review, ...base, costUsd: answer.costUsd + retry.costUsd };
+  return { ok: true, review: repaired.review, ...base, costCredits: answer.costCredits + retry.costCredits };
 }
 
 export async function reviewScreenshots(options: ReviewOptions): Promise<ReviewResult> {

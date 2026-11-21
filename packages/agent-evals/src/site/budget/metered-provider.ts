@@ -1,4 +1,5 @@
-import { costUsd, type Message, type Provider, type ProviderChunk, type ToolSpec } from "@repo/agent-core";
+import { costCredits, type Message, type Provider, type ProviderChunk, type ToolSpec } from "@repo/agent-core";
+import { creditsToUsd } from "@repo/contracts";
 import type { SpendLedger } from "./ledger";
 
 export const MAX_TRANSPORT_RETRIES = 2;
@@ -59,7 +60,7 @@ export class MeteredProvider implements Provider {
       inputTokens: chunk.inputTokens,
       outputTokens: chunk.outputTokens,
       cachedInputTokens: chunk.cachedInputTokens ?? 0,
-      costUsd: costUsd(this.model, chunk),
+      costUsd: creditsToUsd(costCredits(this.model, chunk)),
     });
   }
 }

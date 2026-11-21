@@ -102,7 +102,7 @@ export async function snapshot(scenario: Scenario) {
     prisma.job.findUniqueOrThrow({ where: { id: scenario.jobId } }),
     prisma.message.findMany({ where: { sessionId: scenario.sessionId }, orderBy: { seq: "asc" } }),
     prisma.user.findUniqueOrThrow({ where: { id: scenario.userId }, select: { credits: true } }),
-    prisma.session.findUniqueOrThrow({ where: { id: scenario.sessionId }, select: { cost: true, status: true } }),
+    prisma.session.findUniqueOrThrow({ where: { id: scenario.sessionId }, select: { costCredits: true, status: true } }),
     $`git -C ${scenario.worktreeDir} log --pretty=%s`.text(),
   ]);
   return {
@@ -113,7 +113,7 @@ export async function snapshot(scenario: Scenario) {
     assistantReplies: messages.filter((message) => message.role === "assistant" && message.content.startsWith("Done by")).length,
     messageCount: messages.length,
     creditsSpent: SEED_CREDITS - Number(user.credits),
-    sessionCostUsd: session.cost,
+    sessionCostCredits: Number(session.costCredits),
     sessionStatus: session.status,
     agentCommits: commits.split("\n").filter((subject) => subject.startsWith("agent:")).length,
   };

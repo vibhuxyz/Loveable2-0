@@ -27,7 +27,7 @@ export async function seedTenancyFixture(stamp: number): Promise<TenancyFixture>
     data: { sessionId: session.id, blueprintVersion: 1, intent: {}, stack: {}, entities: [], pages: [], features: [], theme: {} },
   });
   const [run, approval, assetRequest, agentQuestion, integrationRequest] = await Promise.all([
-    prisma.run.create({ data: { sessionId: session.id, blueprintVersion: 1, trigger: "INITIAL", budgetUsd: 1 } }),
+    prisma.run.create({ data: { sessionId: session.id, blueprintVersion: 1, trigger: "INITIAL", budgetCredits: 1_000_000 } }),
     prisma.approval.create({ data: { sessionId: session.id, toolName: "bash", args: {} } }),
     prisma.assetRequest.create({ data: { sessionId: session.id, blueprintId: blueprint.id, slots: [PROBE_SLOT] } }),
     prisma.agentQuestion.create({ data: { sessionId: session.id, questions: [], expiresAt: new Date(Date.now() + FUTURE_MS) } }),

@@ -1,5 +1,5 @@
 import type { OpsCost, OpsErrorGroup, OpsPurposeSpend } from "@repo/contracts";
-import { formatUsd } from "@/shared/lib/formatters";
+import { formatCreditsPrecise } from "@/shared/lib/formatters";
 import { SpendByPurposeCard } from "./SpendByPurposeCard";
 
 export function SideCards({
@@ -29,7 +29,7 @@ export function SideCards({
       </article>
       <article className="rounded-xl border border-border p-4">
         <p className="text-[11px] text-muted">Billing across your projects</p>
-        <p className="mt-2 text-3xl font-semibold">{formatUsd(cost.costUsd)}</p>
+        <p className="mt-2 text-3xl font-semibold">{formatCreditsPrecise(cost.credits)}</p>
         <p className="mt-3 text-[11px] text-muted">
           {cost.credits.toLocaleString()} credits on {cost.jobCount} jobs
         </p>

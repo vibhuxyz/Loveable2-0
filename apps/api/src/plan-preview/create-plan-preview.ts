@@ -1,5 +1,5 @@
 import type { Provider } from "@repo/agent-core";
-import { buildBlueprint, estimateBuildCostCents, persistBlueprint } from "@repo/blueprint";
+import { buildBlueprint, estimateBuildCostCredits, persistBlueprint } from "@repo/blueprint";
 import { answersByNeed, type PlanPreview, type PlanPreviewRequest } from "@repo/contracts";
 import { detectAssetSlots } from "@repo/media";
 import { structuredAnswers } from "@repo/planner";
@@ -20,6 +20,6 @@ export async function createPlanPreview(input: {
     onProgress: (progress) => input.onProgress(toPlannerProgress(progress)),
   });
   const persisted = await persistBlueprint(input.sessionId, plan);
-  const estimatedCostCents = await estimateBuildCostCents(persisted.tasks.map((task) => task.type));
-  return { ...summarizePlan(persisted.blueprintId, plan.blueprint, detectAssetSlots(plan.blueprint)), estimatedCostCents };
+  const estimatedCostCredits = await estimateBuildCostCredits(persisted.tasks.map((task) => task.type));
+  return { ...summarizePlan(persisted.blueprintId, plan.blueprint, detectAssetSlots(plan.blueprint)), estimatedCostCredits };
 }

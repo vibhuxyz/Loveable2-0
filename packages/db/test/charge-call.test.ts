@@ -19,7 +19,7 @@ async function seedUser(): Promise<{ userId: string; sessionId: string }> {
 function charge(userId: string, overrides: Partial<Parameters<typeof chargeCall>[0]> = {}) {
   return chargeCall({
     userId, purpose: "theme", idempotencyKey: `call:${crypto.randomUUID()}:0`,
-    costUsd: CALL_CREDITS / 1_000_000, credits: CALL_CREDITS, inputTokens: 10, outputTokens: 20, ...overrides,
+    credits: CALL_CREDITS, inputTokens: 10, outputTokens: 20, ...overrides,
   });
 }
 
@@ -56,7 +56,7 @@ describe("chargeCall", () => {
 
   it("zero usage writes no row and leaves the balance alone", async () => {
     const { userId } = await seedUser();
-    const result = await charge(userId, { credits: 0, costUsd: 0 });
+    const result = await charge(userId, { credits: 0 });
     expect(result.kind).toBe("skipped");
     expect(await prisma.billingEntry.count({ where: { userId, kind: "usage" } })).toBe(0);
     expect(await balanceOf(userId)).toBe(STARTING_CREDITS);
@@ -66,7 +66,7 @@ describe("chargeCall", () => {
     const { userId, sessionId } = await seedUser();
     const result = await charge(userId, { sessionId, purpose: "plan_preview" });
     const session = await prisma.session.findUniqueOrThrow({ where: { id: sessionId } });
-    expect(session.cost).toBeCloseTo(CALL_CREDITS / 1_000_000, 9);
+    expect(session.costCredits).toBe(BigInt(CALL_CREDITS));
     expect([session.tokenIn, session.tokenOut]).toEqual([10, 20]);
     expect(result.kind === "charged" && result.session?.tokenIn).toBe(10);
   });

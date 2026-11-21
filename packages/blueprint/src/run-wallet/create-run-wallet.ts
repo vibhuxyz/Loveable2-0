@@ -1,4 +1,4 @@
-import { creditsToCents, creditsToUsd, usdToCredits } from "@repo/contracts";
+import { creditsToUsd, usdToCredits } from "@repo/contracts";
 import { MIN_ATTEMPT_USD, RUN_HOLD_TARGET_USD } from "./constants";
 import type { RunWallet, WalletPorts } from "./types";
 
@@ -8,8 +8,8 @@ export function createRunWallet(options: { ports: WalletPorts; taskCapUsd: numbe
   let outstandingUsd = 0;
 
   return {
-    async remainingCents() {
-      return creditsToCents(await ports.ensureHoldCredits(holdTargetCredits));
+    async remainingCredits() {
+      return ports.ensureHoldCredits(holdTargetCredits);
     },
     async openAttempt() {
       const remainingUsd = creditsToUsd(await ports.ensureHoldCredits(holdTargetCredits));

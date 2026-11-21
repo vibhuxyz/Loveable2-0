@@ -78,7 +78,7 @@ describe("module build", () => {
   test("a module task fails clearly when the scaffold has not run", async () => {
     const { runtime } = memoryRuntime();
     const attempt = await runModuleTask(taskFor("auth"), optionsWith(runtime, new FakeProvider([])));
-    expect(attempt).toEqual({ kind: "failed", costCents: 0, error: expect.stringContaining("scaffold has not been delivered") });
+    expect(attempt).toEqual({ kind: "failed", costCredits: 0, error: expect.stringContaining("scaffold has not been delivered") });
   });
 
   test("auth installs auth and rbac, then configures them, and every written path is inside the planner's owns", async () => {
