@@ -86,7 +86,6 @@ model Session {
   title        String?
   model        String        @default("gpt-5.4-mini")
   effort       String        @default("medium")
-  cost         Float         @default(0)
   costCredits  BigInt        @default(0)
   tokenIn      Int           @default(0)
   tokenOut     Int           @default(0)
@@ -398,8 +397,6 @@ model Run {
   blueprintVersion Int
   trigger          RunTrigger
   status           RunStatus     @default(QUEUED)
-  budgetUsd        Float         @default(0)
-  totalCostUsd     Float         @default(0)
   budgetCredits    BigInt        @default(0)
   spentCredits     BigInt        @default(0)
   startedAt        DateTime?
@@ -430,7 +427,6 @@ model TaskAttempt {
   attemptNumber Int
   status        TaskAttemptStatus @default(RUNNING)
   model         String
-  costUsd       Float             @default(0)
   costCredits   BigInt            @default(0)
   tokenIn       Int               @default(0)
   tokenOut      Int               @default(0)
@@ -553,7 +549,6 @@ model BillingEntry {
   sequence       Int?
   idempotencyKey String?  @unique(map: "uq_billing_entries__idempotency_key")
   purpose        String?
-  costUsd        Float    @default(0)
   credits        BigInt
   createdAt      DateTime @default(now())
 
