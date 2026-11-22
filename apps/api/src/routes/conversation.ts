@@ -119,7 +119,7 @@ conversationRouter.post("/conversation/questions", async (req, res) => {
       userId: req.userId!,
       ...(sessionId && projectId ? { sessionId } : {}),
     });
-    const { questions, action, reply, analysis } = await runIntakeRound({
+    const { questions, assumptions, action, reply, analysis } = await runIntakeRound({
       request: parsed.data,
       projectId,
       providers: {
@@ -133,7 +133,7 @@ conversationRouter.post("/conversation/questions", async (req, res) => {
     if (action === "reply" && reply && sessionId) {
       await persistChatTurn({ sessionId, prompt: parsed.data.prompt, reply });
     }
-    const body = PromptQuestionsResponse.safeParse({ questions, action, analysis });
+    const body = PromptQuestionsResponse.safeParse({ questions, assumptions, action, analysis });
     if (!body.success) {
       throw new IntakeQuestionsError(
         "GENERATION_FAILED",

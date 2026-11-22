@@ -1,3 +1,11 @@
+import type { OpenDecision } from "@repo/contracts";
+
+export interface FakeAnalysis {
+  readonly complexity: number;
+  readonly decisions?: readonly OpenDecision[];
+  readonly known?: readonly { readonly need: string; readonly value: string }[];
+}
+
 export interface IntakeEvalCase {
   readonly name: string;
   readonly prompt: string;
@@ -5,6 +13,11 @@ export interface IntakeEvalCase {
   readonly mustMention: readonly RegExp[];
   readonly maxQuestions: number;
   readonly maxContactFields: number;
+  readonly fake?: FakeAnalysis;
+}
+
+function pick(need: string, label: string, impact: OpenDecision["impact"]): OpenDecision {
+  return { need, label, text: `How should ${label.toLowerCase()} work?`, options: ["Keep it simple", "Make it flexible"], defaultOptionIndex: 0, impact };
 }
 
 export const INTAKE_EVAL_CASES: readonly IntakeEvalCase[] = [
@@ -64,6 +77,7 @@ export const INTAKE_EVAL_CASES: readonly IntakeEvalCase[] = [
     mustMention: [],
     maxQuestions: 0,
     maxContactFields: 0,
+    fake: { complexity: 2 },
   },
   {
     name: "todo-with-sharing",
@@ -72,6 +86,7 @@ export const INTAKE_EVAL_CASES: readonly IntakeEvalCase[] = [
     mustMention: [],
     maxQuestions: 3,
     maxContactFields: 0,
+    fake: { complexity: 6, decisions: [pick("permissions", "Permissions", "high")], known: [{ need: "sharing", value: "share lists" }] },
   },
   {
     name: "crm-no-catalog",
@@ -80,6 +95,13 @@ export const INTAKE_EVAL_CASES: readonly IntakeEvalCase[] = [
     mustMention: [/lead|deal|pipeline|follow|contact|stage/i],
     maxQuestions: 4,
     maxContactFields: 0,
+    fake: {
+      complexity: 7,
+      decisions: [
+        { ...pick("pipeline", "Deal pipeline", "high"), text: "How do deals move through stages?" },
+        { ...pick("lead-sources", "Lead sources", "low"), text: "Where do leads come from?" },
+      ],
+    },
   },
   {
     name: "habit-tracker-simple",
@@ -88,6 +110,7 @@ export const INTAKE_EVAL_CASES: readonly IntakeEvalCase[] = [
     mustMention: [],
     maxQuestions: 1,
     maxContactFields: 0,
+    fake: { complexity: 2 },
   },
   {
     name: "design-stated",
@@ -96,5 +119,6 @@ export const INTAKE_EVAL_CASES: readonly IntakeEvalCase[] = [
     mustMention: [],
     maxQuestions: 4,
     maxContactFields: 2,
+    fake: { complexity: 3 },
   },
 ];

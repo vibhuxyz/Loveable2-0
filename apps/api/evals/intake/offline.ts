@@ -1,27 +1,30 @@
 import { FakeProvider } from "@repo/agent-core";
-import { INTAKE_EVAL_CASES } from "./cases";
+import { INTAKE_EVAL_CASES, type IntakeEvalCase } from "./cases";
 import { measureRound } from "./measure-round";
 import { caseFailures, formatCaseRow } from "./score";
 
-const FAKE_ANALYSIS = JSON.stringify({
-  intent: "create",
-  changeType: "component",
-  risk: "low",
-  route: "frontend",
-  component: "none",
-  complexity: 3,
-  ambiguity: 3,
-  confidence: 0.9,
-  features: [],
-});
-const NO_MODEL_QUESTIONS = `{"questions":[]}`;
+const DEFAULT_FAKE_COMPLEXITY = 6;
+
+function fakeAnalysis(evalCase: IntakeEvalCase): string {
+  const fake = evalCase.fake ?? { complexity: DEFAULT_FAKE_COMPLEXITY };
+  return JSON.stringify({
+    intent: "create",
+    changeType: "component",
+    risk: "low",
+    route: "frontend",
+    component: "none",
+    complexity: fake.complexity,
+    ambiguity: 3,
+    confidence: 0.9,
+    features: [],
+    decisions: fake.decisions ?? [],
+    known: fake.known ?? [],
+  });
+}
 
 const rows = await Promise.all(
   INTAKE_EVAL_CASES.map(async (evalCase) => {
-    const provider = new FakeProvider([
-      { kind: "text", text: FAKE_ANALYSIS },
-      { kind: "text", text: NO_MODEL_QUESTIONS },
-    ]);
+    const provider = new FakeProvider([{ kind: "text", text: fakeAnalysis(evalCase) }]);
     const round = await measureRound(evalCase.prompt, provider);
     return {
       name: evalCase.name,

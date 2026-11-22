@@ -138,6 +138,7 @@ export const PromptQuestionsRequest = z.object({
 
 export const PromptQuestionsResponse = z.object({
   questions: z.array(PromptQuestionSchema).max(8),
+  assumptions: z.array(PromptQuestionSchema).max(8).default([]),
   action: z.enum(["plan", "send", "reply"]).default("send"),
   analysis: PromptAnalysisSchema.optional(),
 });

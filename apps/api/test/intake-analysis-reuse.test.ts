@@ -8,7 +8,6 @@ const CREATE_DECISION = JSON.stringify({
   intent: "create", changeType: "component", risk: "low", route: "frontend",
   component: "none", complexity: 3, ambiguity: 2, confidence: 0.9,
 });
-const NO_QUESTIONS = `{"questions":[]}`;
 const ANSWERS = { sharing: "Just me" };
 
 function counted(provider: Provider): { provider: Provider; calls: () => number } {
@@ -39,7 +38,7 @@ function round(provider: Provider, request: { analysis?: PromptAnalysis; prompt?
 }
 
 async function firstRoundAnalysis(): Promise<PromptAnalysis> {
-  const first = scripted(CREATE_DECISION, NO_QUESTIONS);
+  const first = scripted(CREATE_DECISION);
   const result = await runIntakeRound({
     request: { prompt: PROMPT },
     projectId: null,
@@ -51,32 +50,32 @@ async function firstRoundAnalysis(): Promise<PromptAnalysis> {
 }
 
 describe("answer rounds", () => {
-  it("skip the analysis call when the first analysis is still fresh", async () => {
+  it("make no model call when the first analysis is still fresh", async () => {
     const analysis = await firstRoundAnalysis();
-    const provider = scripted(NO_QUESTIONS);
+    const provider = scripted();
     const result = await round(provider.provider, { analysis });
-    expect(provider.calls()).toBe(1);
+    expect(provider.calls()).toBe(0);
     expect(result.action).toBe("plan");
     expect(result.analysis).toEqual(analysis);
   });
 
   it("analyse again when the prompt hash no longer matches", async () => {
     const analysis = await firstRoundAnalysis();
-    const provider = scripted(CREATE_DECISION, NO_QUESTIONS);
+    const provider = scripted(CREATE_DECISION);
     await round(provider.provider, { analysis, prompt: "build me a todo app please" });
-    expect(provider.calls()).toBe(2);
+    expect(provider.calls()).toBe(1);
   });
 
   it("analyse again when the analysis prompt version is old", async () => {
     const analysis = await firstRoundAnalysis();
-    const provider = scripted(CREATE_DECISION, NO_QUESTIONS);
+    const provider = scripted(CREATE_DECISION);
     await round(provider.provider, { analysis: { ...analysis, promptVersion: "analyze@0" } });
-    expect(provider.calls()).toBe(2);
+    expect(provider.calls()).toBe(1);
   });
 
   it("analyse again when no analysis is sent", async () => {
-    const provider = scripted(CREATE_DECISION, NO_QUESTIONS);
+    const provider = scripted(CREATE_DECISION);
     await round(provider.provider, {});
-    expect(provider.calls()).toBe(2);
+    expect(provider.calls()).toBe(1);
   });
 });

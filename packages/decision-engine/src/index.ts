@@ -21,6 +21,7 @@ export {
   extractErrorHints,
   ANALYZE_TIMEOUT_MS,
   type AnalyzeInput,
+  type AnalyzeTopic,
   type ErrorHints,
   type ParsedDecisions,
   type PromptAnalysisReading,
