@@ -1,4 +1,4 @@
-export { advanceDiscovery, selectDiscoveryQuestions } from "./select";
+export { advanceDiscovery, discoveryCandidates, selectDiscoveryQuestions } from "./select";
 export { extractFacts } from "./extract";
 export {
   extractBusinessName,

@@ -83,3 +83,10 @@ export function selectDiscoveryQuestions(
 ): readonly DiscoveryQuestion[] {
   return advanceDiscovery(prompt, answers).questions;
 }
+
+export function discoveryCandidates(
+  prompt: string,
+  answers: Readonly<Record<string, string>> = {},
+): readonly DiscoveryQuestion[] {
+  return remainingTopics(extractFacts(prompt, answers)).map(toQuestion);
+}

@@ -125,7 +125,14 @@ export {
   type SkippedAddition,
 } from "./universal";
 export {
+  selectIntakeQuestions,
+  SIMPLE_COMPLEXITY_MAX,
+  type IntakeSelection,
+  type IntakeSelectionInput,
+} from "./intake-selection";
+export {
   advanceDiscovery,
+  discoveryCandidates,
   selectDiscoveryQuestions,
   extractFacts,
   workflowsFrom,
