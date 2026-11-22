@@ -4,17 +4,9 @@ export const EXPLICIT_CONFIDENCE = 0.95;
 export const INFERRED_CONFIDENCE = 0.6;
 export const DEFAULT_CONFIDENCE = 0.8;
 export const QUESTION_CONFIDENCE_THRESHOLD = 0.7;
-export const MAX_QUESTIONS = 8;
-export const MAX_GAP_QUESTIONS = 3;
 export const MAX_PROMPT_CHARS = 4000;
-export const MAX_QUESTION_NEED_CHARS = 40;
 export const MAX_QUESTION_TEXT_CHARS = 240;
-export const MAX_QUESTION_LABEL_CHARS = 40;
-export const MAX_QUESTION_WHY_CHARS = 280;
 export const MAX_EVIDENCE_PER_NEED = 5;
-export const MIN_QUESTION_OPTIONS = 2;
-export const MAX_QUESTION_OPTIONS = 8;
-export const MAX_QUESTION_OPTION_CHARS = 60;
 export const MAX_KNOWN_FACTS = 8;
 export const MIN_KNOWN_FACT_CHARS = 3;
 

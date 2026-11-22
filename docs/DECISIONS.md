@@ -3108,6 +3108,22 @@ needs its own approval before it starts. Phase 7 needed a funded model key; it w
 
 ---
 
+## Decision 94: Intake asks only the open decisions, chosen by code from the prompt analysis ✅ ACTIVE _(2026-11-22, target: intake questions; user-approved plan)_
+
+**Context.** Intake made two model calls (analysis, then question phrasing) and always asked the catalog batch plus Design and Images, even for "build me a basic todo app".
+
+**Decision.**
+- One analysis call also returns `decisions` and `known` when the project has no built app. Prompt version `analyze@2`.
+- `selectIntakeQuestions` (pure code) picks questions: must-ask topics and non-defaultable facts always; `impact: "high"` decisions on non-simple requests; everything else becomes an assumption with a default. Cap 4, or 8 for apps that take orders.
+- Answer rounds make no model call; they reuse the first analysis when its hash and version are still fresh.
+- The phrasing call and its parser were deleted.
+
+**Why.** Fewer calls and fewer questions, and the choice of what to ask is deterministic and testable. Defaults are shown instead of hidden.
+
+**Trade-offs.** The analysis output is longer for new apps (own byte cap and timeout). `SIMPLE_COMPLEXITY_MAX` and the timeout come from eval numbers in `docs/PERF_BASELINE.md`. The decision schema lives in `@repo/contracts` because `decision-engine` does not depend on `planner`.
+
+---
+
 ## Open — not yet decided
 
 These block work when they're reached. Each needs an entry above before the relevant slice starts.

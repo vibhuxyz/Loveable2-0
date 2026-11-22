@@ -32,7 +32,6 @@ const SITE_LANGUAGE = topic(
 
 const SERVICE_TOPICS: readonly MaterialTopic[] = [PRIMARY_ACTION, WORK_SHOWCASE, SITE_LANGUAGE];
 
-export const GENERIC_SERVICE_TOPIC_IDS: ReadonlySet<string> = new Set(SERVICE_TOPICS.map((item) => item.id));
 
 export function serviceBusinessTopics(): readonly MaterialTopic[] {
   return SERVICE_TOPICS;

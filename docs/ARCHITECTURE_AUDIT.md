@@ -224,7 +224,7 @@ Intake detail (step 3), `apps/api/src/intake/run-intake-round.ts`:
 1. `projectHasBuiltApp` decides "follow-up". `isRepairPrompt` detects repair prompts.
 2. For a first prompt, `promptKind` runs: a regex `isConversationalMessage`, then an LLM `classify`, falling back to keyword matching `isBuildByKeywords` if the classifier is unavailable. A follow-up skips the model and uses regex only (`kindWithoutModel`). This is the fix from the latest commit (`f72ad7b`, "Answer chat messages at intake without booting a sandbox").
 3. `intakeAction` returns `reply` (chat answered directly, no sandbox), `send` (skip questions), or `plan` (ask questions).
-4. For `plan`, `generateIntakeQuestions` calls the model with a 30 s-class timeout (`QUESTIONS_TIMEOUT_MS`) and falls back to the catalog in `@repo/planner/discovery`. `withCreativeChoiceQuestions` adds the "I'll choose / Decide for me" questions for design and images (D81).
+4. For `plan`, the questions come from `selectIntakeQuestions` using the decisions returned by the analysis call (no second model call; catalog fallback when there are none). `withCreativeChoiceQuestions` adds the "I'll choose / Decide for me" questions for design and images (D81).
 
 `POST /conversation` guards, in order **[V]**: ownership of session; ownership of `blueprintId`; Redis rate limit (20/min/user); `hasRunCapacity` (3 active sessions per project); `hasUserSandboxCapacity` (5 per user); `isWorktreeBusy` (409).
 
@@ -306,7 +306,6 @@ Everything flows as frames through Redis `session:<id>` pub/sub into `attachSseC
 |---|---|---|---|---|---|
 | `promptKind` → `classify` (API) | chat vs new app | `plannerModel(plan)`: `PLANNER_MODEL` env, else best model with a key for the plan | 10 s; no retry | Falls back to keyword rules | No |
 | `replyToChat` | answer small talk without a sandbox | planner model | | Falls back to action `send` | No |
-| `generateIntakeQuestions` | questions | planner model | `QUESTIONS_TIMEOUT_MS` | Catalog fallback | No |
 | `generateThemeOptions` | themes | planner model | 35 s | Presets | No |
 | `buildBlueprint` → `classifyIntent`, `generateBlueprintContent` | intent + pages/entities/features | planner model; content falls back to `bestAvailableModel()` if no provider is passed | whole build capped at 180 s (`BUILD_BLUEPRINT_TIMEOUT_MS`); no retry | `BuildBlueprintError` codes `INTENT_FAILED` / `CONTENT_FAILED` / `PLAN_INVALID` / `TIMEOUT`. Never LLM-repaired (D39) | No |
 | `analyzeMultimodalPrompt` | spec from attachments | planner model | | If not ok, plan proceeds without a specification | No |

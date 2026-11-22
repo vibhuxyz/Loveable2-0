@@ -1,5 +1,4 @@
 import { MAX_KNOWN_FACTS, MAX_QUESTION_TEXT_CHARS, MIN_KNOWN_FACT_CHARS } from "./constants";
-import type { IntakeQuestion } from "./types";
 
 function normalize(text: string): string {
   return text.toLowerCase().replace(/\s+/g, " ").trim();
@@ -17,11 +16,4 @@ export function groundedKnownNeeds(known: Readonly<Record<string, string>>, prom
     .filter(([, value]) => isGroundedFact(value, request))
     .map(([need]) => need);
   return new Set(grounded);
-}
-
-export function withoutKnownFacts(
-  catalog: readonly IntakeQuestion[],
-  knownNeeds: ReadonlySet<string>,
-): IntakeQuestion[] {
-  return catalog.filter((question) => !(question.inputType === "short-text" && knownNeeds.has(question.need)));
 }

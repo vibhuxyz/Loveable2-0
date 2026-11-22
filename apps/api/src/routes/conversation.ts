@@ -135,26 +135,22 @@ conversationRouter.post("/conversation/questions", async (req, res) => {
     }
     const body = PromptQuestionsResponse.safeParse({ questions, assumptions, action, analysis });
     if (!body.success) {
-      throw new IntakeQuestionsError(
-        "GENERATION_FAILED",
-        "Could not generate questions for this prompt",
-      );
+      throw new IntakeQuestionsError("Could not generate questions for this prompt");
     }
     res.json(body.data);
   } catch (error) {
-    const timeout = error instanceof IntakeQuestionsError && error.code === "TIMEOUT";
     const message =
       error instanceof IntakeQuestionsError
         ? error.message
         : "Could not generate questions. Try again.";
     log.error("intake questions failed", {
       userId: req.userId,
-      code: timeout ? "GENERATION_TIMEOUT" : "GENERATION_FAILED",
+      code: "GENERATION_FAILED",
       message: error instanceof IntakeQuestionsError ? message : String(error),
     });
     return res.status(503).json({
       error: {
-        code: timeout ? "GENERATION_TIMEOUT" : "GENERATION_FAILED",
+        code: "GENERATION_FAILED",
         message,
         details: {},
         requestId: requestIdOf(res),

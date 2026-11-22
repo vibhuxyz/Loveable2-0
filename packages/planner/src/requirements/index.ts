@@ -1,9 +1,7 @@
 export { detectNeeds } from "./detect-needs";
 export { selectQuestions } from "./select-questions";
 export { applyAnswers } from "./apply-answers";
-export { buildQuestionsPrompt, parseGeneratedQuestions, mergeQuestionPhrasing } from "./generate-questions";
-export type { ParsedQuestions } from "./generate-questions";
-export { groundedKnownNeeds, withoutKnownFacts } from "./known-facts";
+export { groundedKnownNeeds } from "./known-facts";
 export { applyPromptAnswers, SKIP_PROMPT_ANSWER } from "./apply-prompt-answers";
 export type { PromptAnswer } from "./apply-prompt-answers";
 export { INTAKE_QUESTIONS_INTRO, requirementTurns } from "./requirement-turns";

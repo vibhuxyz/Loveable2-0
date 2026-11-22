@@ -1,8 +1,4 @@
-export {
-  generateIntakeQuestions,
-  IntakeQuestionsError,
-  QUESTIONS_TIMEOUT_MS,
-} from "./generate-questions";
+export { IntakeQuestionsError } from "./intake-questions-error";
 export { projectHasBuiltApp } from "./has-built-app";
 export { intakeAction, type IntakeAction } from "./intake-action";
 export { INTAKE_PROGRESS, type IntakeProgress } from "./progress-steps";

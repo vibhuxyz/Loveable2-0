@@ -78,7 +78,7 @@ Then `runIntakeRound`:
 `POST /conversation` accepts the optional `analysis` and keeps it only if it is still valid for this exact turn (`analysisForPrompt` → `isAnalysisFresh` in `packages/contracts/src/prompt-analysis`). The same function is used by the API and the worker. The analysis is rejected when:
 
 - `promptHash` (SHA-256 of the exact UTF-8 bytes stored as the user message, NUL characters removed) differs,
-- `promptVersion` is not the current `ANALYZE_PROMPT_VERSION` (`analyze@1`),
+- `promptVersion` is not the current `ANALYZE_PROMPT_VERSION` (`analyze@2`),
 - the turn carries "Change the plan" feedback.
 
 A valid analysis is written to the new `Job.analysis` JSON column (migration `20261029162051_add_job_analysis`). Theme choice and an approved plan do not invalidate it; they override routing anyway (section 2.5).
@@ -120,14 +120,22 @@ The worker no longer classifies a second time when a valid analysis is stored on
 
 ### 1.3 Intake: producing the questions
 
-`generateIntakeQuestions` (`apps/api/src/intake/generate-questions.ts`):
+One analysis call both routes the prompt and finds the open decisions. Pure code then chooses what to ask.
 
-1. **Catalog first (code).** `selectDiscoveryQuestions(prompt, answers)` in `packages/planner/src/discovery` picks questions from a fixed catalog based on what the prompt already says and what has already been answered. Each catalog question has: `need`, `text`, `label`, `options`, `defaultOptionIndex`, `inputType`, `importance`, `why`, optional `prefill`.
-2. **Model rewording (optional).** `phraseQuestions` sends the catalog plus the prompt to the model (`buildQuestionsPrompt`, output capped at 8,000 bytes, 30 s timeout) and parses the answer (`parseGeneratedQuestions`). Two things come back: reworded questions and a list of "known facts" already stated in the prompt.
-3. **Grounding.** `groundedKnownNeeds(parsed.known, prompt)` keeps only needs the prompt text really supports, so the model cannot claim "the user already said X" without evidence. `withoutKnownFacts` removes those from the catalog list. `mergeQuestionPhrasing` applies the new wording to the remaining catalog questions; the model cannot invent new needs.
-4. **Fallbacks.** Output too large → catalog as is. Any phrasing failure or timeout → catalog as is (logged). Only a hard failure of the whole step raises `IntakeQuestionsError` (`TIMEOUT` or `GENERATION_FAILED`), which the route returns as 503.
-5. If there are no catalog questions and this is not the first round, the result is empty (nothing more to ask).
-6. `withCreativeChoiceQuestions` adds the "I'll choose / Decide for me" questions for **design** and **images** (D81).
+**Round 1 (no answers yet).**
+
+1. `runIntakeRound` computes the catalog topics for the prompt (`discoveryCandidates`, `packages/planner/src/discovery`) and passes their `need` ids to `analyzePrompt` so the model reuses them.
+2. When the project has no built app and the prompt is not a repair, the analysis prompt adds `DECISIONS_INSTRUCTION` (`packages/decision-engine/src/analyze/decisions`). The model also returns `decisions` (up to 8: `need`, `label`, `text`, 2-4 `options`, `defaultOptionIndex`, `impact` `high | low`) and `known` (facts the request states word for word). They are parsed separately from the routing fields (`parseDecisions`, schema `OpenDecisionSchema` in `@repo/contracts`), so bad decisions become `[]` and routing is unaffected. Output is capped at `MAX_ANALYSIS_OUTPUT_BYTES`; the timeout is `ANALYZE_WITH_DECISIONS_TIMEOUT_MS`. Decisions stay inside the API and are not part of `PromptAnalysis`.
+3. `selectIntakeQuestions` (`packages/planner/src/intake-selection`) returns `{ questions, assumptions }`:
+   1. `groundedKnownNeeds` removes anything the prompt already answers.
+   2. Simple request (`complexity <= SIMPLE_COMPLEXITY_MAX`, or the prompt says "basic / simple / minimal"): only must-ask topics (`ordering-mode`, `payment-method`, `guest-checkout`) and facts that cannot be defaulted (business name, contacts) become questions; everything else is an assumption.
+   3. Otherwise: must-ask topics, non-defaultable facts and `impact: "high"` decisions, de-duplicated by `need` (catalog wording wins), capped at 4 (8 when the app takes orders). Low-impact decisions and anything over the cap become assumptions (at most 8).
+   4. Decisions empty on a non-simple request: the catalog batch as it was before (`catalogFallback`).
+4. `withCreativeChoiceQuestions` still adds the design and images questions (D81) until they move to the plan card.
+
+**Answer rounds.** No model call: if the browser sends back the first `analysis` and it is still fresh (and its path is `plan`), `reusableAnalysis` reuses it; the questions are the catalog follow-ups that the answers unlocked.
+
+The response is `{ questions, assumptions, action, analysis }`. The former question-phrasing call (`generateIntakeQuestions`, `buildQuestionsPrompt`, `mergeQuestionPhrasing`) was removed; see D94.
 
 The older, purely code-based version of this logic is in `packages/planner/src/requirements` and is still the basis for need detection (below).
 
