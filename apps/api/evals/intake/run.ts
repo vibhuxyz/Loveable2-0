@@ -1,9 +1,17 @@
 import { OpenAiProvider, plannerModel } from "@repo/agent-core";
 import { PlanIdSchema, type PlanId } from "@repo/contracts";
 import { selectDiscoveryQuestions } from "@repo/planner";
-import { QUESTIONS_TIMEOUT_MS, generateIntakeQuestions } from "../../src/intake";
 import { INTAKE_EVAL_CASES, type IntakeEvalCase } from "./cases";
-import { caseFailures, isSameAsCatalog, percentile, sharedNeedRate, type CaseResult } from "./score";
+import { measureRound } from "./measure-round";
+import {
+  caseFailures,
+  formatCaseRow,
+  isSameAsCatalog,
+  percentile,
+  sharedNeedRate,
+  withoutCreativeChoice,
+  type CaseResult,
+} from "./score";
 
 const MAX_PARALLEL_CASES = 3;
 const P50 = 0.5;
@@ -11,17 +19,21 @@ const P90 = 0.9;
 const PERCENT = 100;
 
 async function runCase(evalCase: IntakeEvalCase, model: string): Promise<CaseResult> {
-  const provider = new OpenAiProvider({ model });
-  const startedAt = performance.now();
-  const questions = await generateIntakeQuestions(
-    evalCase.prompt,
-    provider,
-    AbortSignal.timeout(QUESTIONS_TIMEOUT_MS),
+  const round = await measureRound(evalCase.prompt, new OpenAiProvider({ model }));
+  const isCatalogFallback = isSameAsCatalog(
+    withoutCreativeChoice(round.questions),
+    selectDiscoveryQuestions(evalCase.prompt),
   );
-  const latencyMs = Math.round(performance.now() - startedAt);
-  const isCatalogFallback = isSameAsCatalog(questions, selectDiscoveryQuestions(evalCase.prompt));
-  const failures = [...caseFailures(evalCase, questions), ...(isCatalogFallback ? ["fell back to catalog"] : [])];
-  return { name: evalCase.name, latencyMs, needs: questions.map((question) => question.need), isCatalogFallback, failures };
+  const failures = [...caseFailures(evalCase, round.questions), ...(isCatalogFallback ? ["fell back to catalog"] : [])];
+  return {
+    name: evalCase.name,
+    latencyMs: round.latencyMs,
+    modelCalls: round.modelCalls,
+    complexity: round.complexity,
+    needs: round.questions.map((question) => question.need),
+    isCatalogFallback,
+    failures,
+  };
 }
 
 async function runAll(cases: readonly IntakeEvalCase[], model: string): Promise<CaseResult[]> {
@@ -37,15 +49,14 @@ function report(results: readonly CaseResult[], model: string): string {
   const latencies = results.map((result) => result.latencyMs);
   const passed = results.filter((result) => result.failures.length === 0).length;
   const fallbacks = results.filter((result) => result.isCatalogFallback).length;
-  const rows = results.map((result) => {
-    const status = result.failures.length === 0 ? "PASS" : `FAIL (${result.failures.join("; ")})`;
-    return `${result.name.padEnd(28)} ${String(result.latencyMs).padStart(6)}ms  [${result.needs.join(", ")}]  ${status}`;
-  });
+  const totalCalls = results.reduce((sum, result) => sum + result.modelCalls, 0);
+  const totalQuestions = results.reduce((sum, result) => sum + result.needs.length, 0);
   return [
     `Intake eval — model ${model}`,
-    ...rows,
+    ...results.map(formatCaseRow),
     ``,
     `passed ${passed}/${results.length} · catalog fallbacks ${fallbacks} · latency p50 ${percentile(latencies, P50)}ms p90 ${percentile(latencies, P90)}ms`,
+    `model calls ${totalCalls} total (${(totalCalls / results.length).toFixed(1)}/case) · questions ${totalQuestions} total (${(totalQuestions / results.length).toFixed(1)}/case)`,
     `shared questions across prompts ${Math.round(sharedNeedRate(results) * PERCENT)}% (lower means more tailored)`,
   ].join("\n");
 }

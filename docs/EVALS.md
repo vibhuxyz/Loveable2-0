@@ -46,8 +46,11 @@ contact form, how past work is shown, and the site language, none of which chang
 
 | Script                              | Key | What it runs                                                                  |
 | ----------------------------------- | --- | ----------------------------------------------------------------------------- |
-| `bun run eval:intake:offline`       | No  | Catalog + a `FakeProvider` that returns no questions. Checks banned needs, question cap, contact-field cap |
-| `bun run eval:intake`               | Yes | Same cases with a real model. Adds relevance (`mustMention`), catalog-fallback and latency |
+| `bun run eval:intake:offline`       | No  | The full intake round with a `FakeProvider` (fixed analysis, no phrasing). Checks banned needs, question cap, contact-field cap |
+| `bun run eval:intake`               | Yes | Same cases with a real model. Adds relevance (`mustMention`), catalog-fallback, model calls, analysis complexity and latency |
+
+Both drive `runIntakeRound`, so the counts include the Design and Images questions. Each row shows
+question count, model calls (counted by a provider wrapper) and the analysis complexity.
 
 Run from `apps/api`. Live runs take `EVAL_MODEL=<model>` (e.g. `deepseek-v4-flash`) and `EVAL_PLAN`.
 

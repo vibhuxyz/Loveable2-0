@@ -1,12 +1,22 @@
+import { CREATIVE_CHOICE_NEEDS } from "@repo/contracts";
 import type { IntakeQuestion } from "@repo/planner";
 import type { IntakeEvalCase } from "./cases";
+
+const CREATIVE_NEEDS: ReadonlySet<string> = new Set(Object.values(CREATIVE_CHOICE_NEEDS));
+const NO_COMPLEXITY = "-";
 
 export interface CaseResult {
   readonly name: string;
   readonly latencyMs: number;
+  readonly modelCalls: number;
+  readonly complexity: number | undefined;
   readonly needs: readonly string[];
   readonly isCatalogFallback: boolean;
   readonly failures: readonly string[];
+}
+
+export function withoutCreativeChoice<T extends Pick<IntakeQuestion, "need">>(questions: readonly T[]): T[] {
+  return questions.filter((question) => !CREATIVE_NEEDS.has(question.need));
 }
 
 export function isSameAsCatalog(
@@ -48,4 +58,11 @@ export function sharedNeedRate(results: readonly CaseResult[]): number {
 export function percentile(values: readonly number[], fraction: number): number {
   const sorted = [...values].sort((a, b) => a - b);
   return sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * fraction))] ?? 0;
+}
+
+export function formatCaseRow(result: CaseResult): string {
+  const status = result.failures.length === 0 ? "PASS" : `FAIL (${result.failures.join("; ")})`;
+  const complexity = result.complexity === undefined ? NO_COMPLEXITY : String(result.complexity);
+  const stats = `${String(result.needs.length).padStart(2)}q ${result.modelCalls} calls cx ${complexity.padStart(2)}`;
+  return `${result.name.padEnd(28)} ${String(result.latencyMs).padStart(6)}ms  ${stats}  [${result.needs.join(", ")}]  ${status}`;
 }
