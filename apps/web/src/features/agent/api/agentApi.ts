@@ -68,6 +68,7 @@ export const agentApi = {
     sessionId?: string,
     answers?: Readonly<Record<string, PromptAnswerValue>>,
     attachments?: readonly Attachment[],
+    analysis?: PromptAnalysis,
   ) =>
     httpClient
       .post("/conversation/questions", {
@@ -75,6 +76,7 @@ export const agentApi = {
         sessionId,
         ...(answers && Object.keys(answers).length > 0 ? { answers } : {}),
         ...(attachments && attachments.length > 0 ? { attachments } : {}),
+        ...(analysis ? { analysis } : {}),
       })
       .then((body) => {
         const parsed = PromptQuestionsResponse.safeParse(body);

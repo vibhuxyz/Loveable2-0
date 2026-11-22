@@ -1,4 +1,4 @@
-import type { Attachment, ThemeOption } from "@repo/contracts";
+import type { Attachment, PromptAnalysis, ThemeOption } from "@repo/contracts";
 import { SKIP_ANSWER, type PlanAnswers, type PlanQuestion } from "@/features/plan";
 import { agentApi } from "../api/agentApi";
 import { agentStore } from "../store/agentStore";
@@ -22,6 +22,10 @@ function uniqueQuestions(questions: readonly PlanQuestion[]): PlanQuestion[] {
     unique.push(question);
   }
   return unique;
+}
+
+function analysisField(analysis: PromptAnalysis | undefined): { analysis?: PromptAnalysis } {
+  return analysis ? { analysis } : {};
 }
 
 export function withDefaults(questions: readonly PlanQuestion[], answers: PlanAnswers): PlanAnswers {
@@ -49,6 +53,8 @@ export function fetchRound(
   const isCurrent = (current: IntakeGate | null) =>
     Boolean(current && current.prompt === prompt && current.afterSeq === afterSeq);
   const activeAttachments = attachments ?? controls.gate?.attachments;
+  const analysis = controls.gate?.prompt === prompt ? controls.gate.analysis : undefined;
+  const carried = analysisField(analysis);
   agentStore.getState().clearIntakeSteps();
   controls.setGate({
     prompt,
@@ -59,9 +65,10 @@ export function fetchRound(
     error: null,
     afterSeq,
     attachments: activeAttachments,
+    ...carried,
   });
   const catalogAnswers = Object.keys(answers).length > 0 ? withDefaults(asked, answers) : undefined;
-  void agentApi.questionsFor(prompt, controls.sessionId, catalogAnswers, activeAttachments).then(
+  void agentApi.questionsFor(prompt, controls.sessionId, catalogAnswers, activeAttachments, analysis).then(
     (round) => {
       if (round.questions.length > 0) {
         controls.setGate((current) => {
@@ -75,6 +82,7 @@ export function fetchRound(
             error: null,
             afterSeq,
             attachments: activeAttachments,
+            ...analysisField(round.analysis ?? analysis),
           };
         });
         return;
@@ -110,6 +118,7 @@ export function fetchRound(
           error: errorText(error),
           afterSeq,
           attachments: activeAttachments,
+          ...carried,
         };
       });
     },

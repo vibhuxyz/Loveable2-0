@@ -1,4 +1,4 @@
-import type { Attachment, PlanPreview, ThemeOption } from "@repo/contracts";
+import type { Attachment, PlanPreview, PromptAnalysis, ThemeOption } from "@repo/contracts";
 import type { PlanAnswers, PlanQuestion } from "@/features/plan";
 import type { OutgoingMessage } from "../hooks/useSendMessage";
 
@@ -16,6 +16,7 @@ export interface IntakeGate {
   plan?: PlanPreview;
   planFeedback?: readonly string[];
   attachments?: readonly Attachment[];
+  analysis?: PromptAnalysis;
 }
 
 export interface IntakeControls {

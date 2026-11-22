@@ -133,6 +133,7 @@ export const PromptQuestionsRequest = z.object({
   sessionId: z.string().min(1).optional(),
   attachments: z.array(ImageAttachmentSchema).max(MAX_ATTACHMENTS_PER_MESSAGE).optional(),
   answers: z.record(z.string(), PromptAnswerValue).optional(),
+  analysis: PromptAnalysisSchema.optional(),
 });
 
 export const PromptQuestionsResponse = z.object({

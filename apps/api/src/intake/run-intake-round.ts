@@ -8,6 +8,7 @@ import { projectHasBuiltApp } from "./has-built-app";
 import { intakeAction, type IntakeAction } from "./intake-action";
 import { INTAKE_PROGRESS, type IntakeProgress } from "./progress-steps";
 import { recentMessageTexts } from "./recent-messages";
+import { reusableAnalysis } from "./reusable-analysis";
 import { replyToChat } from "./reply-to-chat";
 import { withCreativeChoiceQuestions } from "./with-creative-choice-questions";
 
@@ -89,7 +90,7 @@ export async function runIntakeRound(input: IntakeRoundInput): Promise<IntakeRou
     return chatResult(request.prompt, providers.reply);
   }
   onProgress(INTAKE_PROGRESS.checkingProject);
-  const analysis = await analyzeRequest(input);
+  const analysis = (await reusableAnalysis(request)) ?? (await analyzeRequest(input));
   const action = intakeAction(analysis.suggestedPath, { canReplyInChat: isChatAllowed });
   if (action === "reply") {
     onProgress(INTAKE_PROGRESS.writingReply);
