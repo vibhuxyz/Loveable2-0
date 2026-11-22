@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import type { PromptAnalysis, ThemeOption } from "@repo/contracts";
+import { ANALYZE_PROMPT_VERSION, type PromptAnalysis, type ThemeOption } from "@repo/contracts";
 import { UNKNOWN_DECISION, type Decision, type DecisionResult } from "@repo/decision-engine";
 import { shouldRunBlueprintPath } from "../src/worker/should-run-blueprint";
 
@@ -119,7 +119,7 @@ function analysisWith(overrides: Partial<PromptAnalysis>): PromptAnalysis {
     extractedHints: { files: [], errorLines: [], mentionedFeatures: [] },
     source: "model",
     promptHash: "0".repeat(64),
-    promptVersion: "analyze@1",
+    promptVersion: ANALYZE_PROMPT_VERSION,
     ...overrides,
   };
 }

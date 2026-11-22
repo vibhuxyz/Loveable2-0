@@ -11,7 +11,8 @@ import { z } from "zod";
 import { readDecision } from "../classify";
 import type { DecisionResult } from "../types";
 import { buildAnalyzePrompt } from "./build-analyze-prompt";
-import { ANALYZE_TIMEOUT_MS } from "./constants";
+import { ANALYZE_TIMEOUT_MS, ANALYZE_WITH_DECISIONS_TIMEOUT_MS, MAX_ANALYSIS_OUTPUT_BYTES } from "./constants";
+import { parseDecisions, type ParsedDecisions } from "./decisions";
 import { extractErrorHints } from "./extract-error-hints";
 import { fallbackPath, suggestPath, type RouteSignals } from "./suggest-path";
 import type { AnalyzeInput } from "./types";
@@ -19,7 +20,10 @@ import type { AnalyzeInput } from "./types";
 export interface PromptAnalysisReading {
   analysis: PromptAnalysis;
   result: DecisionResult;
+  decisions: ParsedDecisions;
 }
+
+const NO_DECISIONS: ParsedDecisions = { decisions: [], known: {}, skipped: [] };
 
 const FeaturesSchema = z.object({ features: z.array(z.string()) });
 
@@ -43,14 +47,21 @@ function chosenPath(prompt: string, result: DecisionResult, signals: RouteSignal
 export async function analyzePrompt(
   input: AnalyzeInput,
   provider: Provider,
-  signal: AbortSignal = AbortSignal.timeout(ANALYZE_TIMEOUT_MS),
+  signal?: AbortSignal,
 ): Promise<PromptAnalysisReading> {
+  const isRepair = isRepairPrompt(input.prompt);
+  const wantsDecisions = !input.hasBuiltApp && !isRepair;
+  const timeoutMs = wantsDecisions ? ANALYZE_WITH_DECISIONS_TIMEOUT_MS : ANALYZE_TIMEOUT_MS;
   const [reading, promptHash] = await Promise.all([
-    readDecision(buildAnalyzePrompt(input), provider, signal),
+    readDecision(
+      buildAnalyzePrompt(input, { includeDecisions: wantsDecisions }),
+      provider,
+      signal ?? AbortSignal.timeout(timeoutMs),
+      wantsDecisions ? MAX_ANALYSIS_OUTPUT_BYTES : undefined,
+    ),
     hashPrompt(input.prompt),
   ]);
   const { result } = reading;
-  const isRepair = isRepairPrompt(input.prompt);
   const suggestedPath = chosenPath(input.prompt, result, { ...input, isRepair });
   const intent = isRepair && result.decision.intent === "unknown" ? "debug" : result.decision.intent;
   const analysis: PromptAnalysis = {
@@ -65,5 +76,6 @@ export async function analyzePrompt(
     promptHash,
     promptVersion: ANALYZE_PROMPT_VERSION,
   };
-  return { analysis, result };
+  const decisions = wantsDecisions && suggestedPath === "plan" ? parseDecisions(reading.json) : NO_DECISIONS;
+  return { analysis, result, decisions };
 }

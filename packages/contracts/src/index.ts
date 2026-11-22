@@ -24,6 +24,8 @@ export {
   storedPromptText,
 } from "./prompt-analysis";
 export type { AnalysisFreshnessSignals, AnalysisIntent, ErrorHintFile, ExtractedHints, PromptAnalysis, SuggestedPath } from "./prompt-analysis";
+export { OPEN_DECISION_IMPACTS, OPEN_DECISION_LIMITS, OpenDecisionSchema } from "./intake-decision";
+export type { OpenDecision } from "./intake-decision";
 export { BROWSER_CHECK_OPENING, browserCheckStatus, isBrowserCheckStatus } from "./browser-check-status";
 export { PlannedSectionSchema, SECTION_PLAN_LIMITS } from "./section-plan.schema";
 export type { PlannedSection, SectionPurpose, SectionSurface, SectionWidth } from "./section-plan.schema";

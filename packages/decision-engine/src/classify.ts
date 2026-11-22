@@ -1,4 +1,4 @@
-import type { Provider } from "@repo/agent-core";
+import { ProviderOutputTooLargeError, readProviderText, type Provider } from "@repo/agent-core";
 import {
   ComponentSchema,
   DecisionSchema,
@@ -55,17 +55,11 @@ export async function classify(
   return result;
 }
 
+export const MAX_DECISION_OUTPUT_BYTES = 4_000;
+
 export interface DecisionReading {
   result: DecisionResult;
   json: unknown;
-}
-
-async function streamText(content: string, provider: Provider, signal: AbortSignal): Promise<string> {
-  let text = "";
-  for await (const chunk of provider.stream([{ role: "user", type: "text", content }], [], { signal })) {
-    if (chunk.type === "text_delta") text += chunk.delta;
-  }
-  return text;
 }
 
 function parseJson(text: string): unknown {
@@ -83,11 +77,15 @@ export async function readDecision(
   content: string,
   provider: Provider,
   signal: AbortSignal,
+  maxOutputBytes: number = MAX_DECISION_OUTPUT_BYTES,
 ): Promise<DecisionReading> {
   let text: string;
   try {
-    text = await streamText(content, provider, signal);
+    text = await readProviderText(provider, content, signal, maxOutputBytes);
   } catch (error) {
+    if (error instanceof ProviderOutputTooLargeError) {
+      return { result: { status: "invalid", decision: UNKNOWN_DECISION }, json: undefined };
+    }
     return {
       result: {
         status: "provider_error",

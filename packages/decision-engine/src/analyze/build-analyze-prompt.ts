@@ -4,6 +4,7 @@ import {
   MAX_RECENT_MESSAGES,
   MAX_RECENT_MESSAGE_CHARS,
 } from "./constants";
+import { DECISIONS_INSTRUCTION } from "./decisions";
 import type { AnalyzeInput } from "./types";
 
 const FEATURES_INSTRUCTION =
@@ -23,7 +24,7 @@ function projectLine(hasBuiltApp: boolean): string {
     : "The user's project has no built app yet.";
 }
 
-export function buildAnalyzePrompt(input: AnalyzeInput): string {
+export function buildAnalyzePrompt(input: AnalyzeInput, options: { includeDecisions: boolean }): string {
   const recent = input.recentMessages
     .slice(-MAX_RECENT_MESSAGES)
     .map((message) => `<message>${escapeTag(flatten(message, MAX_RECENT_MESSAGE_CHARS), "message")}</message>`)
@@ -36,5 +37,6 @@ export function buildAnalyzePrompt(input: AnalyzeInput): string {
     `<recent-messages>\n${recent}\n</recent-messages>`,
     `<request>\n${request}\n</request>`,
   ];
-  return [CLASSIFY_INSTRUCTIONS, FEATURES_INSTRUCTION, "", ...context].join("\n");
+  const instructions = [CLASSIFY_INSTRUCTIONS, FEATURES_INSTRUCTION, ...(options.includeDecisions ? [DECISIONS_INSTRUCTION] : [])];
+  return [...instructions, "", ...context].join("\n");
 }

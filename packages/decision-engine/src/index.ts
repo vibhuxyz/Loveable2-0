@@ -22,7 +22,9 @@ export {
   ANALYZE_TIMEOUT_MS,
   type AnalyzeInput,
   type ErrorHints,
+  type ParsedDecisions,
   type PromptAnalysisReading,
+  type SkippedDecision,
 } from "./analyze";
 export { resolvePolicy, analysisNeedsDetailedPlan, needsDetailedPlan, isNewBuildRequest, isChatRequest } from "./policy";
 export { shouldRetryVerification, type VerifyOutcome } from "./verify";

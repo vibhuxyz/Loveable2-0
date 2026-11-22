@@ -1,4 +1,4 @@
-export const ANALYZE_PROMPT_VERSION = "analyze@1";
+export const ANALYZE_PROMPT_VERSION = "analyze@2";
 
 export const PROMPT_ANALYSIS_LIMITS = {
   maxHintFiles: 8,
