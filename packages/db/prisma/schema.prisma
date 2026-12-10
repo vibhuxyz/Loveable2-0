@@ -8,19 +8,19 @@ datasource db {
 }
 
 model User {
-  id           String    @id @default(cuid()) @db.VarChar(30)
-  email        String    @unique
-  hashPassword String
+  id                     String                  @id @default(cuid()) @db.VarChar(30)
+  email                  String                  @unique
+  hashPassword           String
   // Always 0 at creation; every grant, including the signup grant, is a BillingEntry row.
-  credits      BigInt    @default(0)
-  plan         Plan      @default(FREE)
-  projects     Project[]
+  credits                BigInt                  @default(0)
+  plan                   Plan                    @default(FREE)
+  projects               Project[]
   // One Vercel account link per user, not per project. Connecting is a
   // property of the person, deploying is a property of the app.
-  vercelConnection VercelConnection?
+  vercelConnection       VercelConnection?
   integrationAuditEvents IntegrationAuditEvent[]
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @default(now()) @updatedAt
+  createdAt              DateTime                @default(now())
+  updatedAt              DateTime                @default(now()) @updatedAt
 }
 
 // D41 amendment — the connection outlives any single project. It used to be
@@ -44,78 +44,78 @@ model VercelConnection {
 }
 
 model Project {
-  id            String        @id @default(cuid()) @db.VarChar(30)
-  name          String
-  templateId    String        @default("vite-react")
-  starterId     String?       @map("starter_id")
-  workspacePath String
-  status        ProjectStatus @default(READY)
+  id                       String                          @id @default(cuid()) @db.VarChar(30)
+  name                     String
+  templateId               String                          @default("vite-react")
+  starterId                String?                         @map("starter_id")
+  workspacePath            String
+  status                   ProjectStatus                   @default(READY)
   // Non-null since auth landed. A project with no owner is unreachable by
   // every route, so allowing the state at all only invited rows nobody could
   // see. Deleting the user takes their projects with them.
-  userId        String
-  user          User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId                   String
+  user                     User                            @relation(fields: [userId], references: [id], onDelete: Cascade)
   // Which Vercel project this app deploys to. The connection half lives on
   // the User; this is the link half, and it dies with the project.
-  vercelProjectId String?
-  sessions      Session[]
-  secret        Secret[]
-  assets        ProjectAsset[]
-  databases     ProjectDatabase[]
-  integrations  ProjectIntegration[]
-  integrationUsage IntegrationUsage[]
-  integrationPayments IntegrationPayment[]
+  vercelProjectId          String?
+  sessions                 Session[]
+  secret                   Secret[]
+  assets                   ProjectAsset[]
+  databases                ProjectDatabase[]
+  integrations             ProjectIntegration[]
+  integrationUsage         IntegrationUsage[]
+  integrationPayments      IntegrationPayment[]
   integrationWebhookEvents IntegrationWebhookEvent[]
-  integrationAccessTokens ProjectIntegrationAccessToken[]
-  integrationAuditEvents IntegrationAuditEvent[]
-  envVariables  ProjectEnvironmentVariable[]
-  attachments   ProjectAttachment[]
-  integrationRequests IntegrationRequest[]
+  integrationAccessTokens  ProjectIntegrationAccessToken[]
+  integrationAuditEvents   IntegrationAuditEvent[]
+  envVariables             ProjectEnvironmentVariable[]
+  attachments              ProjectAttachment[]
+  integrationRequests      IntegrationRequest[]
   // Deleting a project cleans up its sessions/messages/secrets too — there's
   // no route that deletes a session or secret on its own in V1.
-  createdAt     DateTime      @default(now())
-  updatedAt     DateTime      @default(now()) @updatedAt
+  createdAt                DateTime                        @default(now())
+  updatedAt                DateTime                        @default(now()) @updatedAt
 
   @@index([userId])
 }
 
 model Session {
-  id           String        @id @default(cuid()) @db.VarChar(30)
-  projectId    String
-  project      Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  title        String?
-  model        String        @default("gpt-5.4-mini")
-  effort       String        @default("medium")
-  costCredits  BigInt        @default(0)
-  tokenIn      Int           @default(0)
-  tokenOut     Int           @default(0)
+  id                  String               @id @default(cuid()) @db.VarChar(30)
+  projectId           String
+  project             Project              @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  title               String?
+  model               String               @default("gpt-5.4-mini")
+  effort              String               @default("medium")
+  costCredits         BigInt               @default(0)
+  tokenIn             Int                  @default(0)
+  tokenOut            Int                  @default(0)
   // Wall-clock seconds a sandbox existed for this session, summed across
   // every job. D25's first reopen trigger ("should we move off E2B?") needs
   // a number, not a feeling — this is that number's other half, alongside
   // tokens.
-  sandboxSeconds Int         @default(0)
-  status       SessionStatus @default(IDLE)
-  branch       String?
-  worktreePath String?
-  mode         String        @default("default")
-  devPort      Int?
+  sandboxSeconds      Int                  @default(0)
+  status              SessionStatus        @default(IDLE)
+  branch              String?
+  worktreePath        String?
+  mode                String               @default("default")
+  devPort             Int?
   // Random, unguessable — the actual access credential for the preview
   // proxy. Rotated every time /session/:id/preview is called, so an old
   // link stops working once the dev server it pointed at is gone.
-  previewToken String?       @unique
-  allowedTools String[]      @default([])
-  messages     Message[]
-  approvals    Approval[]
-  jobs         Job[]
-  blueprints   Blueprint[]
-  runs         Run[]
-  assetRequests AssetRequest[]
-  assets       ProjectAsset[]
-  attachments  ProjectAttachment[]
-  agentQuestions AgentQuestion[]
+  previewToken        String?              @unique
+  allowedTools        String[]             @default([])
+  messages            Message[]
+  approvals           Approval[]
+  jobs                Job[]
+  blueprints          Blueprint[]
+  runs                Run[]
+  assetRequests       AssetRequest[]
+  assets              ProjectAsset[]
+  attachments         ProjectAttachment[]
+  agentQuestions      AgentQuestion[]
   integrationRequests IntegrationRequest[]
-  createdAt    DateTime      @default(now())
-  updatedAt    DateTime      @default(now()) @updatedAt
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @default(now()) @updatedAt
 
   @@index([projectId])
 }
@@ -170,30 +170,29 @@ model Message {
   @@index([sessionId, seq])
 }
 
-
 model Blueprint {
-  id               String         @id @default(cuid()) @db.VarChar(30)
-  sessionId        String
-  session          Session        @relation(fields: [sessionId], references: [id], onDelete: Cascade)
-  blueprintVersion Int
-  intent           Json
-  stack            Json
-  entities         Json
-  pages            Json
-  features         Json
-  theme            Json
-  design           Json?
-  layout           Json?
-  responsive       Json?
-  projectType      String?
-  requirements     Json?
+  id                 String          @id @default(cuid()) @db.VarChar(30)
+  sessionId          String
+  session            Session         @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  blueprintVersion   Int
+  intent             Json
+  stack              Json
+  entities           Json
+  pages              Json
+  features           Json
+  theme              Json
+  design             Json?
+  layout             Json?
+  responsive         Json?
+  projectType        String?
+  requirements       Json?
   dependencyManifest Json?
-  specification    Json?
-  moduleBuild      Boolean        @default(false)
-  tasks            Task[]
-  changeRequests   ChangeRequest[]
-  assetRequests    AssetRequest[]
-  createdAt        DateTime       @default(now())
+  specification      Json?
+  moduleBuild        Boolean         @default(false)
+  tasks              Task[]
+  changeRequests     ChangeRequest[]
+  assetRequests      AssetRequest[]
+  createdAt          DateTime        @default(now())
 
   @@unique([sessionId, blueprintVersion])
   @@index([sessionId])
@@ -352,23 +351,23 @@ enum TaskStatus {
 // fields. dependsOn is stored, not recomputed, so the executor never
 // re-derives the graph mid-run (ARCHITECTURE §11).
 model Task {
-  id           String        @id @default(cuid()) @db.VarChar(30)
-  blueprintId  String
-  blueprint    Blueprint     @relation(fields: [blueprintId], references: [id], onDelete: Cascade)
-  type         TaskType
-  title        String
-  status       TaskStatus    @default(PENDING)
-  dependsOn    Json
-  owns         Json
-  reads        Json
-  riskTier     RiskTier
-  capability   Capability
-  verification Json
-  featureId    String?       @db.VarChar(40)
-  attempts     TaskAttempt[]
+  id             String          @id @default(cuid()) @db.VarChar(30)
+  blueprintId    String
+  blueprint      Blueprint       @relation(fields: [blueprintId], references: [id], onDelete: Cascade)
+  type           TaskType
+  title          String
+  status         TaskStatus      @default(PENDING)
+  dependsOn      Json
+  owns           Json
+  reads          Json
+  riskTier       RiskTier
+  capability     Capability
+  verification   Json
+  featureId      String?         @db.VarChar(40)
+  attempts       TaskAttempt[]
   changeRequests ChangeRequest[]
-  createdAt    DateTime      @default(now())
-  updatedAt    DateTime      @default(now()) @updatedAt
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @default(now()) @updatedAt
 
   @@index([blueprintId])
   @@index([blueprintId, status])
@@ -468,15 +467,15 @@ enum ChangeRequestStatus {
 // raises this; it does not act. Approval bumps blueprintVersion and
 // recomputes only the affected part of the DAG.
 model ChangeRequest {
-  id          String               @id @default(cuid()) @db.VarChar(30)
+  id          String              @id @default(cuid()) @db.VarChar(30)
   blueprintId String
-  blueprint   Blueprint            @relation(fields: [blueprintId], references: [id], onDelete: Cascade)
+  blueprint   Blueprint           @relation(fields: [blueprintId], references: [id], onDelete: Cascade)
   taskId      String
-  task        Task                 @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  task        Task                @relation(fields: [taskId], references: [id], onDelete: Cascade)
   wanted      String
   why         String
-  status      ChangeRequestStatus  @default(PENDING)
-  createdAt   DateTime             @default(now())
+  status      ChangeRequestStatus @default(PENDING)
+  createdAt   DateTime            @default(now())
   resolvedAt  DateTime?
 
   @@index([blueprintId])
@@ -487,14 +486,14 @@ model ChangeRequest {
 // an id, not a blob (doc: "the worker reads state from Postgres") — the
 // prompt and history live on Message, this just tracks dispatch state.
 model Job {
-  id         String    @id @default(cuid()) @db.VarChar(30)
-  sessionId  String
-  session    Session   @relation(fields: [sessionId], references: [id], onDelete: Cascade)
-  projectId  String
-  status     JobStatus @default(QUEUED)
-  retryCount Int       @default(0)
-  maxRetries Int       @default(3)
-  workerId   String?
+  id             String         @id @default(cuid()) @db.VarChar(30)
+  sessionId      String
+  session        Session        @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  projectId      String
+  status         JobStatus      @default(QUEUED)
+  retryCount     Int            @default(0)
+  maxRetries     Int            @default(3)
+  workerId       String?
   // Null while queued. Set on claim, renewed on heartbeat. A worker that
   // crashes stops renewing it — any other live worker's poll tick finds it
   // past due and requeues the job. This is the cross-process lease: the
@@ -504,14 +503,14 @@ model Job {
   // the job: every state change, message, commit and charge is validated
   // against the current value, so a resumed stale worker cannot mutate
   // authoritative state.
-  fencingToken Int      @default(0)
-  error      String?
-  analysis   Json?
+  fencingToken   Int            @default(0)
+  error          String?
+  analysis       Json?
   turnRecord     TurnRecord?
   billingEntries BillingEntry[]
   creditHold     CreditHold?
-  createdAt  DateTime  @default(now())
-  updatedAt  DateTime  @default(now()) @updatedAt
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @default(now()) @updatedAt
 
   @@index([status])
   @@index([sessionId])
@@ -649,20 +648,20 @@ enum ProjectDatabaseIsolation {
 }
 
 model ProjectDatabase {
-  id               String                      @id @default(cuid()) @db.VarChar(30)
+  id               String                     @id @default(cuid()) @db.VarChar(30)
   projectId        String
-  project          Project                     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  project          Project                    @relation(fields: [projectId], references: [id], onDelete: Cascade)
   environment      ProjectDatabaseEnvironment
-  provider         ProjectDatabaseProvider     @default(MONGODB)
+  provider         ProjectDatabaseProvider    @default(MONGODB)
   databaseName     String
   isolationMode    ProjectDatabaseIsolation
-  status           ProjectDatabaseStatus       @default(PENDING)
+  status           ProjectDatabaseStatus      @default(PENDING)
   secretRef        String?
-  migrationVersion Int                         @default(0)
+  migrationVersion Int                        @default(0)
   lastErrorCode    String?
-  retryCount       Int                         @default(0)
-  createdAt        DateTime                    @default(now())
-  updatedAt        DateTime                    @default(now()) @updatedAt
+  retryCount       Int                        @default(0)
+  createdAt        DateTime                   @default(now())
+  updatedAt        DateTime                   @default(now()) @updatedAt
 
   @@unique([projectId, environment], map: "uq_project_databases__project_id_environment")
   @@unique([databaseName], map: "uq_project_databases__database_name")
@@ -674,51 +673,51 @@ model ProjectDatabase {
 // data immediately. The maintenance worker reaps rows whose deleteAfter
 // has passed.
 model DatabaseDeletion {
-  id           String                     @id @default(cuid()) @db.VarChar(30)
-  databaseName String
-  username     String
-  provider     ProjectDatabaseProvider    @default(MONGODB)
-  projectId    String
-  environment  ProjectDatabaseEnvironment
-  deleteAfter  DateTime
-  status       String                     @default("scheduled")
+  id            String                     @id @default(cuid()) @db.VarChar(30)
+  databaseName  String
+  username      String
+  provider      ProjectDatabaseProvider    @default(MONGODB)
+  projectId     String
+  environment   ProjectDatabaseEnvironment
+  deleteAfter   DateTime
+  status        String                     @default("scheduled")
   lastErrorCode String?
-  createdAt    DateTime                   @default(now())
-  updatedAt    DateTime                   @default(now()) @updatedAt
+  createdAt     DateTime                   @default(now())
+  updatedAt     DateTime                   @default(now()) @updatedAt
 
   @@unique([databaseName], map: "uq_database_deletions__database_name")
   @@index([deleteAfter, status], map: "idx_database_deletions__delete_after_status")
 }
 
 model ProjectIntegration {
-  id           String    @id @default(cuid()) @db.VarChar(30)
+  id           String                          @id @default(cuid()) @db.VarChar(30)
   projectId    String
-  project      Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  project      Project                         @relation(fields: [projectId], references: [id], onDelete: Cascade)
   provider     String
-  status       String    @default("missing")
-  required     Boolean   @default(false)
+  status       String                          @default("missing")
+  required     Boolean                         @default(false)
   config       Json?
   lastTestedAt DateTime?
   lastError    String?
   environments ProjectIntegrationEnvironment[]
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @default(now()) @updatedAt
+  createdAt    DateTime                        @default(now())
+  updatedAt    DateTime                        @default(now()) @updatedAt
 
   @@unique([projectId, provider], map: "uq_project_integrations__project_id_provider")
   @@index([projectId], map: "idx_project_integrations__project_id")
 }
 
 model ProjectIntegrationEnvironment {
-  id                   String            @id @default(cuid()) @db.VarChar(30)
-  integrationId        String            @db.VarChar(30)
-  integration          ProjectIntegration @relation(fields: [integrationId], references: [id], onDelete: Cascade)
-  environment          String
-  credentialMode       String            @default("BYOK")
-  status               String            @default("configuration_required")
-  lastTestedAt         DateTime?         @db.Timestamptz(3)
-  lastError            String?
-  createdAt            DateTime          @default(now()) @db.Timestamptz(3)
-  updatedAt            DateTime          @default(now()) @updatedAt @db.Timestamptz(3)
+  id             String             @id @default(cuid()) @db.VarChar(30)
+  integrationId  String             @db.VarChar(30)
+  integration    ProjectIntegration @relation(fields: [integrationId], references: [id], onDelete: Cascade)
+  environment    String
+  credentialMode String             @default("BYOK")
+  status         String             @default("configuration_required")
+  lastTestedAt   DateTime?          @db.Timestamptz(3)
+  lastError      String?
+  createdAt      DateTime           @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime           @default(now()) @updatedAt @db.Timestamptz(3)
 
   @@unique([integrationId, environment], map: "uq_project_integration_env__integration_environment")
   @@index([integrationId], map: "idx_project_integration_env__integration_id")
@@ -744,20 +743,20 @@ model IntegrationRequest {
 }
 
 model IntegrationUsage {
-  id                String   @id @default(cuid()) @db.VarChar(30)
-  projectId         String
-  project           Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  provider          String
-  credentialMode    String
-  environment       String
-  operation         String
-  idempotencyKey    String   @db.VarChar(128)
+  id                 String   @id @default(cuid()) @db.VarChar(30)
+  projectId          String
+  project            Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  provider           String
+  credentialMode     String
+  environment        String
+  operation          String
+  idempotencyKey     String   @db.VarChar(128)
   requestFingerprint String
-  status            String
-  units             Int      @default(1)
-  providerRequestId String?
-  resultJson        Json?
-  createdAt         DateTime @default(now()) @db.Timestamptz(3)
+  status             String
+  units              Int      @default(1)
+  providerRequestId  String?
+  resultJson         Json?
+  createdAt          DateTime @default(now()) @db.Timestamptz(3)
 
   @@unique([projectId, provider, operation, environment, idempotencyKey], map: "uq_integration_usage__project_provider_operation_key")
   @@index([projectId, provider, credentialMode, status], map: "idx_integration_usage__quota_lookup")
@@ -798,14 +797,14 @@ model IntegrationWebhookEvent {
 }
 
 model ProjectIntegrationAccessToken {
-  id        String   @id @default(cuid()) @db.VarChar(30)
-  projectId String
-  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  environment String
-  tokenHash String   @unique
+  id             String   @id @default(cuid()) @db.VarChar(30)
+  projectId      String
+  project        Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  environment    String
+  tokenHash      String   @unique
   encryptedToken String
-  createdAt DateTime @default(now()) @db.Timestamptz(3)
-  updatedAt DateTime @default(now()) @updatedAt @db.Timestamptz(3)
+  createdAt      DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime @default(now()) @updatedAt @db.Timestamptz(3)
 
   @@unique([projectId, environment], map: "uq_project_integration_tokens__project_environment")
 }
