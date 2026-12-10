@@ -10,7 +10,8 @@
       "dependsOn": ["^build"],
       "cache": false,
       "persistent": true,
-      "interruptible": true
+      "interruptible": true,
+      "passThroughEnv": ["APPWRITE_MODULE_BUILD", "BROWSER_CHECK"]
     },
     "check-types": {
       "dependsOn": ["^check-types"],

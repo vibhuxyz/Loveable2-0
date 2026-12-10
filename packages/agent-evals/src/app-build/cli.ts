@@ -36,7 +36,7 @@ if (recheckRunId) {
   await prisma.$disconnect();
   if (outcomes.some((entry) => entry.outcome !== "passed")) process.exitCode = 1;
 } else if (!process.argv.includes("--confirm-spend")) {
-  process.stdout.write("Usage: bun run eval:app --confirm-spend [--apps=shop,crm,booking,todo,todo-open] [--api=http://localhost:3002] [--run-id=x]\n       bun run eval:app --recheck=<run-id>   (re-run the feature checks on an already built run; spends nothing)\nSpends provider money and needs the API and agent worker running with APPWRITE_MODULE_BUILD=1.\n");
+  process.stdout.write("Usage: bun run eval:app --confirm-spend [--apps=shop,crm,booking,todo,todo-open] [--api=http://localhost:3001] [--run-id=x]\n       bun run eval:app --recheck=<run-id>   (re-run the feature checks on an already built run; spends nothing)\nSpends provider money and needs the API and agent worker running with APPWRITE_MODULE_BUILD=1.\n");
 } else {
   const runId = flag("run-id") ?? new Date().toISOString().replaceAll(/[:.]/g, "-").toLowerCase();
   const apiUrl = flag("api") ?? DEFAULT_API_URL;

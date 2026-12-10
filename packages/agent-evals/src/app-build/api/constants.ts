@@ -1,4 +1,4 @@
-export const DEFAULT_API_URL = "http://localhost:3002";
+export const DEFAULT_API_URL = "http://localhost:3001";
 export const REQUEST_TIMEOUT_MS = 120_000;
 export const E2E_EMAIL_DOMAIN = "example.com";
 export const E2E_PASSWORD = "e2e-password-123";
