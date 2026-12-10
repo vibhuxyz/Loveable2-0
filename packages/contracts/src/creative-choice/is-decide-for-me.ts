@@ -7,10 +7,3 @@ export function isDecideForMe(
   const answer = answers?.[need];
   return answer === DECIDE_FOR_ME_OPTION || answer === SKIPPED_ANSWER;
 }
-
-export function hasCreativeChoice(
-  answers: Readonly<Record<string, string>> | undefined,
-  need: CreativeChoiceNeed,
-): boolean {
-  return answers?.[need] !== undefined;
-}

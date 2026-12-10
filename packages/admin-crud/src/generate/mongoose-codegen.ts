@@ -1,4 +1,4 @@
-import type { Entity, EntityField } from "@repo/contracts";
+import { OWNER_FIELD, type Entity, type EntityField } from "@repo/contracts";
 import { toSlug } from "./slug";
 import type { GeneratedFile } from "./types";
 
@@ -39,9 +39,28 @@ function schemaFieldLine(field: EntityField): string {
   return `    ${field.name}: { ${options.join(", ")} },`;
 }
 
-export function generateModelFile(entity: Entity): GeneratedFile {
+export interface ModelFileOptions {
+  readonly hasOwner?: boolean;
+}
+
+const OWNER_FIELD_LINE = `    ${OWNER_FIELD}: { type: String, required: false, index: true },`;
+
+const PLAIN_TRANSFORM = `    const { _id, ...fields } = serialized;
+    return { id: String(_id), ...fields };`;
+
+const OWNED_TRANSFORM = `    const { _id, ...fields } = serialized;
+    const visible = Object.fromEntries(Object.entries(fields).filter(([key]) => key !== "${OWNER_FIELD}"));
+    return { id: String(_id), ...visible };`;
+
+function schemaFieldLines(entity: Entity, hasOwner: boolean): string {
+  const fields = entity.fields.filter((field) => !hasOwner || field.name !== OWNER_FIELD).map(schemaFieldLine);
+  return [...fields, ...(hasOwner ? [OWNER_FIELD_LINE] : [])].join("\n");
+}
+
+export function generateModelFile(entity: Entity, options: ModelFileOptions = {}): GeneratedFile {
   const name = entity.name;
-  const fields = entity.fields.map(schemaFieldLine).join("\n");
+  const hasOwner = options.hasOwner === true;
+  const fields = schemaFieldLines(entity, hasOwner);
   const content = `import { Schema, model, models, type InferSchemaType, type Model } from "mongoose";
 
 const ${name}Schema = new Schema(
@@ -54,8 +73,7 @@ ${fields}
 ${name}Schema.set("toJSON", {
   versionKey: false,
   transform: (_document, serialized) => {
-    const { _id, ...fields } = serialized;
-    return { id: String(_id), ...fields };
+${hasOwner ? OWNED_TRANSFORM : PLAIN_TRANSFORM}
   },
 });
 

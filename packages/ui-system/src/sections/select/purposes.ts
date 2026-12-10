@@ -4,6 +4,13 @@ import type { ArtDirection } from "../registry";
 
 const MAX_PURPOSES = 8;
 const PRIVATE_ROUTE = /^\/(admin|dashboard|account|settings)(\/|$)/;
+const TOOL_PROJECT_TYPES: ReadonlySet<ProjectType> = new Set(["saas", "wallet", "other"]);
+const TOOL_SURFACE =
+  /\b(to-?do|tasks?|checklists?|trackers?|tracking|notes?|notebook|journal|kanban|board|planner|scheduler|calendar|timer|habits?|budget\w*|expenses?|editor|inbox|list)\b/i;
+const MARKETING_HOME =
+  /\b(landing|marketing|homepage|home page|showcase|introduc\w*|welcome|hero|brand|shop|store|catalog|menu|products?|portfolio|services|pric\w*|agency|studio)\b/i;
+const ACCOUNT_PAGE = /\b(sign[- ]?in|sign[- ]?up|log[- ]?in|register|create an account)\b/i;
+const TOOL_HOME_PURPOSES: readonly SectionPurpose[] = ["workspace"];
 
 const HOME: Record<ProjectType, readonly SectionPurpose[]> = {
   "business-site": ["hero", "brand", "features", "gallery", "location", "contact", "cta"],
@@ -27,6 +34,10 @@ function homePurposes(projectType: ProjectType, direction: ArtDirection | undefi
 
 export function wantsPlayful(text: string): boolean {
   return /\b(playful|interactive|experimental|playground|drag\w*|creative studio)\b/i.test(text);
+}
+
+export function wantsDialog(text: string): boolean {
+  return /\b(dialog|modal|pop-?up|upload\w*|quick view|pincode|saved address\w*)\b/i.test(text);
 }
 
 export function wantsTestimonials(text: string): boolean {
@@ -75,6 +86,7 @@ function privatePurposes(text: string): SectionPurpose[] {
 
 function publicPurposes(text: string, projectType: ProjectType): SectionPurpose[] {
   if (/\b(dashboard|metrics|analytics)\b/i.test(text)) return ["dashboard-metrics", "data-table"];
+  if (ACCOUNT_PAGE.test(text)) return ["form"];
   if (/\bcontact\b/i.test(text)) return projectType === "business-site" ? ["contact", "location"] : ["contact", "form"];
   if (/\b(gallery|portfolio|our work)\b/i.test(text)) {
     return projectType === "portfolio" ? ["portfolio", "gallery", "cta"] : ["gallery", "cta"];
@@ -91,6 +103,11 @@ export function isHome(route: string, text: string): boolean {
   return root && !/\b(dashboard|admin|sign in|login)\b/i.test(text);
 }
 
+export function isToolHome(route: string, text: string, projectType: ProjectType): boolean {
+  if (!isHome(route, text) || !TOOL_PROJECT_TYPES.has(projectType)) return false;
+  return TOOL_SURFACE.test(text) && !MARKETING_HOME.test(text);
+}
+
 export function purposesFor(
   route: string,
   text: string,
@@ -99,6 +116,7 @@ export function purposesFor(
   playbook?: Playbook | null,
 ): SectionPurpose[] {
   if (PRIVATE_ROUTE.test(route)) return privatePurposes(text);
+  if (isToolHome(route, text, projectType)) return [...TOOL_HOME_PURPOSES];
   if (isHome(route, text)) return withPlaybook(withSignals(homePurposes(projectType, direction), text), playbook);
   if (/\b(table|records|list)\b/i.test(text)) return ["data-table"];
   return publicPurposes(text, projectType).slice(0, MAX_PURPOSES);

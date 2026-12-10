@@ -29,6 +29,7 @@ export async function runBrowserRepair(params: BrowserRepairParams): Promise<Bro
   const prompt = formatRepairPrompt(plan, {
     skill: await repairSkill(),
     changedPaths,
+    serverErrors: check.serverErrors,
     ...(extraMustFix && extraMustFix.length > 0 ? { extraMustFix } : {}),
   });
   await persist({ role: "user", type: "text", content: prompt, data: { verificationRetry: true, browserRepair: true } });

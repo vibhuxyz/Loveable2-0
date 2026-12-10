@@ -7,6 +7,7 @@ import { createLogger } from "@repo/logger";
 import { answersFromRows } from "../answers-from-rows";
 import { approvedBlueprintIdFromRows } from "../approved-blueprint-id";
 import { currentTurnRows, currentTurnText } from "../current-turn-text";
+import { createFeatureCheckHandler } from "../feature-check";
 import { isAutoImageChoice } from "../image-choice";
 import { meterJobProvider } from "../job-wallet";
 import { runBlueprintPath, type BlueprintPathOutcome } from "../run-blueprint-path";
@@ -70,6 +71,22 @@ function shouldPlanInDetail(env: TurnEnv, prepared: PreparedTurn, basis: RouteBa
   );
 }
 
+function featureCheckHandler(env: TurnEnv, prepared: PreparedTurn) {
+  const { job, session, userId, worktreeDir, persist } = env.context;
+  return createFeatureCheckHandler({
+    projectId: job.projectId,
+    sessionId: session.id,
+    userId,
+    jobId: job.id,
+    worktreeDir,
+    runtime: prepared.runtime,
+    provider: env.provider ?? new OpenAiProvider({ model: env.requestedModel }),
+    systemMessages: prepared.messages.slice(0, 1),
+    emit: env.emit,
+    persist,
+  });
+}
+
 function startBlueprint(env: TurnEnv, prepared: PreparedTurn, basis: RouteBasis, reservedCredits: number): Promise<BlueprintPathOutcome> {
   const { context, plan, effort, requestedModel, emit } = env;
   const { job, session, userId, worktreeSessionId, persist } = context;
@@ -94,6 +111,7 @@ function startBlueprint(env: TurnEnv, prepared: PreparedTurn, basis: RouteBasis,
     approvedBlueprintId: basis.approvedBlueprintId,
     isAutoImageChoice: isAutoImageChoice(basis.turnRows),
     answers: answersFromRows(basis.turnRows),
+    onFeatureCheck: featureCheckHandler(env, prepared),
     ...autoRouteFields(basis.storedAnalysis, effort),
   });
 }

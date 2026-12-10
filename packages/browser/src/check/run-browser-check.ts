@@ -13,6 +13,7 @@ export type BrowserCheckResult =
       readonly skippedRoutes: readonly SkippedRoute[];
       readonly risk: ChangeRisk;
       readonly viewports: readonly string[];
+      readonly serverErrors: string;
     }
   | { readonly status: "skipped"; readonly reason: string }
   | { readonly status: "app-failed"; readonly reason: string };
@@ -33,6 +34,7 @@ export interface BrowserCheckOptions {
   readonly live?: BrowserLiveView;
   readonly scope?: ChangeScope;
   readonly recheck?: BrowserRecheck;
+  readonly appEnv?: Readonly<Record<string, string>>;
 }
 
 interface CheckPlan {
@@ -73,7 +75,7 @@ export async function runBrowserCheck(options: BrowserCheckOptions): Promise<Bro
   }
 
   try {
-    const server = await startAppServer(workspaceDir);
+    const server = await startAppServer(workspaceDir, options.appEnv ? { env: options.appEnv } : {});
     try {
       const report = await exploreApp({
         baseUrl: server.baseUrl,
@@ -85,7 +87,7 @@ export async function runBrowserCheck(options: BrowserCheckOptions): Promise<Bro
         captureAll: plan.risk === "page",
       });
       const viewports = plan.viewports.map((viewport) => viewport.name);
-      return { status: "checked", report, skippedRoutes: plan.skipped, risk: plan.risk, viewports };
+      return { status: "checked", report, skippedRoutes: plan.skipped, risk: plan.risk, viewports, serverErrors: server.serverErrors() };
     } finally {
       await server.stop();
     }

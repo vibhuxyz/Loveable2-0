@@ -18,6 +18,7 @@ export async function runReview(input: ReviewInput, evidence: TestingEvidence, p
   const run = await runBrowserAgent(
     {
       worktreeDir: input.worktreeDir,
+      projectId: input.projectId,
       outputDir: input.reportDir ?? sessionBrowserReportPath(input.projectId, input.sessionId),
       sessionId: input.sessionId,
       phase,

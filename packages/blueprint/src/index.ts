@@ -46,3 +46,13 @@ export {
 export { createRunTaskGenerator, type RunTaskGeneratorOptions } from "./run-task-generator";
 export { codingModelFor, codingProfileFor, delegatedStatus, type CodingProfile } from "./coding-agent";
 export { buildTaskDetail, type TaskDetail, type TaskDetailSource } from "./build-task-detail";
+export {
+  featureSummaries,
+  isFeatureCheckType,
+  mismatchLine,
+  type SummaryTask,
+  type ContractMismatch,
+  type FeatureCheckHandler,
+  type FeatureCheckRequest,
+  type FeatureCheckVerdict,
+} from "./feature-check";

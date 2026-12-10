@@ -38,6 +38,7 @@ function planFromRow(row: BlueprintRow): Plan | undefined {
       riskTier: mapped.riskTier,
       capability: mapped.capability,
       verification: task.verification as TaskSpec["verification"],
+      ...(task.featureId ? { featureId: task.featureId } : {}),
     };
   });
 

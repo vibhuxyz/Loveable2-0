@@ -22,6 +22,7 @@ import {
 import { designWithTheme } from "./approved-plan";
 import { createIntentClassifier } from "./classify-intent-llm";
 import { generateBlueprintContent } from "./generate-content-llm";
+import { isFeatureBuildEnabled } from "./feature-check";
 import { isModuleBuildEnabled } from "./module-build";
 
 export const BUILD_BLUEPRINT_TIMEOUT_MS = 180_000;
@@ -142,7 +143,10 @@ export async function buildBlueprint(
     }
 
     const resolved = resolveRequirements({ blueprint: draft.data, prompt, needs, answers });
-    const plan = planBlueprint(resolved.blueprint, undefined, undefined, { isModuleBuild: isModuleBuildEnabled(process.env) });
+    const plan = planBlueprint(resolved.blueprint, undefined, undefined, {
+      isModuleBuild: isModuleBuildEnabled(process.env),
+      isFeatureBuild: isFeatureBuildEnabled(process.env),
+    });
     if (!plan.ok) {
       throw new BuildBlueprintError(
         "PLAN_INVALID",

@@ -25,6 +25,7 @@ export interface RepairDecision {
 export interface ReviewOutcome {
   readonly passed: boolean;
   readonly notes: string;
+  readonly browserChecked: boolean;
 }
 
 export interface ReviewInput {

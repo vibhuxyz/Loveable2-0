@@ -1,5 +1,5 @@
-export const HANDOFF_PATH = "app/memory/PRD.md";
-export const HANDOFF_DISPLAY_PATH = "/app/memory/PRD.md";
+export const HANDOFF_PATH = "memory/PRD.md";
+export const HANDOFF_DISPLAY_PATH = "/memory/PRD.md";
 export const HANDOFF_MAX_ITERATIONS = 8;
 export const HANDOFF_DEADLINE_MS = 60_000;
 export const HANDOFF_MAX_COST_USD = 0.25;

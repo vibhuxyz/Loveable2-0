@@ -67,10 +67,47 @@ describe("UI task DAG (Slice 4c)", () => {
     expect(appShellDeps).toContain("theme");
 
     const layoutDeps = plan.value.graph.dependsOn.get("layout") ?? [];
-    expect(layoutDeps).toContain("app-shell");
+    expect(layoutDeps).not.toContain("app-shell");
     expect(layoutDeps).toContain("typography");
 
     const visualDeps = plan.value.graph.dependsOn.get("visual-verification") ?? [];
     expect(visualDeps).toContain("responsive");
+    expect(visualDeps).toContain("app-shell");
+  });
+
+  it("builds the app shell last so it can mount the navigation, the home page anchors and sign-in", () => {
+    const plan = planBlueprint(SAMPLE_APP);
+    expect(plan.ok).toBe(true);
+    if (!plan.ok) return;
+
+    const appShellDeps = plan.value.graph.dependsOn.get("app-shell") ?? [];
+    expect(appShellDeps).toContain("responsive");
+    expect(appShellDeps).toContain("components");
+    expect(appShellDeps).toContain("page-home");
+    expect(appShellDeps).toContain("auth");
+
+    const responsiveDeps = plan.value.graph.dependsOn.get("responsive") ?? [];
+    expect(responsiveDeps).not.toContain("app-shell");
+  });
+
+  it("builds owned data routes after sign-in and gives them the owner module", () => {
+    const todoApp = {
+      ...SAMPLE_APP,
+      entities: [
+        { name: "Todo", fields: [{ name: "title", type: "String", required: true }], relations: ["User"] },
+        { name: "User", fields: [{ name: "email", type: "String", required: true }], relations: ["Todo"] },
+      ],
+      pages: [...SAMPLE_APP.pages, { route: "/settings", purpose: "Account settings", components: [] }],
+    };
+    const plan = planBlueprint(todoApp);
+    expect(plan.ok).toBe(true);
+    if (!plan.ok) return;
+
+    const todoApi = plan.value.tasks.find((task) => task.id === "api-todo");
+    const userApi = plan.value.tasks.find((task) => task.id === "api-user");
+    expect(todoApi?.owns).toContain("src/lib/owner.ts");
+    expect(userApi?.owns).not.toContain("src/lib/owner.ts");
+    expect(plan.value.graph.dependsOn.get("api-todo") ?? []).toContain("auth");
+    expect(plan.value.graph.dependsOn.get("page-settings") ?? []).toContain("auth");
   });
 });

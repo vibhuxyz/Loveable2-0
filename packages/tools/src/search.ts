@@ -7,12 +7,19 @@ export const grepArgs = z.object({
   path: z.string().default("."),
 });
 
+const BASIC_ALTERNATION = "\\|";
+const EXTENDED_ALTERNATION = "|";
+
+export function extendedPattern(pattern: string): string {
+  return pattern.replaceAll(BASIC_ALTERNATION, EXTENDED_ALTERNATION);
+}
+
 export async function grepTool(
   args: z.infer<typeof grepArgs>,
   runtime: Runtime,
 ): Promise<string> {
   const result = await runtime.exec(
-    ["grep", "-rn", "--", args.pattern, args.path],
+    ["grep", "-rnE", "--", extendedPattern(args.pattern), args.path],
     { timeoutMs: 15_000 },
   );
 

@@ -5,6 +5,7 @@ import { sessionBrowserReportPath } from "@repo/workspace";
 import { createLiveFrameWriter, removeLiveFrame } from "./browser-live";
 import { worktreeChangeScope } from "./browser-scope";
 import { describeBrowserCheck } from "./describe-browser-check";
+import { resolveProjectAppEnv } from "./integrations";
 import { publishStatus } from "./persist";
 import type { PersistFields } from "./persist";
 
@@ -23,14 +24,16 @@ export interface BrowserCheckStepParams {
   worktreeDir: string;
   persist: (fields: PersistFields) => Promise<unknown>;
   recheck?: BrowserRecheck;
+  intro?: string;
 }
 
 export function isBrowserCheckEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
   return env.BROWSER_CHECK !== "false";
 }
 
-function introFor(result: BrowserCheckResult, isRecheck: boolean): string {
+function introFor(result: BrowserCheckResult, isRecheck: boolean, intro: string | undefined): string {
   if (result.status !== "checked") return "";
+  if (intro !== undefined) return `${intro}\n`;
   if (isRecheck) return `Rechecked only the pages and screen sizes that had problems.\n`;
   return `Checked only what this prompt changed (${RISK_LABEL[result.risk]}).\n`;
 }
@@ -43,8 +46,10 @@ export async function runBrowserCheckStep(params: BrowserCheckStepParams): Promi
   const scope = recheck ? undefined : ((await worktreeChangeScope(worktreeDir)) ?? FALLBACK_SCOPE);
   publishStatus(sessionId, "RUNNING", BROWSER_CHECK_OPENING);
   try {
+    const appEnv = await resolveProjectAppEnv(projectId);
     const result = await runBrowserCheck({
       workspaceDir: worktreeDir,
+      appEnv,
       outputDir,
       ...(scope ? { scope } : {}),
       ...(recheck ? { recheck } : {}),
@@ -55,7 +60,7 @@ export async function runBrowserCheckStep(params: BrowserCheckStepParams): Promi
       },
     });
     const message = describeBrowserCheck(sessionId, result);
-    await persist({ role: "assistant", type: "text", content: `${introFor(result, recheck !== undefined)}${message.content}`, data: message.data });
+    await persist({ role: "assistant", type: "text", content: `${introFor(result, recheck !== undefined, params.intro)}${message.content}`, data: message.data });
     return result;
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error);

@@ -20,7 +20,8 @@ const UI_TYPES: ReadonlySet<string> = new Set([
 ]);
 
 const INTEGRATION_TYPES: ReadonlySet<string> = new Set(["payment", "api", "media", "security", "admin"]);
-const DATA_TYPES: ReadonlySet<string> = new Set(["schema", "migration", "seed"]);
+const DATA_TYPES: ReadonlySet<string> = new Set(["schema", "migration", "seed", "contract"]);
+const FEATURE_CHECK_TYPE = "feature-check";
 
 const UI_PROFILE: CodingProfile = {
   id: "ui",
@@ -33,7 +34,7 @@ const AUTH_PROFILE: CodingProfile = {
   id: "auth",
   label: "Auth Agent",
   envKey: "AUTH_AGENT_MODEL",
-  brief: "You are the auth agent. Keep sessions and route protection on the server. Use the Appwrite auth gateway. Do not invent a second login system or put tokens in client code.",
+  brief: "You are the auth agent. Build email sign-up, sign-in and sign-out inside the app, and keep sessions and route protection on the server. Do not invent a second login system or put tokens in client code.",
 };
 
 const INTEGRATION_PROFILE: CodingProfile = {
@@ -57,10 +58,13 @@ const GENERAL_PROFILE: CodingProfile = {
   brief: "",
 };
 
+const FEATURE_CHECK_PROFILE: CodingProfile = { ...GENERAL_PROFILE, label: "Feature Check" };
+
 export function codingProfileFor(type: string): CodingProfile {
   const key = type.toLowerCase().replaceAll("_", "-");
   if (UI_TYPES.has(key)) return UI_PROFILE;
   if (key === "auth") return AUTH_PROFILE;
+  if (key === FEATURE_CHECK_TYPE) return FEATURE_CHECK_PROFILE;
   if (INTEGRATION_TYPES.has(key)) return INTEGRATION_PROFILE;
   if (DATA_TYPES.has(key)) return DATA_PROFILE;
   return GENERAL_PROFILE;

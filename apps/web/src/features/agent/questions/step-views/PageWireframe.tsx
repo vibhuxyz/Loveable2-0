@@ -40,19 +40,16 @@ function BlockArt({ block }: { block: WireBlock }) {
 export function PageWireframe({ title, sections }: { title: string; sections: readonly PlanSectionSummary[] }) {
   const blocks = layoutBlocks(sections);
   return (
-    <figure aria-label={`Layout sketch of the ${title}`} className="mx-3 mb-3">
-      <div className="space-y-1.5 rounded-xl border border-border bg-background p-2">
-        {blocks.map((block) => (
-          <div key={block.label} className="rounded-lg border border-border-soft bg-surface-2 p-2">
-            <p className="mb-1.5 flex items-center gap-1 text-[10px] font-medium tracking-wide text-muted uppercase">
-              {block.label}
-              {block.hasImage && <ImageIcon aria-label="A photo goes here" className="size-3 text-info" />}
-            </p>
-            <BlockArt block={block} />
-          </div>
-        ))}
-      </div>
-      <figcaption className="mt-1.5 text-[11px] text-muted">A rough sketch, top to bottom. Blue boxes are where photos go.</figcaption>
+    <figure aria-label={`Layout sketch of the ${title}`} className="space-y-1.5">
+      {blocks.map((block) => (
+        <div key={block.label} className="rounded-lg border border-border-soft bg-surface-2 p-2">
+          <p className="mb-1.5 flex items-center gap-1 text-[10px] font-medium tracking-wide text-muted uppercase">
+            {block.label}
+            {block.hasImage && <ImageIcon aria-label="A photo goes here" className="size-3 text-info" />}
+          </p>
+          <BlockArt block={block} />
+        </div>
+      ))}
     </figure>
   );
 }

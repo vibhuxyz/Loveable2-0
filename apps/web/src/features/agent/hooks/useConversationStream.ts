@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { AGENT_WAIT_STATUS, type AssetRequestResponse } from "@repo/contracts";
 import { connectConversationStream } from "@/realtime/connectionManager";
+import { usePreviewNavStore } from "@/stores/preview-nav-store";
 import { assetKeys } from "@/features/assets/api/query-keys";
 import { environmentKeys } from "@/features/environment";
 import { agentApi } from "../api/agentApi";
@@ -48,6 +49,8 @@ export function useConversationStream(
         {
           onMessage: ({ message }) => {
             agentStore.getState().appendMessage(message);
+            const featureReady = message.data?.featureReady;
+            if (featureReady) usePreviewNavStore.getState().showRoute(sessionId, featureReady.route ?? "/");
             if (message.type === "toolCall") {
               const toolName = message.content || message.data?.toolName;
               agentStore.getState()

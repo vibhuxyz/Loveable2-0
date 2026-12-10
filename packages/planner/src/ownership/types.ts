@@ -1,4 +1,4 @@
-export type ResourceKind = "file" | "db" | "port" | "env";
+export type ResourceKind = "file" | "db" | "port" | "env" | "feature";
 
 export interface CanonicalResource {
   kind: ResourceKind;

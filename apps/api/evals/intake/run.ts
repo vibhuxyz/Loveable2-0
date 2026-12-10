@@ -9,7 +9,6 @@ import {
   isSameAsCatalog,
   percentile,
   sharedNeedRate,
-  withoutCreativeChoice,
   type CaseResult,
 } from "./score";
 
@@ -20,10 +19,7 @@ const PERCENT = 100;
 
 async function runCase(evalCase: IntakeEvalCase, model: string): Promise<CaseResult> {
   const round = await measureRound(evalCase.prompt, new OpenAiProvider({ model }));
-  const isCatalogFallback = isSameAsCatalog(
-    withoutCreativeChoice(round.questions),
-    selectDiscoveryQuestions(evalCase.prompt),
-  );
+  const isCatalogFallback = isSameAsCatalog(round.questions, selectDiscoveryQuestions(evalCase.prompt));
   const failures = [...caseFailures(evalCase, round.questions), ...(isCatalogFallback ? ["fell back to catalog"] : [])];
   return {
     name: evalCase.name,

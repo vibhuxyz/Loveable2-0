@@ -1,4 +1,4 @@
-import { runAgentLoop, type AgentEventSink, type Message, type Provider, type Runtime } from "@repo/agent-core";
+import { runAgentLoop, type AgentEventSink, type Budget, type Message, type Provider, type Runtime } from "@repo/agent-core";
 import { AGENT_LOOP_LIMITS, loopSpendLimits } from "@repo/contracts";
 import { ALL_TOOLS, guardTools } from "@repo/tools";
 import { reserveForJob } from "../job-wallet";
@@ -14,11 +14,22 @@ export interface RepairTurnDeps {
   readonly userId: string;
   readonly jobId: string;
   readonly worktreeDir: string;
+  readonly budget?: Budget;
+}
+
+async function turnBudget(deps: RepairTurnDeps): Promise<Budget> {
+  if (deps.budget) return deps.budget;
+  const reservedCredits = await reserveForJob({ userId: deps.userId, jobId: deps.jobId });
+  return {
+    maxIterations: AGENT_LOOP_LIMITS.maxIterations,
+    ...loopSpendLimits(reservedCredits),
+    deadline: Date.now() + AGENT_LOOP_LIMITS.loopDeadlineMs,
+  };
 }
 
 export function createRepairTurn(deps: RepairTurnDeps): (prompt: string) => Promise<boolean> {
   return async (prompt) => {
-    const reservedCredits = await reserveForJob({ userId: deps.userId, jobId: deps.jobId });
+    const budget = await turnBudget(deps);
     deps.messages.push({ role: "user", type: "text", content: prompt });
     const guard = guardTools(ALL_TOOLS);
     const stopReason = await runAgentLoop({
@@ -28,11 +39,7 @@ export function createRepairTurn(deps: RepairTurnDeps): (prompt: string) => Prom
       provider: deps.provider,
       runtime: deps.runtime,
       emit: deps.emit,
-      budget: {
-        maxIterations: AGENT_LOOP_LIMITS.maxIterations,
-        ...loopSpendLimits(reservedCredits),
-        deadline: Date.now() + AGENT_LOOP_LIMITS.loopDeadlineMs,
-      },
+      budget,
       signal: deps.signal,
       sessionId: deps.sessionId,
     });

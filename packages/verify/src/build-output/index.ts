@@ -1,3 +1,4 @@
-export { buildFailureErrors } from "./build-failure-errors";
+export { MAX_FALLBACK_BYTES } from "./constants";
 export { parseBuildErrors } from "./parse-build-errors";
-export { shellFailureOutput } from "./shell-output";
+export { stripAnsi } from "./strip-ansi";
+export { tailBytes } from "./tail-bytes";

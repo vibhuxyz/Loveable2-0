@@ -1,7 +1,7 @@
 import { activeBlueprintRuns, loadPlanForRun, mapTaskRow, taskStatusFromPrisma } from "@repo/blueprint";
 import { BlueprintSchema, DesignDirectionsResponse, LatestBlueprintRunResponse } from "@repo/contracts";
 import { prisma } from "@repo/db";
-import { generateDesignDirections, toPlanContract } from "@repo/planner";
+import { generateDesignDirections, summarizeFeatureProgress, toPlanContract } from "@repo/planner";
 import { Router } from "express";
 import { ownedBlueprintSessionId, ownedRunSessionId, ownedSessionProjectId } from "../ownership";
 
@@ -50,10 +50,12 @@ planRouter.get("/v1/runs/:runId", async (req, res) => {
     where: { sessionId_blueprintVersion: { sessionId: run.sessionId, blueprintVersion: run.blueprintVersion } },
     include: { tasks: true },
   });
+  const tasks = (blueprint?.tasks ?? []).map(mapTaskRow);
   res.json({
     id: run.id,
     status: run.status.toLowerCase(),
-    tasks: (blueprint?.tasks ?? []).map(mapTaskRow),
+    tasks,
+    features: summarizeFeatureProgress(tasks),
   });
 });
 

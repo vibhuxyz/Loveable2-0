@@ -33,11 +33,13 @@ export {
 export {
   HANDOFF_ENV_KEY,
   TESTING_ENV_KEY,
+  lightTaskModel,
   resolveRunModel,
   scaleBudget,
   selectModel,
   specialistModel,
   tierFor,
+  visionModel,
   type AutoProfile,
   type SelectModelInput,
 } from "./model-router";

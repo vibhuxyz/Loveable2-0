@@ -1,3 +1,4 @@
+import { IMAGE_CHOICE_AUTO } from "@repo/contracts";
 import type { IntakeDockAction, IntakeDockState } from "./types";
 
 export const INITIAL_INTAKE_DOCK_STATE: IntakeDockState = {
@@ -6,6 +7,7 @@ export const INITIAL_INTAKE_DOCK_STATE: IntakeDockState = {
   answers: {},
   themeId: null,
   themeOverrides: {},
+  imageChoice: IMAGE_CHOICE_AUTO,
   errors: {},
 };
 
@@ -23,6 +25,8 @@ export function intakeDockReducer(state: IntakeDockState, action: IntakeDockActi
       return { ...state, themeId: action.themeId };
     case "set-theme-overrides":
       return { ...state, themeId: null, themeOverrides: action.overrides };
+    case "set-image-choice":
+      return { ...state, imageChoice: action.imageChoice };
     case "go-to":
       return { ...state, stepIndex: Math.max(action.stepIndex, 0) };
     case "set-errors":

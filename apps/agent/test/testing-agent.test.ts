@@ -149,7 +149,9 @@ describe("reviewAfterVerification", () => {
     }));
     expect(repairs).toEqual([]);
     expect(persisted.some((row) => row.content.includes("No defect."))).toBe(true);
-    expect(outcome.passed).toBe(true);
+    expect(persisted.some((row) => row.content.startsWith("Testing Agent: code review only, not checked in a browser."))).toBe(true);
+    expect(persisted.some((row) => row.content.startsWith("Testing Agent: pass."))).toBe(false);
+    expect(outcome).toEqual({ passed: true, notes: "No defect.", browserChecked: false });
   });
 
   it("does not report a pass when the repair turn fails", async () => {

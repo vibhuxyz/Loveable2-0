@@ -2,6 +2,15 @@ import { formatEvidenceBrief, formatSectionBrief } from "@repo/ui-system";
 import { formatArtDirection } from "./art-direction";
 import { pageRouteOf } from "./asset-hints";
 import type { TaskDetail } from "./load-task-detail";
+import {
+  ACCOUNT_SETTINGS_LINES,
+  AUTH_TASK_LINES,
+  COMPONENT_TASK_LINES,
+  RESPONSIVE_TASK_LINES,
+  contractLines,
+  SHELL_AUTH_LINES,
+  SHELL_TASK_LINES,
+} from "./role-lines";
 
 export const PAGE_UI_ACCEPTANCE = [
   "Import Modal, Carousel, toast, PageSkeleton and Spinner from src/components/ui when this task uses them. Do not hand-roll them.",
@@ -24,7 +33,11 @@ export const PLANNED_PAGE_ACCEPTANCE =
 const MAX_PAGE_LINES = 12;
 const MAX_PURPOSE_CHARS = 180;
 const MAX_TASK_ERROR_CHARS = 1_500;
-const GATEWAY_TASK_TYPES: ReadonlySet<string> = new Set(["auth", "payment", "api", "media", "security", "admin"]);
+const MAX_PRODUCT_NAME_CHARS = 60;
+const GATEWAY_TASK_TYPES: ReadonlySet<string> = new Set(["payment", "api", "media", "security", "admin"]);
+const AUTH_TASK_TYPE = "auth";
+const AUTH_FEATURE = "auth";
+const ACCOUNT_SETTINGS_ROUTE = /^\/(settings|account)(\/|$)/;
 
 export interface TaskPromptContext {
   readonly skills?: string;
@@ -44,40 +57,48 @@ function uiAcceptanceFor(task: TaskDetail): string[] {
   return planned ? [...PAGE_UI_ACCEPTANCE, PLANNED_PAGE_ACCEPTANCE] : PAGE_UI_ACCEPTANCE;
 }
 
-function clipPurpose(purpose: string): string {
-  const flat = purpose.replace(/\s+/g, " ").trim();
-  if (flat.length <= MAX_PURPOSE_CHARS) return flat;
-  return `${flat.slice(0, MAX_PURPOSE_CHARS - 1).trimEnd()}…`;
+function clipText(text: string, maxChars: number): string {
+  const flat = text.replace(/\s+/g, " ").trim();
+  if (flat.length <= maxChars) return flat;
+  return `${flat.slice(0, maxChars - 1).trimEnd()}…`;
+}
+
+function productNameLines(productName: string | undefined): string[] {
+  const name = productName ? clipText(productName, MAX_PRODUCT_NAME_CHARS) : "";
+  return name ? [`Product name (use it as the brand in the header and footer): ${name}`] : [];
 }
 
 function productLines(task: TaskDetail): string[] {
   const shown = task.pages.slice(0, MAX_PAGE_LINES);
   const hidden = task.pages.length - shown.length;
-  const listed = shown.map((page) => `- ${page.route}: ${clipPurpose(page.purpose)}`);
+  const listed = shown.map((page) => `- ${page.route}: ${clipText(page.purpose, MAX_PURPOSE_CHARS)}`);
   const more = hidden > 0 ? [`(+${hidden} more)`] : [];
   return [
+    ...productNameLines(task.productName),
     "Product pages:",
     ...(listed.length > 0 ? listed : ["- none listed"]),
     ...more,
-    "Take the business name and facts from these purposes. Link only to these routes. Do not invent a shop, cart, catalog, sample brand, prices, reviews, or any link that is not a page here.",
+    "Take the business name from the product name when one is given, otherwise from these purposes, and the facts from these purposes. Link only to these routes. Do not invent a shop, cart, catalog, sample brand, prices, reviews, or any link that is not a page here.",
   ];
+}
+
+function accountSettingsLines(task: TaskDetail, route: string): readonly string[] {
+  const isAccountSettings = ACCOUNT_SETTINGS_ROUTE.test(route) && task.features.includes(AUTH_FEATURE);
+  return isAccountSettings ? ACCOUNT_SETTINGS_LINES : [];
 }
 
 function compositionLines(task: TaskDetail): string[] {
   const type = task.type.toLowerCase();
   if (type === "page") {
     const page = pageFor(task);
-    return page ? formatSectionBrief(page, task.design, task.projectId) : [];
+    return page ? [...formatSectionBrief(page, task.design, task.projectId), ...accountSettingsLines(task, page.route)] : [];
   }
   if (type === "app-shell") {
-    return [
-      "Build the navigation and footer named in the task title once, and share them across pages.",
-      ...productLines(task),
-    ];
+    const accountLines = task.features.includes(AUTH_FEATURE) ? SHELL_AUTH_LINES : [];
+    return [...SHELL_TASK_LINES, ...accountLines, ...productLines(task)];
   }
-  if (type === "component") {
-    return ["Build only shared pieces these pages use.", ...productLines(task)];
-  }
+  if (type === "component") return [...COMPONENT_TASK_LINES, ...productLines(task)];
+  if (type === "responsive") return [...RESPONSIVE_TASK_LINES, ...productLines(task)];
   if (type === "visual-verification") return formatEvidenceBrief(task.pages);
   return [];
 }
@@ -85,9 +106,20 @@ function compositionLines(task: TaskDetail): string[] {
 function gatewayLines(type: string): string[] {
   if (!GATEWAY_TASK_TYPES.has(type.toLowerCase())) return [];
   return [
-    `Integration credentials are server-only. Generated server routes must call the Appwrite integration gateway with APPWRITE_API_URL and APPWRITE_INTEGRATION_TOKEN; never place provider secrets or the gateway token in client code, public build variables, source maps, or chat messages.`,
-    `Use the Brevo email gateway at /v1/integrations/email/send, the Razorpay order and verification gateway at /v1/integrations/razorpay/orders and /v1/integrations/razorpay/verify, and the Cloudinary upload gateway at /v1/integrations/cloudinary/upload. Validate all user input on the server.`,
+    `Integration credentials are server-only. Server code that sends email, takes payments or uploads images calls the Appwrite integration gateway with APPWRITE_API_URL and APPWRITE_INTEGRATION_TOKEN; never place provider secrets or the gateway token in client code, public build variables, source maps, or chat messages.`,
+    `Use the Brevo email gateway at /v1/integrations/email/send, the Razorpay order and verification gateway at /v1/integrations/razorpay/orders and /v1/integrations/razorpay/verify, and the Cloudinary upload gateway at /v1/integrations/cloudinary/upload. These are the only gateway endpoints: there is none for sign-in, accounts, sessions or app data. Validate all user input on the server.`,
   ];
+}
+
+function authLines(type: string): readonly string[] {
+  return type.toLowerCase() === AUTH_TASK_TYPE ? AUTH_TASK_LINES : [];
+}
+
+const VIRTUAL_RESOURCE = /^(db|port|env|feature):/;
+
+function fileDeclarations(declarations: readonly string[]): string {
+  const files = declarations.filter((declaration) => !VIRTUAL_RESOURCE.test(declaration));
+  return files.length > 0 ? files.join(", ") : "none";
 }
 
 function headerLines(task: TaskDetail): string[] {
@@ -97,11 +129,13 @@ function headerLines(task: TaskDetail): string[] {
     `Task: ${task.title}`,
     `Type: ${task.type}`,
     `Files you may create or edit (owns): ${task.owns.join(", ")}`,
-    `Files you may read for context (reads): ${task.reads.length > 0 ? task.reads.join(", ") : "none"}`,
+    `Files you may read for context (reads): ${fileDeclarations(task.reads)}`,
     ``,
     `Read only the files from reads that you need, once each. Write only paths that match owns.`,
     `Do not run installs, tsc or builds: the sandbox has no node_modules, and the workspace is verified after this task.`,
     ...gatewayLines(task.type),
+    ...authLines(task.type),
+    ...contractLines(task),
     `When the task is complete, stop making tool calls.`,
   ];
 }

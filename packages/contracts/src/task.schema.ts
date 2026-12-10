@@ -23,6 +23,8 @@ export const TaskType = z.enum([
   "security",
   "testing",
   "deploy",
+  "contract",
+  "feature-check",
 ]);
 export type TaskType = z.infer<typeof TaskType>;
 
@@ -52,6 +54,8 @@ export const RISK_TIER_BY_TASK_TYPE: Record<TaskType, RiskTier> = {
   security: "high",
   testing: "low",
   deploy: "medium",
+  contract: "low",
+  "feature-check": "low",
 };
 
 export const Capability = z.enum([
@@ -91,5 +95,6 @@ export const TaskSchema = z.object({
   riskTier: RiskTier,
   capability: Capability,
   verification: VerificationPolicySchema,
+  featureId: z.string().min(1).max(40).optional(),
 });
 export type Task = z.infer<typeof TaskSchema>;

@@ -1,7 +1,18 @@
 import { describe, expect, it } from "bun:test";
-import { CHOOSE_MYSELF_OPTION, CREATIVE_CHOICE_NEEDS, DECIDE_FOR_ME_OPTION, type AssetRequestResponse } from "@repo/contracts";
+import {
+  IMAGE_CHOICE_AUTO,
+  IMAGE_CHOICE_MANUAL,
+  type AssetRequestResponse,
+  type PlanPreview,
+  type ThemeOption,
+} from "@repo/contracts";
 import type { IntakeControls, IntakeGate } from "../src/features/agent/intake/types";
+import { chooseTheme } from "../src/features/agent/intake/intake-round";
 import { approvePlan } from "../src/features/agent/intake/plan-round";
+import { INITIAL_INTAKE_DOCK_STATE, intakeDockReducer } from "../src/features/agent/questions/intake-dock/intake-dock-state";
+import { planApprovalFrom } from "../src/features/agent/questions/intake-dock/plan-approval";
+import { PLAN_PICK_DESIGN_INDEX } from "../src/features/agent/questions/step-views";
+import { summarizePlan } from "../src/features/agent/questions/step-views/plan-summary";
 import type { OutgoingMessage } from "../src/features/agent/hooks/useSendMessage";
 import {
   autoImageBlueprintIds,
@@ -38,21 +49,53 @@ function controlsFor(answers: IntakeGate["answers"]) {
   return { controls, delivered, current: () => gate };
 }
 
-describe("approvePlan with a design choice", () => {
-  it("decide for me skips the design picker and sends the plan without a theme", () => {
-    const { controls, delivered, current } = controlsFor({ [CREATIVE_CHOICE_NEEDS.design]: DECIDE_FOR_ME_OPTION });
-    approvePlan(controls);
+describe("approvePlan", () => {
+  it("builds straight away with the design and photos chosen for the user", () => {
+    const { controls, delivered, current } = controlsFor({});
+    approvePlan(controls, { design: "auto", images: IMAGE_CHOICE_AUTO });
     expect(current()?.status).toBe("sent");
     expect(delivered).toHaveLength(1);
     expect(delivered[0]?.blueprintId).toBe("bp-1");
     expect(delivered[0]?.theme).toBeUndefined();
+    expect(delivered[0]?.imageChoice).toBe(IMAGE_CHOICE_AUTO);
   });
 
-  it("I'll choose opens the design picker and sends nothing yet", () => {
-    const { controls, delivered, current } = controlsFor({ [CREATIVE_CHOICE_NEEDS.design]: CHOOSE_MYSELF_OPTION });
-    approvePlan(controls);
+  it("opens the design picker and sends nothing yet when the user wants to pick the design", () => {
+    const { controls, delivered, current } = controlsFor({});
+    approvePlan(controls, { design: "manual", images: IMAGE_CHOICE_AUTO });
     expect(current()?.status).toBe("choosing-theme");
     expect(delivered).toHaveLength(0);
+  });
+
+  it("keeps the photo choice through the design picker", () => {
+    const { controls, delivered } = controlsFor({});
+    approvePlan(controls, { design: "manual", images: IMAGE_CHOICE_MANUAL });
+    chooseTheme(controls, { id: "t1" } as unknown as ThemeOption);
+    expect(delivered[0]?.imageChoice).toBe(IMAGE_CHOICE_MANUAL);
+    expect(delivered[0]?.theme).toBeDefined();
+  });
+});
+
+describe("plan approval from the dock", () => {
+  it("picks the design only when that option is selected", () => {
+    const approve = { selectedOptionIndexes: [0], isOtherSelected: false, otherText: "" };
+    const pickDesign = { ...approve, selectedOptionIndexes: [PLAN_PICK_DESIGN_INDEX] };
+    expect(planApprovalFrom(approve, IMAGE_CHOICE_AUTO).design).toBe("auto");
+    expect(planApprovalFrom(pickDesign, IMAGE_CHOICE_AUTO).design).toBe("manual");
+    expect(planApprovalFrom(undefined, IMAGE_CHOICE_AUTO).design).toBe("auto");
+  });
+
+  it("defaults photos to auto and switches with the toggle", () => {
+    expect(INITIAL_INTAKE_DOCK_STATE.imageChoice).toBe(IMAGE_CHOICE_AUTO);
+    const next = intakeDockReducer(INITIAL_INTAKE_DOCK_STATE, { type: "set-image-choice", imageChoice: IMAGE_CHOICE_MANUAL });
+    expect(next.imageChoice).toBe(IMAGE_CHOICE_MANUAL);
+  });
+
+  it("only offers the photo toggle when the plan has photos", () => {
+    const noPhotos = { blueprintId: "b", pages: [{ route: "/", sections: [{ name: "Hero" }] }], features: [] };
+    const withPhoto = { blueprintId: "b", pages: [{ route: "/", sections: [{ name: "Hero", image: { query: "bread" } }] }], features: [] };
+    expect(summarizePlan(noPhotos as unknown as PlanPreview).imageCount).toBe(0);
+    expect(summarizePlan(withPhoto as unknown as PlanPreview).imageCount).toBe(1);
   });
 });
 

@@ -12,12 +12,15 @@ import {
 } from "@repo/agent-core";
 import type { EffortLevel, PlanId, TaskType } from "@repo/contracts";
 import { createLogger } from "@repo/logger";
+import type { WriteFence } from "@repo/planner";
 import { ALL_TOOLS, guardTools } from "@repo/tools";
 import type { FencedAttemptInput, GeneratedAttempt, TaskGenerator } from "orchestrator";
 import { isUiTaskType, loadDesignSkills } from "./art-direction";
 import { codingModelFor, codingProfileFor, withCodingBrief } from "./coding-agent";
 import { buildTaskPrompt } from "./build-task-prompt";
 import { buildRetryPrompt, isVerificationFailure } from "./retry-prompt";
+import { generateContractAttempt } from "./contract-task";
+import { featureCheckAttempt, isFeatureCheckType, type FeatureCheckHandler } from "./feature-check";
 import { generateAdminCrudAttempt } from "./generate-admin-crud-attempt";
 import { generateDataModelAttempt } from "./generate-data-model-attempt";
 import { generateDeployAttempt } from "./generate-deploy-attempt";
@@ -28,7 +31,7 @@ import { generateSeoAttempt } from "./generate-seo-attempt";
 import { generateThemeAttempt } from "./generate-theme-attempt";
 import { loadTaskDetail, type TaskDetail } from "./load-task-detail";
 import { taskTypeFromPrisma } from "./map-task-row";
-import { finishAttempt, providerChain, taskBudget, trackAttempt } from "./task-run";
+import { fenceTools, finishAttempt, providerChain, taskBudget, trackAttempt } from "./task-run";
 import { runModuleTask, type ModuleAgentOptions } from "./module-build";
 import { deliverPatterns } from "./patterns";
 import { withAttemptAllowance, type RunWallet } from "./run-wallet";
@@ -44,6 +47,7 @@ const DETERMINISTIC_GENERATORS: Partial<
   api: generatePublicApiAttempt,
   seed: generateSeedAttempt,
   payment: generatePaymentAttempt,
+  contract: generateContractAttempt,
 };
 
 const log = createLogger("blueprint");
@@ -63,6 +67,7 @@ export interface RunTaskGeneratorOptions {
   intent?: string;
   effort?: EffortLevel;
   wallet?: RunWallet;
+  onFeatureCheck?: FeatureCheckHandler;
 }
 
 async function withPatterns(task: TaskDetail, runtime: Runtime): Promise<string[]> {
@@ -131,10 +136,11 @@ interface CodingLoopInput {
   previousError: string | undefined;
   signal: AbortSignal;
   ceilingUsd: number | undefined;
+  fence: WriteFence;
 }
 
 async function runCodingLoop(input: CodingLoopInput): Promise<GeneratedAttempt> {
-  const { taskId, options, task, chosenModel, previousError, signal, ceilingUsd } = input;
+  const { taskId, options, task, chosenModel, previousError, signal, ceilingUsd, fence } = input;
   const { sessionId, plan, runtime, conversationEmit } = options;
   const { emit, totals } = trackAttempt(conversationEmit);
   const [primary, ...fallback] = options.providers ?? providerChain(chosenModel, plan);
@@ -142,7 +148,7 @@ async function runCodingLoop(input: CodingLoopInput): Promise<GeneratedAttempt> 
   const stopReason = await runAgentLoop({
     usagePurpose: "build_task",
     messages: await taskMessages(task, runtime, previousError),
-    tools: guard.tools,
+    tools: fenceTools(guard.tools, fence),
     provider: primary ?? new OpenAiProvider({ model: chosenModel }),
     fallbackProviders: fallback,
     runtime,
@@ -171,6 +177,7 @@ export function createRunTaskGenerator(options: RunTaskGeneratorOptions): TaskGe
         model: chosenModel,
         sessionModel: model,
       });
+      if (isFeatureCheckType(task.type)) return featureCheckAttempt(task, { ...options, handler: options.onFeatureCheck }, input);
       if (task.isModuleBuild) {
         const moduleAttempt = await runModuleTask(task, moduleAgentOptions(options, chosenModel, input.signal));
         if (moduleAttempt) return moduleAttempt;
@@ -179,7 +186,16 @@ export function createRunTaskGenerator(options: RunTaskGeneratorOptions): TaskGe
       if (deterministicGenerator) return deterministicGenerator(task, runtime);
 
       return withAttemptAllowance(options.wallet, (ceilingUsd) =>
-        runCodingLoop({ taskId: input.task.id, options, task, chosenModel, previousError: input.previousError, signal: input.signal, ceilingUsd }),
+        runCodingLoop({
+          taskId: input.task.id,
+          options,
+          task,
+          chosenModel,
+          previousError: input.previousError,
+          signal: input.signal,
+          ceilingUsd,
+          fence: input.fence,
+        }),
       );
     },
   };

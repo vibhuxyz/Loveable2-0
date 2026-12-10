@@ -36,6 +36,12 @@ const PRICES: Record<string, Price> = {
   "deepseek-reasoner": { in: 0.28, out: 0.42 },
   "deepseek-flash": { in: 0.3, out: 1.2, cachedIn: 0.006 },
   "deepseek-v4-pro": { in: 0.66, out: 1.98, cachedIn: 0.044 },
+  "openrouter/anthropic/claude-sonnet-5.5": { in: 2, out: 10, cachedIn: 0.1 },
+  "openrouter/anthropic/claude-haiku-5.5": { in: 0.1, out: 0.5, cachedIn: 0.01 },
+  "openrouter/deepseek/deepseek-v4-pro": { in: 0.89, out: 1.507, cachedIn: 0.2 },
+  "openrouter/deepseek/deepseek-v4-flash": { in: 0.09, out: 0.18, cachedIn: 0.018 },
+  "openrouter/minimax/minimax-m3.1-flash": { in: 0.15, out: 0.6, cachedIn: 0.015 },
+  "openrouter/particle-ai/particle-1": { in: 0.07, out: 0.5, cachedIn: 0.03 },
 };
 
 // An unpriced model must not read as free. A run that costs nothing can
@@ -50,6 +56,7 @@ const FALLBACKS: Record<string, Price> = {
   xai: { in: 3, out: 15 },
   anthropic: { in: 4, out: 20 },
   deepseek: { in: 0.3, out: 1.2 },
+  openrouter: { in: 5, out: 25 },
 };
 
 export function priceFor(model: string): Price {

@@ -1,4 +1,4 @@
-import { bestModelForPlan } from "@repo/agent-core";
+import { lightTaskModel } from "@repo/agent-core";
 import { isBalanceTooLow, ThemeOptionsRequest } from "@repo/contracts";
 import { prisma } from "@repo/db";
 import { Router } from "express";
@@ -30,6 +30,6 @@ themeRouter.post("/v1/theme-options", async (req, res) => {
     return res.status(402).json(failure(res, "OUT_OF_CREDITS", "Out of credits"));
   }
   const metering = new RequestMetering({ userId: req.userId! });
-  const provider = metering.providerFor("theme", bestModelForPlan(user.plan));
+  const provider = metering.providerFor("theme", lightTaskModel(user.plan));
   res.json(await generateThemeOptions(parsed.data, provider));
 });

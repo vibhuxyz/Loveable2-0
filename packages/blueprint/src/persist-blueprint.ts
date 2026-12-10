@@ -14,7 +14,7 @@ import { assignTaskIds, newTaskId } from "./task-ids";
 export interface PersistedBlueprint {
   blueprintId: string;
   blueprintVersion: number;
-  tasks: { id: string; type: string; title: string; dependsOn: string[] }[];
+  tasks: { id: string; type: string; title: string; dependsOn: string[]; owns: string[]; featureId?: string }[];
   manifest?: DependencyManifest;
 }
 
@@ -76,10 +76,11 @@ export async function persistBlueprint(
           riskTier: task.riskTier.toUpperCase() as RiskTier,
           capability: task.capability.toUpperCase() as Capability,
           verification: task.verification as Prisma.InputJsonValue,
+          featureId: task.featureId ?? null,
         })),
       },
     },
-    include: { tasks: { select: { id: true, type: true, title: true, dependsOn: true } } },
+    include: { tasks: { select: { id: true, type: true, title: true, dependsOn: true, owns: true, featureId: true } } },
   });
 
   if (session?.projectId && manifest) {
@@ -94,6 +95,8 @@ export async function persistBlueprint(
       type: task.type,
       title: task.title,
       dependsOn: task.dependsOn as string[],
+      owns: task.owns as string[],
+      ...(task.featureId ? { featureId: task.featureId } : {}),
     })),
     manifest,
   };

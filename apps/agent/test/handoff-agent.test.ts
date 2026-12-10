@@ -15,10 +15,10 @@ const runtime: Runtime = {
 
 describe("isHandoffPath", () => {
   it("accepts only the memory file", () => {
-    expect(isHandoffPath("/app/memory/PRD.md")).toBe(true);
-    expect(isHandoffPath("./app/memory/PRD.md")).toBe(true);
+    expect(isHandoffPath("/memory/PRD.md")).toBe(true);
+    expect(isHandoffPath("./memory/PRD.md")).toBe(true);
     expect(isHandoffPath("src/app/page.tsx")).toBe(false);
-    expect(isHandoffPath("app/memory/notes.md")).toBe(false);
+    expect(isHandoffPath("app/memory/PRD.md")).toBe(false);
   });
 });
 
@@ -65,7 +65,7 @@ describe("runHandoffAgent", () => {
       testingNotes: "No defect.",
       provider: new FakeProvider([
         { kind: "toolCall", toolCallId: "bad", toolName: "write_file", args: { path: "src/app/page.tsx", content: "nope" } },
-        { kind: "toolCall", toolCallId: "good", toolName: "write_file", args: { path: "/app/memory/PRD.md", content: "# PRD\nBuilt the shop." } },
+        { kind: "toolCall", toolCallId: "good", toolName: "write_file", args: { path: "/memory/PRD.md", content: "# PRD\nBuilt the shop." } },
         { kind: "text", text: '{"title":"Shop page complete","bullets":["The shop page is verified and ready to continue."]}', usage: { inputTokens: 10, outputTokens: 5 } },
       ]),
       runtime,
@@ -81,7 +81,7 @@ describe("runHandoffAgent", () => {
         published.push(detail);
       },
     });
-    expect(runtimeWrites).toEqual([{ path: "app/memory/PRD.md", content: "# PRD\nBuilt the shop.\n" }]);
+    expect(runtimeWrites).toEqual([{ path: "memory/PRD.md", content: "# PRD\nBuilt the shop.\n" }]);
     expect(events.filter((event) => event.type === "usage").map((event) => event.purpose)).toEqual(["handoff"]);
     expect(published).toEqual(["Delegated to Handoff Agent", "Handoff Agent finished"]);
     expect(persisted).toEqual([handoffMessage(true, { title: "Shop page complete", bullets: ["The shop page is verified and ready to continue."] })]);

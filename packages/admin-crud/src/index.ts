@@ -10,5 +10,21 @@ export {
   modelImportLine,
   zodFieldExpr,
   toSlug,
+  type RouteSchemaOptions,
+  type SchemaSource,
   type GeneratedFile,
+  type ModelFileOptions,
 } from "./generate";
+export { ownedCollectionRouteSource, ownedItemRouteSource, ownerModuleFile, type OwnerModuleOptions } from "./ownership";
+export {
+  AUTH_CONTRACT_FILE,
+  CONTRACTS_DIR,
+  contractFiles,
+  endpointManifest,
+  entityContractFile,
+  type AuthSource,
+  type ContractOptions,
+  type Endpoint,
+  type EndpointAccess,
+  type HttpMethod,
+} from "./contracts";

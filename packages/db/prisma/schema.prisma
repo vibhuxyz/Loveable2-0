@@ -321,6 +321,8 @@ enum TaskType {
   SECURITY
   TESTING
   DEPLOY
+  CONTRACT
+  FEATURE_CHECK
 }
 
 enum RiskTier {
@@ -362,6 +364,7 @@ model Task {
   riskTier     RiskTier
   capability   Capability
   verification Json
+  featureId    String?       @db.VarChar(40)
   attempts     TaskAttempt[]
   changeRequests ChangeRequest[]
   createdAt    DateTime      @default(now())
@@ -549,6 +552,7 @@ model BillingEntry {
   sequence       Int?
   idempotencyKey String?  @unique(map: "uq_billing_entries__idempotency_key")
   purpose        String?
+  note           String?
   credits        BigInt
   createdAt      DateTime @default(now())
 

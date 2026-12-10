@@ -1,7 +1,8 @@
 import type { Dispatch } from "react";
-import type { ThemeOption } from "@repo/contracts";
+import type { ImageChoice, ThemeOption } from "@repo/contracts";
 import type { ThemeOverrides } from "../step-views";
 import type { ChoiceDraft } from "../types";
+import { planApprovalFrom } from "./plan-approval";
 import { intakeAnswers, intakeAutoAnswer, intakeAutoAnswerRest, validateIntakeStep } from "./intake-steps";
 import type { IntakeDockAction, IntakeDockControls, IntakeDockState, IntakeStep } from "./types";
 
@@ -25,7 +26,7 @@ function submitStage(input: IntakeDockActionInput): void {
     const draft = state.choiceDrafts[steps[0]?.id ?? ""];
     const feedback = draft?.isOtherSelected ? draft.otherText.trim() : "";
     if (feedback) controls.revisePlan(feedback);
-    else controls.approvePlan();
+    else controls.approvePlan(planApprovalFrom(draft, state.imageChoice));
     return;
   }
   const errors: Record<string, string> = Object.assign({}, ...steps.map((step) => validateIntakeStep(step, state, input.themes.length > 0)));
@@ -79,6 +80,7 @@ export function createIntakeDockActions(input: IntakeDockActionInput) {
       input.dispatch({ type: "set-answer", stepId, value });
       advance();
     },
+    setImageChoice: (imageChoice: ImageChoice) => input.dispatch({ type: "set-image-choice", imageChoice }),
     selectTheme: (themeId: string) => input.dispatch({ type: "select-theme", themeId }),
     applyThemeOverrides: (overrides: ThemeOverrides) => input.dispatch({ type: "set-theme-overrides", overrides }),
   };

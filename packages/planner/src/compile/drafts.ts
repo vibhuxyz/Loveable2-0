@@ -4,23 +4,27 @@ import {
   ADMIN_GLOB,
   ADMIN_ROUTE_PREFIX,
   APP_SHELL_FILE,
+  AUTH_API_GLOB,
   AUTH_FEATURE,
+  AUTH_GLOB,
   GLOBAL_STYLES_FILE,
   LAYOUTS_GLOB,
   MEDIA_GLOB,
   PACKAGE_MANIFEST,
   PAYMENTS_FEATURE,
   MODELS_GLOB,
-  SEED_FILE,
-  PROJECT_DATABASE,
   RESPONSIVE_NAV_GLOB,
   SHARED_COMPONENTS_GLOB,
   TYPOGRAPHY_FILE,
   VISUAL_VERIFICATION_FILE,
 } from "./constants";
-import { routeToLoadingFile, routeToPageFile, routeToSlug, toSlug } from "./slug";
+import { routeToLoadingFile, routeToPageFile, routeToSlug } from "./slug";
+import { withContracts } from "./contract-drafts";
+import { dataDrafts } from "./data-drafts";
 import { requirementDrafts } from "./requirement-drafts";
 import type { TaskDraft } from "./types";
+
+const ACCOUNT_SETTINGS_ROUTE = /^\/(settings|account)(\/|$)/;
 
 function foundationDrafts(): TaskDraft[] {
   return [
@@ -41,36 +45,6 @@ function foundationDrafts(): TaskDraft[] {
   ];
 }
 
-function dataDrafts(blueprint: Blueprint): TaskDraft[] {
-  if (blueprint.entities.length === 0) return [];
-  const entityNames = blueprint.entities
-    .map((entity) => entity.name)
-    .join(", ");
-  return [
-    {
-      key: "schema",
-      type: "schema",
-      title: `Data model: ${entityNames}`,
-      owns: [MODELS_GLOB, PROJECT_DATABASE],
-      reads: [PACKAGE_MANIFEST],
-    },
-    ...blueprint.entities.map((entity): TaskDraft => ({
-      key: `api-${toSlug(entity.name)}`,
-      type: "api",
-      title: `API routes: ${entity.name}`,
-      owns: [`src/app/api/${toSlug(entity.name)}/**`],
-      reads: [MODELS_GLOB],
-    })),
-    {
-      key: "seed",
-      type: "seed",
-      title: "Seed data",
-      owns: [SEED_FILE, PROJECT_DATABASE],
-      reads: [MODELS_GLOB],
-    },
-  ];
-}
-
 function featureDrafts(blueprint: Blueprint): TaskDraft[] {
   const drafts: TaskDraft[] = [];
   const authReads =
@@ -80,7 +54,7 @@ function featureDrafts(blueprint: Blueprint): TaskDraft[] {
       key: "auth",
       type: "auth",
       title: "Auth (email + session)",
-      owns: ["src/auth/**", "src/app/api/auth/**", "env:AUTH_SECRET"],
+      owns: [AUTH_GLOB, AUTH_API_GLOB, "env:AUTH_SECRET"],
       reads: authReads,
     });
   }
@@ -111,6 +85,7 @@ function pageTitle(page: Page): string {
 }
 
 function pageReadsFor(route: string, baseReads: string[], blueprint: Blueprint): string[] {
+  if (ACCOUNT_SETTINGS_ROUTE.test(route) && blueprint.features.includes(AUTH_FEATURE)) return [...baseReads, AUTH_API_GLOB];
   const areas = new Set((blueprint.requirements ?? []).map((requirement) => requirement.area));
   const isAdminRoute = route === ADMIN_ROUTE_PREFIX || route.startsWith(`${ADMIN_ROUTE_PREFIX}/`);
   if (!isAdminRoute || !areas.has("admin")) return baseReads;
@@ -118,15 +93,16 @@ function pageReadsFor(route: string, baseReads: string[], blueprint: Blueprint):
   return [...baseReads, ADMIN_GLOB, ...(isMediaRoute ? [MEDIA_GLOB] : [])];
 }
 
-function shellDraft(blueprint: Blueprint): TaskDraft {
+function shellDraft(blueprint: Blueprint, firstPageFile: string): TaskDraft {
   const shell = shellFor(blueprint);
   const named = [shell.announcementId, shell.navigationId, shell.footerId].filter((id) => id !== null).join(", ");
+  const authReads = blueprint.features.includes(AUTH_FEATURE) ? [AUTH_GLOB, AUTH_API_GLOB] : [];
   return {
     key: "app-shell",
     type: "app-shell",
     title: `App shell & navigation (${named})`,
     owns: [APP_SHELL_FILE],
-    reads: [GLOBAL_STYLES_FILE],
+    reads: [GLOBAL_STYLES_FILE, SHARED_COMPONENTS_GLOB, RESPONSIVE_NAV_GLOB, firstPageFile, ...authReads],
   };
 }
 
@@ -136,7 +112,7 @@ function visualDraft(blueprint: Blueprint, firstPageFile: string): TaskDraft {
     type: "visual-verification",
     title: `Visual smoke & render verification #${compositionFingerprint(blueprint.pages)}`,
     owns: [VISUAL_VERIFICATION_FILE],
-    reads: [RESPONSIVE_NAV_GLOB, firstPageFile],
+    reads: [APP_SHELL_FILE, RESPONSIVE_NAV_GLOB, firstPageFile],
   };
 }
 
@@ -154,7 +130,7 @@ function frameDrafts(firstPageFile: string): TaskDraft[] {
       type: "layout",
       title: "Page layout shells & grid containers",
       owns: [LAYOUTS_GLOB],
-      reads: [APP_SHELL_FILE, TYPOGRAPHY_FILE],
+      reads: [GLOBAL_STYLES_FILE, TYPOGRAPHY_FILE],
     },
     {
       key: "components",
@@ -168,7 +144,7 @@ function frameDrafts(firstPageFile: string): TaskDraft[] {
       type: "responsive",
       title: "Mobile navigation & responsive viewport rules",
       owns: [RESPONSIVE_NAV_GLOB],
-      reads: [APP_SHELL_FILE, firstPageFile],
+      reads: [GLOBAL_STYLES_FILE, firstPageFile],
     },
   ];
 }
@@ -188,22 +164,22 @@ function uiDrafts(blueprint: Blueprint): TaskDraft[] {
   const firstPageFile = routeToPageFile(blueprint.pages[0]?.route ?? "/");
   const [typography, layout, components, responsive] = frameDrafts(firstPageFile);
   return [
-    shellDraft(blueprint),
     typography,
     layout,
     components,
     ...pageDrafts(blueprint, pageReads),
     responsive,
+    shellDraft(blueprint, firstPageFile),
     visualDraft(blueprint, firstPageFile),
   ].filter((task): task is TaskDraft => task !== undefined);
 }
 
 export function draftTasks(blueprint: Blueprint): TaskDraft[] {
-  return [
+  return withContracts(blueprint, [
     ...foundationDrafts(),
     ...dataDrafts(blueprint),
     ...featureDrafts(blueprint),
     ...uiDrafts(blueprint),
     ...requirementDrafts(blueprint),
-  ];
+  ]);
 }

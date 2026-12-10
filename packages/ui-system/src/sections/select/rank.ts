@@ -16,6 +16,7 @@ const DENSE_REPEAT = -3;
 const DENSITY_CONTRAST = 2;
 const EXPRESSIVE_REPEAT = -4;
 const EXPRESSIVE_OVER_BUDGET = -8;
+const DIALOG_LAYOUT = "dialog";
 
 export interface RankContext {
   projectType: ProjectType;
@@ -23,6 +24,7 @@ export interface RankContext {
   density: DesignBlock["density"];
   allowTestimonials: boolean;
   allowPlayful?: boolean;
+  allowDialog?: boolean;
   previousLayout: string | null;
   forbidId?: string;
   direction?: ArtDirection;
@@ -60,6 +62,7 @@ export function isEligible(section: SectionEntry, context: RankContext): boolean
   if (section.purpose === "testimonials" && !context.allowTestimonials) return false;
   if (context.usedIds?.has(section.id)) return false;
   if (section.characteristics.includes("playful") && !context.allowPlayful) return false;
+  if (section.layoutPattern === DIALOG_LAYOUT && context.allowDialog === false) return false;
   if (section.businesses.length > 0 && !section.businesses.includes(context.projectType)) return false;
   const isAllowedByDirection = fitsDirection(section, context.direction) || isPlaybookPreferred(section, context.playbook);
   return isAllowedByDirection && fitsPlaybook(section, context.playbook);

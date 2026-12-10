@@ -12,6 +12,7 @@ export interface GrantInput {
   readonly kind: GrantKind;
   readonly credits: number;
   readonly idempotencyKey: string;
+  readonly note?: string;
 }
 
 export type GrantResult =

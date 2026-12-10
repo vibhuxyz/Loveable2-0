@@ -3,6 +3,7 @@ import {
   PromptQuestionsResponse,
   type Attachment,
   type EffortLevel,
+  type ImageChoice,
   type PlanPreviewRequest,
   type ElementSelection,
   type PromptAnalysis,
@@ -31,6 +32,7 @@ export interface SendMessagePayload {
   theme?: ThemeOption;
   blueprintId?: string;
   planFeedback?: readonly string[];
+  imageChoice?: ImageChoice;
   attachments?: readonly Attachment[];
   analysis?: PromptAnalysis;
 }

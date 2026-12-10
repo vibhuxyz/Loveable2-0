@@ -10,7 +10,6 @@ import { INTAKE_PROGRESS, type IntakeProgress } from "./progress-steps";
 import { recentMessageTexts } from "./recent-messages";
 import { reusableAnalysis } from "./reusable-analysis";
 import { replyToChat } from "./reply-to-chat";
-import { withCreativeChoiceQuestions } from "./with-creative-choice-questions";
 
 type IntakeRequest = z.infer<typeof PromptQuestionsRequest>;
 
@@ -96,7 +95,7 @@ function questionsResult(input: IntakeRoundInput, found: AnalysisWithDecisions):
     catalog: discoveryCandidates(request.prompt, answers),
     answers,
   });
-  const questions = withCreativeChoiceQuestions(selection.questions, request.answers);
+  const questions = [...selection.questions];
   if (questions.length > 0) {
     onProgress({ tool: "questions", detail: `Chose ${questions.length} questions`, items: questions.map((question) => `${question.label} — ${question.text}`) });
   }

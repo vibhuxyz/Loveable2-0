@@ -161,10 +161,13 @@ export {
   isUniqueViolation,
   ensureHold,
   grantCredits,
+  grantTopUp,
   holdRemainingCredits,
   ledgerBalance,
+  parseUsdToCredits,
   releaseHold,
   releaseSettledHolds,
   spendableCredits,
+  topUpKey,
 } from "./credit-wallet";
-export type { SessionTotals, CallCharge, CallChargeResult, GrantInput, GrantKind, GrantResult, HoldState, LedgerBalance } from "./credit-wallet";
+export type { SessionTotals, CallCharge, CallChargeResult, GrantInput, GrantKind, GrantResult, HoldState, LedgerBalance, TopUpInput, TopUpResult, UsdParseResult } from "./credit-wallet";

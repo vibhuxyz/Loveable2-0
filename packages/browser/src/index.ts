@@ -21,5 +21,5 @@ export type {
   WaitCondition,
 } from "./controller";
 export { AppServerError, startAppServer } from "./server";
-export type { AppServer } from "./server";
+export type { AppServer, AppServerOptions } from "./server";
 export type { BrowserPage, BrowserSession } from "./session";

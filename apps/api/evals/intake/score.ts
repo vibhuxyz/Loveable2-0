@@ -1,8 +1,6 @@
-import { CREATIVE_CHOICE_NEEDS } from "@repo/contracts";
 import type { IntakeQuestion } from "@repo/planner";
 import type { IntakeEvalCase } from "./cases";
 
-const CREATIVE_NEEDS: ReadonlySet<string> = new Set(Object.values(CREATIVE_CHOICE_NEEDS));
 const NO_COMPLEXITY = "-";
 
 export interface CaseResult {
@@ -13,10 +11,6 @@ export interface CaseResult {
   readonly needs: readonly string[];
   readonly isCatalogFallback: boolean;
   readonly failures: readonly string[];
-}
-
-export function withoutCreativeChoice<T extends Pick<IntakeQuestion, "need">>(questions: readonly T[]): T[] {
-  return questions.filter((question) => !CREATIVE_NEEDS.has(question.need));
 }
 
 export function isSameAsCatalog(

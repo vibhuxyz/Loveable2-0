@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { BlueprintSchema, PromptQuestionSchema, TaskSchema } from "@repo/contracts";
+import { BlueprintSchema, FeatureProgressSchema, PromptQuestionSchema, TaskSchema } from "@repo/contracts";
 
 export const planTaskSchema = TaskSchema.pick({
   id: true,
@@ -18,6 +18,7 @@ export const runSchema = z.object({
   id: z.string(),
   status: z.string(),
   tasks: z.array(planTaskSchema),
+  features: z.array(FeatureProgressSchema).default([]),
 });
 export type Run = z.infer<typeof runSchema>;
 

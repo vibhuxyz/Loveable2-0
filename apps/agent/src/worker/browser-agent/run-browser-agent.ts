@@ -11,6 +11,7 @@ import {
 } from "@repo/browser";
 import { createLogger } from "@repo/logger";
 import { createLiveFrameWriter } from "../browser-live";
+import { resolveProjectAppEnv } from "../integrations";
 import { publishStatus } from "../persist";
 import { browserModeFromEnv, type BrowserAgentPhase } from "./config";
 import { MAX_BROWSER_ACTIONS } from "./constants";
@@ -19,19 +20,20 @@ import { browserBrief } from "./prompt";
 const log = createLogger("browser-agent");
 
 export interface BrowserAgentDeps {
-  readonly startServer: (workspaceDir: string) => Promise<AppServer>;
+  readonly startServer: (workspaceDir: string, projectId: string) => Promise<AppServer>;
   readonly openController: typeof BrowserController.open;
   readonly mode: () => BrowserMode;
 }
 
 const REAL_DEPS: BrowserAgentDeps = {
-  startServer: startAppServer,
+  startServer: async (workspaceDir, projectId) => startAppServer(workspaceDir, { env: await resolveProjectAppEnv(projectId) }),
   openController: (options) => BrowserController.open(options),
   mode: () => browserModeFromEnv(),
 };
 
 export interface BrowserAgentParams {
   readonly worktreeDir: string;
+  readonly projectId: string;
   readonly outputDir: string;
   readonly sessionId: string;
   readonly phase: BrowserAgentPhase;
@@ -67,7 +69,7 @@ export async function runBrowserAgent<T>(
   let server: AppServer | undefined;
   let browser: BrowserController | undefined;
   try {
-    server = await deps.startServer(worktreeDir);
+    server = await deps.startServer(worktreeDir, params.projectId);
     browser = await deps.openController({
       allowedOrigins: [server.baseUrl],
       screenshotDir: outputDir,

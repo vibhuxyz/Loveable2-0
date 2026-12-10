@@ -17,7 +17,7 @@ export {
   type TaskGenerator,
   type WorkspaceVerifier,
 } from "./postgres";
-export { createWorkspaceVerifier, type VerifyWorkspace } from "./verifier";
+export { createWorkspaceVerifier, ownedLintTarget } from "./verifier";
 export type {
   AttemptInput,
   AttemptOutcome,

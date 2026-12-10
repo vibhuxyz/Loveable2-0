@@ -46,6 +46,8 @@ export async function loadApprovedBlueprint(
         type: task.type,
         title: task.title,
         dependsOn: plan.graph.dependsOn.get(task.id) ?? [],
+        owns: task.owns,
+        ...(task.featureId ? { featureId: task.featureId } : {}),
       })),
     },
   };

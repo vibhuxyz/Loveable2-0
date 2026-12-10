@@ -10,6 +10,7 @@ export type TaskSpec = Pick<
   | "riskTier"
   | "capability"
   | "verification"
+  | "featureId"
 >;
 
 export interface DroppedPage {
@@ -18,6 +19,6 @@ export interface DroppedPage {
   readonly reason: string;
 }
 
-export type TaskDraft = Pick<TaskSpec, "type" | "title" | "owns" | "reads"> & {
+export type TaskDraft = Pick<TaskSpec, "type" | "title" | "owns" | "reads" | "featureId"> & {
   key: string;
 };

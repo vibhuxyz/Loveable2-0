@@ -35,6 +35,7 @@ export interface MappedTask {
   reads: string[];
   riskTier: RiskTier;
   capability: Capability;
+  featureId?: string;
 }
 
 export function mapTaskRow(row: {
@@ -47,6 +48,7 @@ export function mapTaskRow(row: {
   reads: unknown;
   riskTier: string;
   capability: string;
+  featureId?: string | null;
 }): MappedTask {
   return {
     id: row.id,
@@ -58,5 +60,6 @@ export function mapTaskRow(row: {
     reads: row.reads as string[],
     riskTier: lowercaseEnum<RiskTier>(row.riskTier),
     capability: lowercaseEnum<Capability>(row.capability),
+    ...(row.featureId ? { featureId: row.featureId } : {}),
   };
 }

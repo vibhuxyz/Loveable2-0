@@ -1,5 +1,7 @@
 export { ensureHold, holdRemainingCredits, releaseHold, releaseSettledHolds, spendableCredits } from "./hold";
 export { applyGrant, grantCredits, isUniqueViolation } from "./grant";
+export { grantTopUp, topUpKey, type TopUpInput, type TopUpResult } from "./grant-top-up";
+export { parseUsdToCredits, type UsdParseResult } from "./parse-usd";
 export { chargeCall, type CallCharge, type CallChargeResult } from "./charge-call";
 export { toSessionTotals, type SessionTotals } from "./session-totals";
 export { creditsAsNumber } from "./credits-as-number";

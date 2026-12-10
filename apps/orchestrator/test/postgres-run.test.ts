@@ -68,9 +68,13 @@ function config(
   isVerified = true,
 ): PostgresPortsConfig {
   const generator: TaskGenerator = { generate: async () => generate() };
-  const verifier = createWorkspaceVerifier("/ws", async () => [
-    { ok: isVerified, check: "tsc", errors: isVerified ? [] : [{ message: "bad type" }] },
-  ]);
+  const verifier = createWorkspaceVerifier("/ws", {
+    install: async () => ({ ok: true, check: "install", errors: [] }),
+    typecheck: async () => ({ ok: isVerified, check: "tsc", errors: isVerified ? [] : [{ message: "bad type" }] }),
+    lint: async () => ({ ok: true, check: "lint", errors: [] }),
+    build: async () => ({ ok: true, check: "build", errors: [] }),
+    lintTarget: async () => ({ kind: "none" }),
+  });
   return { runId: "run-1", store, generator, verifier, now: () => 0 };
 }
 

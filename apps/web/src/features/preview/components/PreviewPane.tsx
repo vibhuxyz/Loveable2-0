@@ -4,11 +4,12 @@ import type { Project } from "@/features/projects/schemas/projectSchemas";
 import type { Session } from "@/features/agent/schemas/agentSchemas";
 import { Panel } from "@/shared/components/ui/Panel";
 import { useAgentStore } from "@/features/agent/store/agentStore";
+import { usePreviewNavStore } from "@/stores/preview-nav-store";
 import { useWorkspaceStore } from "@/stores/workspaceStore";
 import { useFrameTelemetry } from "@/features/logs";
 import { useInspector } from "../hooks/useInspector";
 import { useSessionPreview } from "../hooks/useSessionPreview";
-import { badgeTextFor, previewErrorMessage, previewView } from "../lib/preview-view";
+import { badgeTextFor, previewErrorMessage, previewUrlAt, previewView } from "../lib/preview-view";
 import { useSelectionStore } from "../store/selection-store";
 import { PreviewAddressBar } from "./PreviewAddressBar";
 import { PreviewCanvas } from "./PreviewCanvas";
@@ -34,14 +35,19 @@ export function PreviewPane({ project, session }: PreviewPaneProps) {
   const hasSessionPreview = Boolean(session?.previewUrl);
   const preview = useSessionPreview(session?.id, working || hasSessionPreview);
   const frameRef = useRef<HTMLIFrameElement | null>(null);
+  const navSessionId = usePreviewNavStore((s) => s.sessionId);
+  const navRoute = usePreviewNavStore((s) => s.route);
+  const navRevision = usePreviewNavStore((s) => s.revision);
+  const featureRoute = session?.id && navSessionId === session.id ? navRoute : null;
+  const frameKey = reloadKey + (featureRoute ? navRevision : 0);
   const view = previewView({
-    sessionUrl: preview.data?.previewUrl ?? session?.previewUrl ?? null,
+    sessionUrl: previewUrlAt(preview.data?.previewUrl ?? session?.previewUrl ?? null, featureRoute),
     projectUrl: project?.previewUrl ?? null,
     hasSession: session !== null && session !== undefined,
     working,
     pending: preview.isPending,
     failed: preview.isError,
-    reloadKey,
+    reloadKey: frameKey,
     loadedKey,
     failedKey,
   });
@@ -83,7 +89,7 @@ export function PreviewPane({ project, session }: PreviewPaneProps) {
         device={device}
         frameRef={frameRef}
         url={view.url}
-        reloadKey={reloadKey}
+        reloadKey={frameKey}
         isEditMode={isEditMode}
         isError={view.isError}
         errorMessage={previewErrorMessage(preview.error)}

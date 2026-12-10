@@ -1,6 +1,7 @@
 import {
   AttachmentSchema,
   EffortLevelSchema,
+  FeatureReadySchema,
   IMAGE_CHOICE_AUTO,
   QuestionReplyDataSchema,
   QuestionSetDataSchema,
@@ -68,6 +69,7 @@ export const msgSchema = z.object({
       transcriptOnly: z.boolean().optional(),
       verificationRetry: z.boolean().optional(),
       delegation: z.string().optional(),
+      featureReady: FeatureReadySchema.optional().catch(undefined),
       testingAgent: z.boolean().optional(),
       handoff: z.boolean().optional(),
       summaryTitle: z.string().optional(),

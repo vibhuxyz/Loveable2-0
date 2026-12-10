@@ -30,6 +30,7 @@ export const SectionPurpose = z.enum([
   "footer",
   "dashboard-metrics",
   "data-table",
+  "workspace",
   "form",
   "empty-state",
 ]);

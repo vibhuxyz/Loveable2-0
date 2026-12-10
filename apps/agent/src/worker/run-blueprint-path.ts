@@ -17,14 +17,13 @@ import {
 } from "@repo/contracts";
 import {
   buildBlueprint,
-  codingProfileFor,
-  delegatedStatus,
   executeBlueprintRun,
   isSinglePassBlueprint,
   loadApprovedBlueprint,
   persistBlueprint,
   startBlueprintRun,
   type ApprovedBlueprint,
+  type FeatureCheckHandler,
 } from "@repo/blueprint";
 import { publishChannel, sessionChannel, type SseAssetRequestFrame } from "@repo/cache";
 import { formatSpecificationSummary } from "./format-spec-summary";
@@ -36,6 +35,7 @@ import { publishStatus } from "./persist";
 import type { PersistFields } from "./persist";
 import { waitForSectionImages } from "./section-images";
 import { prepareSinglePassBrief, singlePassPlanMessage } from "./single-pass";
+import { createTaskStatusReporter, plannedTaskLines } from "./task-status";
 
 const RUN_OUTCOME_TO_STOP_REASON = {
   completed: "completed",
@@ -72,16 +72,13 @@ export interface RunBlueprintPathOptions {
   confidence?: number;
   intent?: string;
   effort?: EffortLevel;
+  onFeatureCheck?: FeatureCheckHandler;
 }
 
 type FreshPlanOptions = Pick<
   RunBlueprintPathOptions,
   "sessionId" | "prompt" | "theme" | "userPlan" | "attachments" | "persist" | "answers" | "emit"
 >;
-
-function delegatedEntries(labelByTitle: ReadonlyMap<string, string>): { title: string; label: string }[] {
-  return [...labelByTitle.entries()].map(([title, label]) => ({ title, label }));
-}
 
 async function approvedPlan(blueprintId: string, theme: ThemeOption | undefined): Promise<ApprovedBlueprint> {
   const approved = await loadApprovedBlueprint(blueprintId, theme);
@@ -124,7 +121,7 @@ async function freshPlan(options: FreshPlanOptions): Promise<ApprovedBlueprint> 
 
 function planMessage(approved: ApprovedBlueprint, isSinglePass: boolean): string {
   if (isSinglePass) return singlePassPlanMessage(approved.plan.blueprint.pages.map((page) => page.route));
-  const planned = `Plan:\n${approved.persisted.tasks.map((task, i) => `${i + 1}. ${task.title}`).join("\n")}`;
+  const planned = `Plan:\n${plannedTaskLines(approved.persisted.tasks)}`;
   const skipped = formatDroppedPages(approved.plan.droppedPages);
   return skipped ? `${planned}\n\n${skipped}` : planned;
 }
@@ -137,12 +134,6 @@ async function runPlannedTasks(options: RunBlueprintPathOptions, approved: Appro
     budgetCredits: credits,
   });
   publishStatus(sessionId, "RUNNING", "Plan formulated. Building tasks…");
-
-  const titleById = new Map(approved.persisted.tasks.map((task) => [task.id, task.title]));
-  const typeById = new Map(approved.persisted.tasks.map((task) => [task.id, task.type]));
-  const reportedTasks = new Set<string>();
-  const delegatedTasks = new Set<string>();
-  const labelByTitle = new Map<string, string>();
 
   const summary = await executeBlueprintRun(
     {
@@ -161,35 +152,8 @@ async function runPlannedTasks(options: RunBlueprintPathOptions, approved: Appro
       ...(options.confidence !== undefined ? { confidence: options.confidence } : {}),
       ...(options.intent !== undefined ? { intent: options.intent } : {}),
       ...(options.effort !== undefined ? { effort: options.effort } : {}),
-      onTaskStatus: (taskId, status) => {
-        const title = titleById.get(taskId) ?? taskId;
-        const label = codingProfileFor(typeById.get(taskId) ?? "").label;
-        if (status === "running") {
-          labelByTitle.set(title, label);
-          if (!delegatedTasks.has(taskId)) {
-            delegatedTasks.add(taskId);
-            void persist({
-              role: "assistant",
-              type: "text",
-              content: `Delegated to ${label}: ${title}`,
-              data: { delegation: label, transcriptOnly: true },
-            });
-          }
-        }
-        if (status === "done" || status === "failed") labelByTitle.delete(title);
-        if (status === "running" || status === "done" || status === "failed") {
-          publishStatus(sessionId, "RUNNING", delegatedStatus(delegatedEntries(labelByTitle)));
-        }
-        if (status === "running") return;
-        if ((status === "done" || status === "failed") && !reportedTasks.has(taskId)) {
-          reportedTasks.add(taskId);
-          void persist({
-            role: "assistant",
-            type: "text",
-            content: status === "done" ? `✅ ${title}` : `❌ ${title}`,
-          });
-        }
-      },
+      ...(options.onFeatureCheck ? { onFeatureCheck: options.onFeatureCheck } : {}),
+      onTaskStatus: createTaskStatusReporter({ sessionId, tasks: approved.persisted.tasks, persist }),
     },
     signal,
   );

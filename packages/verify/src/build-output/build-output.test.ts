@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
-import { MAX_BUILD_ERRORS, MAX_ERROR_MESSAGE_CHARS, MAX_FALLBACK_BYTES } from "./constants";
-import { buildFailureErrors, parseBuildErrors, shellFailureOutput } from "./index";
+import { MAX_BUILD_ERRORS, MAX_ERROR_MESSAGE_CHARS } from "./constants";
+import { parseBuildErrors } from "./index";
 import { tailBytes } from "./tail-bytes";
 
 const NEXT_TYPE_ERROR = [
@@ -37,38 +37,10 @@ describe("parseBuildErrors", () => {
   });
 });
 
-describe("buildFailureErrors", () => {
-  it("returns the parsed errors when there are any", () => {
-    expect(buildFailureErrors(NEXT_TYPE_ERROR)).toHaveLength(1);
-  });
-
-  it("keeps the end of unparsable output, where the real failure is", () => {
-    const output = `${"banner line\n".repeat(2_000)}the real cause`;
-    const [only] = buildFailureErrors(output);
-    expect(only?.message.endsWith("the real cause")).toBe(true);
-    expect(Buffer.byteLength(only?.message ?? "", "utf8")).toBeLessThanOrEqual(MAX_FALLBACK_BYTES);
-  });
-
-  it("says so when the build printed nothing", () => {
-    expect(buildFailureErrors("  \n")[0]?.message).toBe("build failed and printed no output");
-  });
-});
-
 describe("tailBytes", () => {
   it("never splits a multi-byte character", () => {
     const tail = tailBytes("a€€€€", 7);
     expect(tail).toBe("€€");
     expect(Buffer.byteLength(tail, "utf8")).toBeLessThanOrEqual(7);
-  });
-});
-
-describe("shellFailureOutput", () => {
-  it("combines stdout and stderr of a failed command", () => {
-    const failure = Object.assign(new Error("exit 1"), { stdout: Buffer.from("out"), stderr: Buffer.from("err") });
-    expect(shellFailureOutput(failure)).toBe("out\nerr");
-  });
-
-  it("falls back to the error text for non-shell failures", () => {
-    expect(shellFailureOutput(new Error("spawn failed"))).toBe("Error: spawn failed");
   });
 });

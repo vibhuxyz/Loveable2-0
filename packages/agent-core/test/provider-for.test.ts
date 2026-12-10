@@ -45,6 +45,7 @@ describe("providerFor", () => {
       DeepSeek: "deepseek",
       Groq: "groq",
       xAI: "xai",
+      OpenRouter: "openrouter",
     };
     for (const model of AVAILABLE_MODELS) {
       const family = expected[model.provider];

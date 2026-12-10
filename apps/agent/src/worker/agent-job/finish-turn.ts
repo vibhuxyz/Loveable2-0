@@ -6,7 +6,9 @@ import type { Sandbox } from "@repo/sandbox";
 import { autoMergeSession } from "../auto-merge-session";
 import { checkpointSession } from "../checkpoint";
 import { recordTurnCommit } from "../record-turn-commit";
+import type { ReviewOutcome } from "../testing-agent";
 import type { JobLease } from "./job-lease";
+import { mergeMessage } from "./merge-message";
 import type { TurnEnv, TurnOutcome } from "./types";
 
 const log = createLogger("agent-job");
@@ -15,6 +17,7 @@ export interface FinishInput {
   readonly outcome: TurnOutcome;
   readonly sandbox: Sandbox;
   readonly lease: JobLease;
+  readonly review?: ReviewOutcome;
 }
 
 async function reportStoppedTurn(env: TurnEnv, stopReason: string): Promise<string> {
@@ -30,17 +33,13 @@ async function reportStoppedTurn(env: TurnEnv, stopReason: string): Promise<stri
   return notice.stopReason;
 }
 
-async function mergeVerifiedSession(env: TurnEnv): Promise<void> {
+async function mergeVerifiedSession(env: TurnEnv, review: ReviewOutcome | undefined): Promise<void> {
   const { job, worktreeSessionId, persist } = env.context;
   const merge = await autoMergeSession(job.projectId, worktreeSessionId);
   await persist({
     role: "assistant",
     type: "text",
-    content: merge.merged
-      ? "✅ Verified (typecheck + lint passed) and merged to main."
-      : merge.conflict
-        ? `⚠️ Verification passed, but the merge to main hit a conflict: ${merge.message}. Resolve it in the Diff tab.`
-        : `⚠️ Verification passed, but merging to main failed: ${merge.message}. Try Merge in the Diff tab.`,
+    content: mergeMessage(merge, review),
     data: { merge },
   });
 }
@@ -49,7 +48,7 @@ async function checkpointAndMerge(env: TurnEnv, input: FinishInput, stopReason: 
   const { job, session } = env.context;
   try {
     await checkpointSession(input.sandbox, prompt);
-    if (input.outcome.verificationPassed) await mergeVerifiedSession(env);
+    if (input.outcome.verificationPassed) await mergeVerifiedSession(env, input.review);
   } catch (err) {
     log.warn("post-run checkpoint failed", {
       jobId: job.id,

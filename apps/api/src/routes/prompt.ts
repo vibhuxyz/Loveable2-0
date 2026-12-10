@@ -1,4 +1,4 @@
-import { bestAvailableModel } from "@repo/agent-core";
+import { lightTaskModel } from "@repo/agent-core";
 import { EnhancePromptRequest, isBalanceTooLow } from "@repo/contracts";
 import { prisma } from "@repo/db";
 import { Router, type Response } from "express";
@@ -60,7 +60,7 @@ promptRouter.post("/prompt/enhance", async (req, res) => {
   const result = await enhancePrompt(
     prompt,
     AbortSignal.any([clientSignal, AbortSignal.timeout(ENHANCE_TIMEOUT_MS)]),
-    metering.providerFor("prompt_enhance", bestAvailableModel()),
+    metering.providerFor("prompt_enhance", lightTaskModel()),
   );
   if (result.ok) return res.json({ enhancedPrompt: result.enhancedPrompt });
   if (clientSignal.aborted) return;

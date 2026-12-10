@@ -96,8 +96,13 @@ async function recheckRepair(input: ReviewInput, mustFix: readonly string[], cha
   return passed;
 }
 
+function verdictLine(status: TestingReview["status"], browserChecked: boolean): string {
+  if (status === "fail") return "Testing Agent: fail.";
+  return browserChecked ? "Testing Agent: pass." : "Testing Agent: code review only, not checked in a browser.";
+}
+
 export async function reviewAfterVerification(input: ReviewInput): Promise<ReviewOutcome> {
-  if (input.signal.aborted) return { passed: false, notes: "" };
+  if (input.signal.aborted) return { passed: false, notes: "", browserChecked: false };
   const publish = input.publish ?? ((detail: string) => publishStatus(input.sessionId, "RUNNING", detail));
   const changedPaths = (await worktreeChangeScope(input.worktreeDir))?.changedPaths ?? [];
   const browser = await loadBrowser(input);
@@ -109,16 +114,17 @@ export async function reviewAfterVerification(input: ReviewInput): Promise<Revie
   const measured = measuredMustFix(browser.check, browser.issues);
   const decision = decideRepair(review, measured);
   const notes = summaryNotes(review, measured).slice(0, SUMMARY_NOTE_CHARS);
+  const browserChecked = browser.check?.status === "checked" || ran.usedBrowser;
   await input.persist({
     role: "assistant",
     type: "text",
-    content: `Testing Agent: ${decision.status}.${notes.length > 0 ? ` ${notes}` : ""}`,
+    content: `${verdictLine(decision.status, browserChecked)}${notes.length > 0 ? ` ${notes}` : ""}`,
     data: { transcriptOnly: true, testingAgent: true, delegation: "Testing Agent", status: decision.status },
   });
-  if (input.signal.aborted) return { passed: false, notes };
-  if (decision.mustFix.length === 0) return { passed: true, notes };
+  if (input.signal.aborted) return { passed: false, notes, browserChecked };
+  if (decision.mustFix.length === 0) return { passed: true, notes, browserChecked };
   const repaired = await repairOnce(input, decision.mustFix, measured, browser, changedPaths);
-  if (!repaired || input.signal.aborted) return { passed: false, notes };
-  if (!ran.usedBrowser) return { passed: true, notes };
-  return { passed: await recheckRepair(input, decision.mustFix, changedPaths), notes };
+  if (!repaired || input.signal.aborted) return { passed: false, notes, browserChecked };
+  if (!ran.usedBrowser) return { passed: true, notes, browserChecked };
+  return { passed: await recheckRepair(input, decision.mustFix, changedPaths), notes, browserChecked };
 }

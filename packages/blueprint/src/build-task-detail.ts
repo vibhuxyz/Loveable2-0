@@ -16,6 +16,7 @@ import { assetHintsFor, assetSlotsFor } from "./asset-hints";
 
 export interface TaskDetail {
   projectId: string;
+  productName?: string;
   type: string;
   title: string;
   owns: string[];
@@ -34,6 +35,7 @@ export interface TaskDetail {
 
 export interface TaskDetailSource {
   readonly projectId: string;
+  readonly productName?: string;
   readonly task: { readonly type: string; readonly title: string; readonly owns: unknown; readonly reads: unknown };
   readonly blueprint: {
     readonly requirements: unknown;
@@ -52,6 +54,7 @@ export function buildTaskDetail(source: TaskDetailSource): TaskDetail {
   const { task, blueprint } = source;
   return {
     projectId: source.projectId,
+    ...(source.productName ? { productName: source.productName } : {}),
     type: task.type,
     title: task.title,
     owns: task.owns as string[],

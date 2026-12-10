@@ -28,6 +28,7 @@ function checked(findings: readonly Finding[]): BrowserCheckResult {
     skippedRoutes: [{ path: "src/app/blog/[slug]/page.tsx", reason: "dynamic segment needs real data" }],
     risk: "visual",
     viewports: ["mobile", "desktop"],
+    serverErrors: "",
   };
 }
 

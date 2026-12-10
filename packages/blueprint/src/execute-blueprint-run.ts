@@ -2,19 +2,22 @@ import { AGENT_LOOP_LIMITS, type EffortLevel, type PlanId } from "@repo/contract
 import { workspaceRoot } from "@repo/contracts/files";
 import { prisma } from "@repo/db";
 import { createLogger } from "@repo/logger";
-import { verifyWorkspace } from "@repo/verify";
+import { runBuild, runInstall, runLint, runTsc } from "@repo/verify";
 import type { AgentEventSink, Runtime, Tool } from "@repo/agent-core";
 import {
   createPostgresPorts,
   createPrismaRunStore,
   createWorkspaceVerifier,
   executeRun,
+  ownedLintTarget,
   DEFAULT_MAX_ATTEMPTS_PER_TASK,
   DEFAULT_MAX_CONCURRENT_TASKS,
   type RunStore,
   type RunSummary,
+  type WorkspaceVerifier,
 } from "orchestrator";
 import { estimateCostCredits, loadCostHistory } from "./cost-estimate";
+import type { FeatureCheckHandler } from "./feature-check";
 import { createRunTaskGenerator } from "./run-task-generator";
 import { createRunWallet, dbWalletPorts } from "./run-wallet";
 
@@ -45,6 +48,7 @@ export interface ExecuteBlueprintRunOptions {
   confidence?: number;
   intent?: string;
   effort?: EffortLevel;
+  onFeatureCheck?: FeatureCheckHandler;
 }
 
 function withTaskStatusNotifications(
@@ -67,6 +71,16 @@ async function taskEstimator(tasks: readonly { id: string }[]): Promise<(taskId:
   ]);
   const typeById = new Map(rows.map((row) => [row.id, row.type]));
   return (taskId) => estimateCostCredits(history, typeById.get(taskId));
+}
+
+function workspaceVerifier(workspaceDir: string): WorkspaceVerifier {
+  return createWorkspaceVerifier(workspaceDir, {
+    install: (cwd) => runInstall(cwd),
+    typecheck: (cwd, signal) => runTsc(cwd, signal),
+    lint: (cwd, paths, signal) => runLint(cwd, { paths, signal }),
+    build: (cwd) => runBuild(cwd),
+    lintTarget: ownedLintTarget,
+  });
 }
 
 export async function executeBlueprintRun(
@@ -113,9 +127,10 @@ export async function executeBlueprintRun(
     ...(options.confidence !== undefined ? { confidence: options.confidence } : {}),
     ...(options.intent !== undefined ? { intent: options.intent } : {}),
     ...(options.effort !== undefined ? { effort: options.effort } : {}),
+    ...(options.onFeatureCheck ? { onFeatureCheck: options.onFeatureCheck } : {}),
   });
   const workspaceDir = workspaceRoot(projectId, worktreeSessionId);
-  const verifier = createWorkspaceVerifier(workspaceDir, verifyWorkspace);
+  const verifier = workspaceVerifier(workspaceDir);
   const ports = createPostgresPorts({
     runId,
     store,

@@ -1,4 +1,10 @@
-import { TASK_BUDGET_EXCEEDED_REASON, VERIFICATION_FAILED_PREFIX, WALLET_EXHAUSTED_REASON } from "./constants";
+import { attemptTimeoutReason, withAttemptDeadline } from "./attempt-deadline";
+import {
+  DEFAULT_ATTEMPT_TIMEOUT_MS,
+  TASK_BUDGET_EXCEEDED_REASON,
+  VERIFICATION_FAILED_PREFIX,
+  WALLET_EXHAUSTED_REASON,
+} from "./constants";
 import type {
   AttemptOutcome,
   AttemptRecord,
@@ -102,13 +108,41 @@ function toRecord(
   }
 }
 
+type RawOutcome = AttemptOutcome | "aborted";
+
+interface AttemptPlan {
+  attemptNumber: number;
+  previousError: string | undefined;
+  timeoutMs: number;
+}
+
+async function attemptAndVerify(context: AttemptContext, plan: AttemptPlan): Promise<RawOutcome> {
+  const raw = await runAttemptSafely(context, plan.attemptNumber, plan.previousError);
+  if (raw === "aborted" || raw.kind === "walletExhausted") return raw;
+  return verifyOutcome(context, raw);
+}
+
+function isKeptAfterDeadline(outcome: RawOutcome): boolean {
+  return outcome !== "aborted" && (outcome.kind === "completed" || outcome.kind === "walletExhausted");
+}
+
+async function runBoundedAttempt(context: AttemptContext, plan: AttemptPlan): Promise<RawOutcome> {
+  const { value, isTimedOut } = await withAttemptDeadline(context.signal, plan.timeoutMs, (signal) =>
+    attemptAndVerify({ ...context, signal }, plan),
+  );
+  if (!isTimedOut || isKeptAfterDeadline(value)) return value;
+  const costCredits = value === "aborted" ? 0 : value.costCredits;
+  return { kind: "failed", costCredits, error: attemptTimeoutReason(plan.timeoutMs) };
+}
+
 export async function runTaskWithRetries(
   task: ExecutableTask,
   ports: ExecutorPorts,
-  options: Pick<ExecutorOptions, "maxAttemptsPerTask">,
+  options: Pick<ExecutorOptions, "maxAttemptsPerTask" | "attemptTimeoutMs">,
   signal: AbortSignal,
 ): Promise<TaskResult> {
   const context: AttemptContext = { task, ports, signal };
+  const timeoutMs = options.attemptTimeoutMs ?? DEFAULT_ATTEMPT_TIMEOUT_MS;
   let spentCredits = 0;
   let previousError: string | undefined;
   let attemptsMade = task.attemptsMade;
@@ -116,11 +150,10 @@ export async function runTaskWithRetries(
   for (let index = 0; index < options.maxAttemptsPerTask; index++) {
     attemptsMade += 1;
     const startedAt = ports.now();
-    const raw = await runAttemptSafely(context, attemptsMade, previousError);
-    if (raw !== "aborted" && raw.kind === "walletExhausted") {
+    const outcome = await runBoundedAttempt(context, { attemptNumber: attemptsMade, previousError, timeoutMs });
+    if (outcome !== "aborted" && outcome.kind === "walletExhausted") {
       return { status: "halted", spentCredits, attemptsMade: attemptsMade - 1, reason: WALLET_EXHAUSTED_REASON, cause: "wallet" };
     }
-    const outcome = raw === "aborted" ? raw : await verifyOutcome(context, raw);
     const record = toRecord(task.id, attemptsMade, outcome, ports.now() - startedAt);
     await ports.recordAttempt(record);
     spentCredits += record.costCredits;

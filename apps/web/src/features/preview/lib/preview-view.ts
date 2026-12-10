@@ -52,3 +52,10 @@ export function badgeTextFor(state: {
   if (state.starting) return "Waking up…";
   return "Sleeping";
 }
+
+const TRAILING_SLASHES = /\/+$/;
+
+export function previewUrlAt(url: string | null, route: string | null): string | null {
+  if (!url || !route || route === "/") return url;
+  return `${url.replace(TRAILING_SLASHES, "")}${route}`;
+}

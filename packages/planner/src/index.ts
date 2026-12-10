@@ -144,3 +144,13 @@ export {
   type ManifestGeneratorResult,
 } from "./manifest";
 
+export {
+  applyFeatureSlices,
+  featureLabel,
+  matchPageEntity,
+  sideOf,
+  summarizeFeatureProgress,
+  type FeatureKind,
+  type FeatureSlice,
+  type ProgressTask,
+} from "./feature-slices";

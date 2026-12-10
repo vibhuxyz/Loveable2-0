@@ -186,13 +186,15 @@ export type { ProjectMemoryRows } from "./project-memory";
 export {
   CHOOSE_MYSELF_OPTION,
   CREATIVE_CHOICE_NEEDS,
-  CREATIVE_CHOICE_QUESTIONS,
   DECIDE_FOR_ME_OPTION,
+  IMAGE_CHOICES,
   IMAGE_CHOICE_AUTO,
   IMAGE_CHOICE_KEY,
-  hasCreativeChoice,
+  IMAGE_CHOICE_MANUAL,
   isDecideForMe,
+  resolveImageChoice,
   type CreativeChoiceNeed,
+  type ImageChoice,
 } from "./creative-choice";
 export {
   RevertedTurnSchema,
@@ -208,3 +210,14 @@ export {
   type TurnCheckpoint,
   type TurnRow,
 } from "./revert-marker";
+export { OWNER_FIELD, OWNER_MODULE_FILE, USER_ENTITY_NAME, isOwnedEntity } from "./entity-ownership";
+export {
+  FeatureProgressSchema,
+  FeatureReadySchema,
+  FeatureSideStatusSchema,
+  FeatureStatusSchema,
+  type FeatureProgress,
+  type FeatureReady,
+  type FeatureSideStatus,
+  type FeatureStatus,
+} from "./feature-progress";

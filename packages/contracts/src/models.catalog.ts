@@ -1,3 +1,4 @@
+import { OPENROUTER_MODELS } from "./openrouter-models";
 import type { AvailableModel, ModelCategory } from "./session.schema";
 
 export const AUTO_MODEL_ID = "auto";
@@ -64,6 +65,7 @@ export function modelsForCategory(
 // from each provider that has an API key. Keep display copy here so the
 // web fallback and the API cannot drift.
 export const AVAILABLE_MODELS: readonly AvailableModel[] = [
+  ...OPENROUTER_MODELS,
   {
     id: "gemini-3.7-flash",
     name: "Gemini 3.7 Flash",

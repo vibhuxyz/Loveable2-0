@@ -54,6 +54,7 @@ export interface ExecutorPorts {
 export interface ExecutorOptions {
   maxConcurrent: number;
   maxAttemptsPerTask: number;
+  attemptTimeoutMs?: number | undefined;
   budgetCredits: number;
   estimatedCostCredits: number;
   estimateCreditsFor?: ((taskId: string) => number) | undefined;

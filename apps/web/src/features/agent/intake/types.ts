@@ -1,8 +1,15 @@
-import type { Attachment, PlanPreview, PromptAnalysis, ThemeOption } from "@repo/contracts";
+import type { Attachment, ImageChoice, PlanPreview, PromptAnalysis, ThemeOption } from "@repo/contracts";
 import type { PlanAnswers, PlanQuestion } from "@/features/plan";
 import type { OutgoingMessage } from "../hooks/useSendMessage";
 
 export type IntakeStatus = "checking" | "asking" | "planning" | "reviewing-plan" | "choosing-theme" | "sent";
+
+export type DesignChoice = "auto" | "manual";
+
+export interface PlanApproval {
+  design: DesignChoice;
+  images: ImageChoice;
+}
 
 export interface IntakeGate {
   prompt: string;
@@ -17,6 +24,7 @@ export interface IntakeGate {
   planFeedback?: readonly string[];
   attachments?: readonly Attachment[];
   analysis?: PromptAnalysis;
+  imageChoice?: ImageChoice;
 }
 
 export interface IntakeControls {

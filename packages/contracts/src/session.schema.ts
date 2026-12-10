@@ -1,5 +1,6 @@
 import z from "zod";
 import { ImageAttachmentSchema, MAX_ATTACHMENTS_PER_MESSAGE } from "./attachment";
+import { IMAGE_CHOICES } from "./creative-choice/constants";
 import { ElementSelectionSchema } from "./element-selection.schema";
 import { PromptAnalysisSchema } from "./prompt-analysis";
 import { ThemeOptionSchema } from "./theme";
@@ -125,6 +126,7 @@ export const SendMessageRequest = z.object({
   theme: ThemeOptionSchema.optional(),
   blueprintId: z.string().min(1).max(40).optional(),
   planFeedback: z.array(z.string().trim().min(1).max(1000)).max(5).optional(),
+  imageChoice: z.enum(IMAGE_CHOICES).optional(),
   analysis: PromptAnalysisSchema.optional(),
 });
 

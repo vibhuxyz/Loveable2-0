@@ -40,12 +40,12 @@ export async function runJobTurn(run: JobRun): Promise<string> {
     routed.blueprintOutcome?.kind === "ran"
       ? await verifyBlueprintRun(env, routed.blueprintOutcome.stopReason)
       : await runChatTurn(env, prepared, routed);
-  if (outcome.verificationPassed) {
-    await reviewAndHandoff(env, {
-      verifyResults: outcome.verifyResults,
-      messages: prepared.messages,
-      memorySection: prepared.memorySection,
-    });
-  }
-  return finishTurn(env, { outcome, sandbox, lease });
+  const review = outcome.verificationPassed
+    ? await reviewAndHandoff(env, {
+        verifyResults: outcome.verifyResults,
+        messages: prepared.messages,
+        memorySection: prepared.memorySection,
+      })
+    : undefined;
+  return finishTurn(env, { outcome, sandbox, lease, ...(review ? { review } : {}) });
 }

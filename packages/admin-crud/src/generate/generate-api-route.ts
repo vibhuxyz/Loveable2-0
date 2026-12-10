@@ -1,26 +1,26 @@
 import type { Entity } from "@repo/contracts";
-import { zodFieldExpr } from "./field-codegen";
+import { zodObjectBody } from "./field-codegen";
 import { CONNECT_IMPORT_LINE, modelImportLine } from "./mongoose-codegen";
+import { routeSchemaParts, type RouteSchemaOptions } from "./route-schema";
 import { toSlug } from "./slug";
 import type { GeneratedFile } from "./types";
 
 function zodSchemaBody(entity: Entity): string {
-  return entity.fields
-    .map((field) => `  ${field.name}: ${zodFieldExpr(field)},`)
-    .join("\n");
+  return zodObjectBody(entity.fields);
 }
 
-export function collectionRouteSource(entity: Entity): string {
-  return `import { NextResponse } from "next/server";
-import { z } from "zod";
-${CONNECT_IMPORT_LINE}
-${modelImportLine(entity)}
+export function collectionRouteSource(entity: Entity, options: RouteSchemaOptions = {}): string {
+  const schema = routeSchemaParts({
+    schemaName: `${entity.name}Input`,
+    fieldsBody: zodSchemaBody(entity),
+    slug: toSlug(entity.name),
+    isPartial: false,
+    schemaSource: options.schemaSource ?? "inline",
+  });
+  const imports = ['import { NextResponse } from "next/server";', ...schema.zodImport, CONNECT_IMPORT_LINE, modelImportLine(entity), ...schema.contractImport];
+  return `${imports.join("\n")}
 
-const ${entity.name}Input = z.object({
-${zodSchemaBody(entity)}
-});
-
-export async function GET() {
+${schema.definition}export async function GET() {
   await connectDb();
   const items = await ${entity.name}.find().sort({ createdAt: -1 });
   return NextResponse.json({ items });

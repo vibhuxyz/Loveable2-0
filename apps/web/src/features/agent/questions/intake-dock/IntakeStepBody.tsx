@@ -86,7 +86,9 @@ export function IntakeStepBody({ dock, isSubmitting }: { dock: IntakeDock; isSub
         plan={step.plan}
         draft={dock.state.choiceDrafts[step.id]}
         error={dock.state.errors[step.id]}
+        imageChoice={dock.state.imageChoice}
         onChange={(draft) => dock.actions.setChoice(step.id, draft)}
+        onImageChoiceChange={dock.actions.setImageChoice}
       />
     );
   }

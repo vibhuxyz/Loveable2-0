@@ -107,7 +107,7 @@ export const eject: Tool = {
 
 export const grep: Tool = {
   name: "grep",
-  description: "Search for a pattern under a workspace-relative path.",
+  description: "Search for an extended regular expression under a workspace-relative path. Use a|b for alternatives.",
   capabilityHint: "Search code identifiers, imports, or text across the workspace.",
   args: grepArgs,
   executionMode: "parallel",

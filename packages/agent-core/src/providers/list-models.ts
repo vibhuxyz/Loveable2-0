@@ -4,6 +4,7 @@ import { type ListedModel, buildModelList } from "./model-listing";
 import { ENDPOINTS, type ListAuth, type ProviderId } from "./openai";
 
 const LIST_TIMEOUT_MS = 4_000;
+const CATALOG_ONLY_PROVIDERS: ReadonlySet<ProviderId> = new Set(["openrouter"]);
 
 const OpenAiListSchema = z.object({
   data: z.array(z.object({ id: z.string() })),
@@ -145,6 +146,7 @@ export async function listAvailableModels(
 
   const listings = await Promise.all(
     providers.map(async (provider) => {
+      if (CATALOG_ONLY_PROVIDERS.has(provider)) return { provider, models: [] as ListedModel[] };
       try {
         return { provider, models: await fetchProviderModels(provider, env, fetchImpl) };
       } catch {

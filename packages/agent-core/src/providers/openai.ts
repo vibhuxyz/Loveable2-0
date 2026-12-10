@@ -2,6 +2,13 @@ import type { Message } from "../types";
 import { parseToolArgs } from "./parse-tool-args";
 import { INTERRUPTED_TOOL_RESULT, repairToolPairing } from "./tool-pairing";
 import { cachedPromptTokens } from "./cached-prompt-tokens";
+import {
+  OPENROUTER_CHAT_URL,
+  OPENROUTER_LIST_URL,
+  isOpenRouterModel,
+  openRouterSupportsVision,
+  toOpenRouterSlug,
+} from "./openrouter";
 import type { Provider, ProviderChunk, TokenUsage, ToolSpec } from "./types";
 
 // OpenAiProvider — the one real provider for V0 (Slice 2). Talks to the Chat
@@ -194,7 +201,8 @@ export type ProviderId =
   | "xai"
   | "gemini"
   | "deepseek"
-  | "anthropic";
+  | "anthropic"
+  | "openrouter";
 
 export type ListAuth = "bearer" | "x-api-key" | "query-key";
 
@@ -244,6 +252,12 @@ export const ENDPOINTS: Record<ProviderId, ProviderEndpoint> = {
     listAuth: "x-api-key",
     headers: { "anthropic-version": "2023-06-01" },
   },
+  openrouter: {
+    url: OPENROUTER_CHAT_URL,
+    envKey: "OPENROUTER_API_KEY",
+    listUrl: OPENROUTER_LIST_URL,
+    listAuth: "bearer",
+  },
 };
 
 export const MODEL_PROVIDERS: Record<string, ProviderId> = {
@@ -274,6 +288,7 @@ export const DEFAULT_MODEL = process.env.DEFAULT_MODEL ?? "gpt-5.4-mini";
 // Explicit table first, prefix fallback second, so adding a model is a
 // one-line change and a typo still reaches a real endpoint.
 export function providerFor(model: string): ProviderId {
+  if (isOpenRouterModel(model)) return "openrouter";
   const known = MODEL_PROVIDERS[model];
   if (known) return known;
   if (model.startsWith("grok")) return "xai";
@@ -298,6 +313,7 @@ export function supportsVision(model: string): boolean {
   }
   if (provider === "gemini") return true;
   if (provider === "anthropic") return true;
+  if (provider === "openrouter") return openRouterSupportsVision(model);
   if (provider === "groq") return model.includes("vision");
   return false;
 }
@@ -343,7 +359,7 @@ export class OpenAiProvider implements Provider {
         ...this.extraHeaders,
       },
       body: JSON.stringify({
-        model: this.model,
+        model: toOpenRouterSlug(this.model),
         stream: true,
         messages: toOpenAiMessages(messages),
         tools: tools.length > 0 ? toOpenAiTools(tools) : undefined,
@@ -448,7 +464,7 @@ export class OpenAiProvider implements Provider {
           pendingToolCalls.set(key, existing);
         }
 
-        if (choice.finish_reason) {
+        if (choice.finish_reason && !emittedStop) {
           for (const call of pendingToolCalls.values()) {
             yield {
               type: "tool_call",

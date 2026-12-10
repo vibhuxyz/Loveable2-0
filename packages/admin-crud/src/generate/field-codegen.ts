@@ -24,6 +24,10 @@ export function zodFieldExpr(field: EntityField): string {
   return field.required ? base : `${base}.optional()`;
 }
 
+export function zodObjectBody(fields: readonly EntityField[]): string {
+  return fields.map((field) => `  ${field.name}: ${zodFieldExpr(field)},`).join("\n");
+}
+
 export function htmlInputTypeFor(type: EntityField["type"]): string {
   switch (type) {
     case "String":

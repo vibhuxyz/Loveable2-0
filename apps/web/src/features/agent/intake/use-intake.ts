@@ -1,9 +1,10 @@
 import type { Attachment, ElementSelection, ThemeOption } from "@repo/contracts";
-import { useRef, useState } from "react";
+import { useEffect } from "react";
 import type { PlanAnswers } from "@/features/plan";
 import { agentStore } from "../store/agentStore";
 import { useSendMessage, type OutgoingMessage } from "../hooks/useSendMessage";
 import { intakeLanded } from "./chat-echo";
+import { intakeGateStore, useIntakeGateStore } from "./gate-store";
 import {
   askQuestions,
   chooseTheme,
@@ -15,6 +16,7 @@ import {
   type IntakeGate,
 } from "./intake-round";
 import { approvePlan, retryPlanning, revisePlan } from "./plan-round";
+import type { PlanApproval } from "./types";
 
 export type { IntakeGate };
 
@@ -37,18 +39,36 @@ interface TranscriptMessage {
   data?: { questionReply?: { kind: string } } | null;
 }
 
+const NO_SESSION_KEY = "no-session";
+
+function isSettled(gate: IntakeGate, messages: readonly TranscriptMessage[]): boolean {
+  return intakeLanded(messages, gate) && (gate.status === "sent" || gate.error !== null);
+}
+
+function sessionPromptRef(key: string): { current: string | null } {
+  return {
+    get current() {
+      return intakeGateStore.getState().activePrompts[key] ?? null;
+    },
+    set current(prompt: string | null) {
+      intakeGateStore.getState().setActivePrompt(key, prompt);
+    },
+  };
+}
+
 export function useIntake(sessionId: string | undefined, messages: readonly TranscriptMessage[]) {
   const sendMessage = useSendMessage(sessionId);
-  const [gate, setGate] = useState<IntakeGate | null>(null);
-  const [trackedSessionId, setTrackedSessionId] = useState(sessionId);
-  const activePromptRef = useRef<string | null>(null);
+  const key = sessionId ?? NO_SESSION_KEY;
+  const storedGate = useIntakeGateStore((state) => state.gates[key] ?? null);
+  const isLanded = storedGate !== null && isSettled(storedGate, messages);
+  const gate = isLanded ? null : storedGate;
+  const setGate: IntakeControls["setGate"] = (update) => intakeGateStore.getState().setGate(key, update);
+  const activePromptRef = sessionPromptRef(key);
 
-  if (trackedSessionId !== sessionId) {
-    setTrackedSessionId(sessionId);
-    setGate(null);
-  } else if (gate && intakeLanded(messages, gate) && (gate.status === "sent" || gate.error !== null)) {
-    setGate(null);
-  }
+  useEffect(() => {
+    if (!isLanded) return;
+    intakeGateStore.getState().setGate(key, (current) => (current && isSettled(current, messages) ? null : current));
+  }, [key, isLanded, messages]);
 
   const deliver = (message: OutgoingMessage) => {
     sendMessage.mutate(message, {
@@ -72,7 +92,7 @@ export function useIntake(sessionId: string | undefined, messages: readonly Tran
 
   const submit = (answers: PlanAnswers) => submitAnswers(controls, answers);
   const choose = (theme: ThemeOption) => chooseTheme(controls, theme);
-  const approve = () => approvePlan(controls);
+  const approve = (approval: PlanApproval) => approvePlan(controls, approval);
   const revise = (feedback: string) => revisePlan(controls, feedback);
 
   return {

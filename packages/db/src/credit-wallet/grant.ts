@@ -22,7 +22,7 @@ async function currentCredits(userId: string): Promise<number> {
 
 export async function applyGrant(tx: Prisma.TransactionClient, input: GrantInput): Promise<number> {
   await tx.billingEntry.create({
-    data: { kind: input.kind, userId: input.userId, credits: input.credits, idempotencyKey: input.idempotencyKey },
+    data: { kind: input.kind, userId: input.userId, credits: input.credits, idempotencyKey: input.idempotencyKey, note: input.note ?? null },
   });
   const user = await tx.user.update({
     where: { id: input.userId },

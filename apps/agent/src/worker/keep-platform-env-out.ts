@@ -1,9 +1,8 @@
 import { readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { resolveSandboxRuntimeEnv } from "@repo/db";
 import { createLogger } from "@repo/logger";
 import { sessionWorktreePath } from "@repo/workspace";
-import { INTEGRATION_GATEWAY_URL } from "./integrations";
+import { resolveProjectAppEnv } from "./integrations";
 
 const log = createLogger("agent-job");
 const WORKSPACE_ENV_FILES = [".env.local", ".env"] as const;
@@ -30,7 +29,7 @@ export function withoutPlatformKeys(contents: string, platformKeys: ReadonlySet<
 // commands the model runs. Older sessions did write them to .env.local, so any
 // platform-owned lines left there are removed; a user's own variables stay.
 export async function keepPlatformEnvOutOfWorkspace(input: { projectId: string; worktreeSessionId: string }): Promise<void> {
-  const vars = await resolveSandboxRuntimeEnv({ projectId: input.projectId, environment: "development", gatewayApiUrl: INTEGRATION_GATEWAY_URL });
+  const vars = await resolveProjectAppEnv(input.projectId);
   const platformKeys = new Set(Object.keys(vars));
   if (platformKeys.size === 0) return;
   const worktreeDir = sessionWorktreePath(input.projectId, input.worktreeSessionId);

@@ -35,6 +35,8 @@ const CAPABILITY_BY_TASK_TYPE = {
   security: "strong_reasoning",
   testing: "strong_coding",
   deploy: "cheap",
+  contract: "cheap",
+  "feature-check": "cheap",
 } as const satisfies Record<TaskType, Capability>;
 
 const VERIFICATION_TIER_BY_RISK = {

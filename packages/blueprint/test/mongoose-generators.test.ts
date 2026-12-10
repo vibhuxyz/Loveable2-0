@@ -119,4 +119,18 @@ describe("buildTaskPrompt standards", () => {
     expect(layoutPrompt).not.toContain("cloudinary");
     expect(mediaPrompt).toContain("/v1/integrations/cloudinary/upload");
   });
+
+  test("tells the auth task to build sign-in in the app instead of calling the gateway", () => {
+    const authPrompt = buildTaskPrompt(taskWith({ title: "Auth", type: "AUTH" } as Partial<TaskDetail>), undefined);
+    expect(authPrompt).not.toContain("/v1/integrations/");
+    expect(authPrompt).toContain("no account, sign-in or session endpoints");
+    expect(authPrompt).toContain("scrypt from node:crypto");
+    expect(authPrompt).toContain("POST /api/auth/login");
+  });
+
+  test("tells gateway tasks the gateway has no sign-in endpoint and keeps auth steps out", () => {
+    const apiPrompt = buildTaskPrompt(taskWith({ title: "API routes", type: "api" } as Partial<TaskDetail>), undefined);
+    expect(apiPrompt).toContain("there is none for sign-in, accounts, sessions or app data");
+    expect(apiPrompt).not.toContain("scrypt");
+  });
 });

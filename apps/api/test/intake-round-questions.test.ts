@@ -3,7 +3,6 @@ import { FakeProvider, type Provider } from "@repo/agent-core";
 import { PromptQuestionsResponse } from "@repo/contracts";
 import { runIntakeRound } from "../src/intake";
 
-const CREATIVE_NEEDS = ["design-choice", "image-choice"];
 
 function analysisJson(fields: Record<string, unknown>): string {
   return JSON.stringify({
@@ -30,7 +29,7 @@ async function roundFor(prompt: string, text: string) {
     providers: { questions: fake.provider, reply: fake.provider },
     onProgress: () => {},
   });
-  const asked = round.questions.map((question) => question.need).filter((need) => !CREATIVE_NEEDS.includes(need));
+  const asked = round.questions.map((question) => question.need);
   return { round, asked, calls: fake.calls() };
 }
 

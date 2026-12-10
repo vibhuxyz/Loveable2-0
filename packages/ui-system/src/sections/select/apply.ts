@@ -3,7 +3,7 @@ import { detectArtDirection } from "../direction";
 import { detectPagePlaybook } from "../playbook";
 import type { ArtDirection, SectionEntry } from "../registry";
 import { chooseAll } from "./choose";
-import { isHome, purposesFor, wantsPlayful, wantsTestimonials } from "./purposes";
+import { isHome, purposesFor, wantsDialog, wantsPlayful, wantsTestimonials } from "./purposes";
 import type { RankContext } from "./rank";
 import { repairLayouts } from "./repair";
 import { assignRhythm } from "./rhythm";
@@ -42,6 +42,7 @@ function composePage(page: Page, { design, projectType, direction }: PageContext
     density: design.density,
     allowTestimonials: wantsTestimonials(text),
     allowPlayful: wantsPlayful(`${text} ${design.style}`),
+    allowDialog: wantsDialog(text),
     previousLayout: null,
     direction,
     playbook: detectPagePlaybook(page),

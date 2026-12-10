@@ -15,7 +15,7 @@ export async function loadTaskDetail(taskId: string): Promise<TaskDetail> {
         select: {
           requirements: true,
           sessionId: true,
-          session: { select: { projectId: true } },
+          session: { select: { projectId: true, project: { select: { name: true } } } },
           entities: true,
           pages: true,
           features: true,
@@ -33,6 +33,7 @@ export async function loadTaskDetail(taskId: string): Promise<TaskDetail> {
   });
   return buildTaskDetail({
     projectId: row.blueprint.session.projectId,
+    productName: row.blueprint.session.project.name,
     task: row,
     blueprint: row.blueprint,
     assetSlotLists: assetRequests.map((request) => request.slots),

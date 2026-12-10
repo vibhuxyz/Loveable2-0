@@ -16,6 +16,7 @@
   ],
   "scripts": {
     "agent": "bun scripts/agent.ts",
+    "grant-credits": "bun scripts/grant-credits/index.ts",
     "ui:emit": "bun packages/ui-system/bin/emit.ts",
     "ui:check": "bun packages/ui-system/bin/emit.ts --check",
     "dev": "turbo run dev --filter=web --filter=api --filter=agent-worker --filter=orchestrator",

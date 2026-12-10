@@ -3,6 +3,7 @@ import {
   type Attachment,
   type ProjectSpecification,
 } from "@repo/contracts";
+import { visionModel } from "../model-router";
 import { createMeteredProvider } from "../providers/metered";
 import { OpenAiProvider, supportsVision } from "../providers/openai";
 import type { Message } from "../types";
@@ -13,7 +14,6 @@ import type { MultimodalAnalysisInput, MultimodalAnalysisResult } from "./types"
 
 const ANALYSIS_TIMEOUT_MS = 60_000;
 const MAX_OUTPUT_BYTES = 200_000;
-const VISION_FALLBACK_MODEL = "gemini-3.7-flash";
 
 function resolveVisionModel(
   requestedModel: string,
@@ -22,7 +22,7 @@ function resolveVisionModel(
   const hasImages = attachments.some((a) => a.type === "image");
   if (!hasImages) return requestedModel;
   if (supportsVision(requestedModel)) return requestedModel;
-  return VISION_FALLBACK_MODEL;
+  return visionModel();
 }
 
 async function collectStreamText(

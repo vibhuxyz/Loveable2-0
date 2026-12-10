@@ -1,5 +1,6 @@
 import type { Attachment } from "@repo/contracts";
 import { extractJsonFromReply } from "../multimodal/parse-json";
+import { DEFAULT_VISION_MODEL, visionModel } from "../model-router";
 import { createMeteredProvider } from "../providers/metered";
 import { costCredits } from "../providers/pricing";
 import { OpenAiProvider } from "../providers/openai";
@@ -9,7 +10,7 @@ import { VISUAL_REVIEW_PROMPT_VERSION, buildRepairPrompt, buildReviewPrompt } fr
 import { VisualReviewSchema, type VisualReview } from "./schema";
 import type { ReviewOptions, ReviewResult, ReviewShot, ShotRef } from "./types";
 
-export const VISUAL_REVIEW_MODEL = "gemini-3.7-flash";
+export const VISUAL_REVIEW_MODEL = DEFAULT_VISION_MODEL;
 const REVIEW_TIMEOUT_MS = 90_000;
 const MAX_SHOTS = 4;
 export const MAX_SHOT_BYTES = 4_000_000;
@@ -89,7 +90,7 @@ export async function reviewScreenshots(options: ReviewOptions): Promise<ReviewR
   if (loaded.reviewed.length === 0) return { ok: false, reason: "Every screenshot was over the size limit" };
   const signal = options.signal ?? AbortSignal.timeout(REVIEW_TIMEOUT_MS);
   try {
-    const baseProvider = options.provider ?? new OpenAiProvider({ model: options.model ?? VISUAL_REVIEW_MODEL });
+    const baseProvider = options.provider ?? new OpenAiProvider({ model: options.model ?? visionModel() });
     const provider = options.meter ? createMeteredProvider(baseProvider, options.meter) : baseProvider;
     return await runReview(provider, loaded, signal);
   } catch (error) {

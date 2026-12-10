@@ -24,6 +24,7 @@ const PROVIDER_LABEL: Record<ProviderId, string> = {
   gemini: "Google",
   deepseek: "DeepSeek",
   anthropic: "Anthropic",
+  openrouter: "OpenRouter",
 };
 
 export function titleFromId(id: string): string {

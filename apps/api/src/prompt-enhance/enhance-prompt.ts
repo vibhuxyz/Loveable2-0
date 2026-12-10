@@ -1,7 +1,7 @@
 import {
-  bestAvailableModel,
   isAbortError,
   isProviderCreditsDepleted,
+  lightTaskModel,
   OpenAiProvider,
   ProviderOutputTooLargeError,
   providerFor,
@@ -63,7 +63,7 @@ export async function enhancePrompt(
   provider?: Provider,
 ): Promise<EnhancePromptResult> {
   const startedAt = performance.now();
-  const model = provider?.model ?? bestAvailableModel();
+  const model = provider?.model ?? lightTaskModel();
   try {
     const raw = await readProviderText(
       provider ?? new OpenAiProvider({ model }),

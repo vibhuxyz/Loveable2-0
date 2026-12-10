@@ -1,10 +1,10 @@
 import {
-  CREATIVE_CHOICE_NEEDS,
   IMAGE_CHOICE_AUTO,
   IMAGE_CHOICE_KEY,
-  isDecideForMe,
+  resolveImageChoice,
   type Attachment,
   type ElementSelection,
+  type ImageChoice,
   type PromptAnalysis,
   type ThemeOption,
 } from "@repo/contracts";
@@ -34,6 +34,7 @@ export interface EnqueueConversationOptions {
   selection?: ElementSelection;
   blueprintId?: string;
   planFeedback?: readonly string[];
+  imageChoice?: ImageChoice;
   analysis?: PromptAnalysis;
 }
 
@@ -79,6 +80,7 @@ export async function enqueueConversation(
     selection,
     blueprintId,
     planFeedback,
+    imageChoice,
     analysis,
   } = opts;
 
@@ -123,7 +125,7 @@ export async function enqueueConversation(
   const planChoice = {
     ...(blueprintId ? { blueprintId } : {}),
     ...(planFeedback && planFeedback.length > 0 ? { planFeedback } : {}),
-    ...(isDecideForMe(answers, CREATIVE_CHOICE_NEEDS.images) ? { [IMAGE_CHOICE_KEY]: IMAGE_CHOICE_AUTO } : {}),
+    ...(resolveImageChoice({ imageChoice, answers }) === IMAGE_CHOICE_AUTO ? { [IMAGE_CHOICE_KEY]: IMAGE_CHOICE_AUTO } : {}),
   };
   if (theme) {
     const turn = themeTurn(theme);

@@ -1,7 +1,7 @@
 import type { Message as CoreMessage } from "@repo/agent-core";
 import type { VerificationResult } from "@repo/contracts";
 import { runHandoffAgent } from "../handoff-agent";
-import { reviewAfterVerification } from "../testing-agent";
+import { reviewAfterVerification, type ReviewOutcome } from "../testing-agent";
 import type { TurnEnv } from "./types";
 
 export interface ReviewInput {
@@ -10,7 +10,7 @@ export interface ReviewInput {
   readonly memorySection: string;
 }
 
-export async function reviewAndHandoff(env: TurnEnv, input: ReviewInput): Promise<void> {
+export async function reviewAndHandoff(env: TurnEnv, input: ReviewInput): Promise<ReviewOutcome> {
   const { context, provider, plan, effort, requestedModel, runtime, emit, signal } = env;
   const { job, session, userId, worktreeDir, persist } = context;
   const review = await reviewAfterVerification({
@@ -30,7 +30,7 @@ export async function reviewAndHandoff(env: TurnEnv, input: ReviewInput): Promis
     messages: input.messages,
     jobId: job.id,
   });
-  if (!review.passed) return;
+  if (!review.passed) return review;
   await runHandoffAgent({
     sessionId: session.id,
     sessionModel: requestedModel,
@@ -46,4 +46,5 @@ export async function reviewAndHandoff(env: TurnEnv, input: ReviewInput): Promis
     signal,
     persist,
   });
+  return review;
 }

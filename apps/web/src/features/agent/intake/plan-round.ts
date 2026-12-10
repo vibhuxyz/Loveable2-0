@@ -1,9 +1,8 @@
-import { CREATIVE_CHOICE_NEEDS, isDecideForMe } from "@repo/contracts";
 import type { PlanAnswers, PlanQuestion } from "@/features/plan";
 import { agentApi } from "../api/agentApi";
 import { agentStore } from "../store/agentStore";
 import { deliverPlan } from "./deliver-plan";
-import type { IntakeControls, IntakeGate } from "./types";
+import type { IntakeControls, IntakeGate, PlanApproval } from "./types";
 
 interface PlanningInput {
   prompt: string;
@@ -70,11 +69,12 @@ export function revisePlan(controls: IntakeControls, feedback: string) {
   beginPlanning({ prompt, afterSeq, answers, asked, feedback, planFeedback: [...planFeedback, feedback] }, controls);
 }
 
-export function approvePlan(controls: IntakeControls) {
+export function approvePlan(controls: IntakeControls, approval: PlanApproval) {
   if (!controls.gate?.plan) return;
-  if (isDecideForMe(controls.gate.answers, CREATIVE_CHOICE_NEEDS.design)) {
-    deliverPlan(controls);
+  const gate = { ...controls.gate, imageChoice: approval.images, error: null };
+  if (approval.design === "manual") {
+    controls.setGate({ ...gate, status: "choosing-theme" });
     return;
   }
-  controls.setGate({ ...controls.gate, status: "choosing-theme", error: null });
+  deliverPlan({ ...controls, gate });
 }
