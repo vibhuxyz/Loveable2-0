@@ -4,3 +4,4 @@ export { runInstall, INSTALL_TIMEOUT_MS } from "./install";
 export { runBuild, runLint, runTsc } from "./checks";
 export { verifyWorkspace } from "./runner";
 export { findShadowedRouteRoots } from "./route-roots";
+export { findHardcodedSecrets, findSourceViolations, findUnknownGatewayRoutes } from "./source-scan";

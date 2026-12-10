@@ -1,6 +1,6 @@
 import { buildSystemPrompt, formatProjectMemory, type Message as CoreMessage } from "@repo/agent-core";
 import { applyTheme, chosenThemeFromRows } from "@repo/blueprint";
-import { beginMutation, importLegacyHandoff, loadProjectMemoryRows, pendingMutations, purgeExpiredMutations, settleMutation } from "@repo/db";
+import { beginMutation, ensureAuthSecret, importLegacyHandoff, loadProjectMemoryRows, pendingMutations, purgeExpiredMutations, settleMutation } from "@repo/db";
 import { createLogger } from "@repo/logger";
 import { SandboxRuntime, type Sandbox } from "@repo/sandbox";
 import { JournaledRuntime, recoverPendingMutations } from "@repo/tools";
@@ -41,7 +41,7 @@ export async function prepareTurn(context: JobContext, sandbox: Sandbox): Promis
     const reconciled = await runtime.flush();
     log.info("matched the host workspace to the sandbox after a retry", { jobId: job.id, outcome: reconciled.kind });
   }
-  await keepPlatformEnvOutOfWorkspace({ projectId: job.projectId, worktreeSessionId });
+  await Promise.all([keepPlatformEnvOutOfWorkspace({ projectId: job.projectId, worktreeSessionId }), ensureAuthSecret(job.projectId)]);
   const legacy = await migrateLegacyHandoff(runtime, { projectId: job.projectId, sessionId: session.id, importHandoff: importLegacyHandoff });
   if (legacy.imported.length > 0 || legacy.skipped.length > 0) log.info("moved legacy handoff files out of the workspace", { sessionId: session.id, ...legacy });
   const chosenTheme = chosenThemeFromRows(priorRows);

@@ -1,3 +1,4 @@
+import { renderGatewayRouteList } from "@repo/contracts";
 import { formatEvidenceBrief, formatSectionBrief } from "@repo/ui-system";
 import { formatArtDirection } from "./art-direction";
 import { pageRouteOf } from "./asset-hints";
@@ -107,7 +108,7 @@ function gatewayLines(type: string): string[] {
   if (!GATEWAY_TASK_TYPES.has(type.toLowerCase())) return [];
   return [
     `Integration credentials are server-only. Server code that sends email, takes payments or uploads images calls the Appwrite integration gateway with APPWRITE_API_URL and APPWRITE_INTEGRATION_TOKEN; never place provider secrets or the gateway token in client code, public build variables, source maps, or chat messages.`,
-    `Use the Brevo email gateway at /v1/integrations/email/send, the Razorpay order and verification gateway at /v1/integrations/razorpay/orders and /v1/integrations/razorpay/verify, and the Cloudinary upload gateway at /v1/integrations/cloudinary/upload. These are the only gateway endpoints: there is none for sign-in, accounts, sessions or app data. Validate all user input on the server.`,
+    `Gateway routes: ${renderGatewayRouteList()} Validate all user input on the server.`,
   ];
 }
 

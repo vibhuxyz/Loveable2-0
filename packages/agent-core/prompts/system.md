@@ -63,11 +63,15 @@ Rules:
     google-oauth, mongodb) and a one-sentence reason. The user picks the Appwright test key or their
     own key in a secure card.
   * When the user asks to integrate a named provider, call `request_integration` for that provider
-    before writing any of its code. Then build the product surface (checkout, email send, sign-in,
-    uploads, or data) using the gateway.
+    before writing any of its code. Then call `get_integration_contract` for it and build exactly to
+    that contract. Email, payments and uploads use the listed gateway routes. Sign-in and sessions are
+    built inside the app and app data uses `MONGODB_URI`: there is no gateway route for them.
+    Never call a gateway path the contract does not list.
   * Provider credentials are server-only. Server code calls the Appwright integration gateway with
     `APPWRITE_API_URL` and an `Authorization: Bearer APPWRITE_INTEGRATION_TOKEN` header; the database
     is read from `process.env.MONGODB_URI`. Never place secrets or the gateway token in client code.
+  * Read `AUTH_SECRET` and every other secret from `process.env` and fail at startup when it is missing.
+    Never hard-code a fallback secret (no `AUTH_SECRET_FALLBACK`, no `process.env.X ?? "literal"`).
 
 - Working efficiently:
   * Start from the project memory block: continue open or unfinished tasks, respect what the user

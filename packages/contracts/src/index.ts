@@ -241,3 +241,4 @@ export type { BeginResult, MutationJournal, MutationStart, MutationStatus, Pendi
 export { ABSENT_ARTIFACT, VerificationIdentitySchema, type VerificationIdentity } from "./verification-identity";
 export { MIN_SECRET_CHARS, REDACTED, SENSITIVE_FIELD_SELECTOR, redactKnownValues, redactSecrets } from "./redact-secrets";
 export { AppHttpRequestArgsSchema, DIAGNOSTIC_HTTP_METHODS, NoDiagnosticArgsSchema, type AppHttpRequestArgs } from "./diagnostics";
+export { GATEWAY_AUTH, GATEWAY_PATHS, GATEWAY_PATH_PREFIX, INTEGRATION_CONTRACTS, findIntegrationContract, knownIntegrationProviders, renderGatewayRouteList, renderIntegrationContract, type GatewayRoute, type IntegrationContract } from "./integration-gateway";

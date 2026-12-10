@@ -186,3 +186,4 @@ export {
 export type { SessionTotals, CallCharge, CallChargeResult, GrantInput, GrantKind, GrantResult, HoldState, LedgerBalance, TopUpInput, TopUpResult, UsdParseResult } from "./credit-wallet";
 export { MUTATION_JOURNAL_TTL_DAYS, beginMutation, pendingMutations, purgeExpiredMutations, settleMutation } from "./tool-mutation";
 export { probeDatabase, probeDevelopmentDatabase, type CollectionCount, type DatabaseProbe } from "./app-database-probe";
+export { AUTH_SECRET_ENV_KEY, AUTH_SECRET_ENVIRONMENTS, ensureAuthSecret, type AuthSecretEnvironment } from "./auth-secret";

@@ -10,6 +10,7 @@ import {
   writeFileTool,
 } from "./fs";
 import { ejectArgs, ejectTool } from "./eject";
+import { integrationContractArgs, integrationContractTool } from "./integration-contract";
 import { grepArgs, grepTool } from "./search";
 import { updateConfigArgs, updateConfigTool } from "./update-config";
 import { bashArgs, execBash } from "./shell";
@@ -130,6 +131,15 @@ export const grep: Tool = {
   execute: (args, ctx) => grepTool(grepArgs.parse(args), ctx.runtime),
 };
 
+export const getIntegrationContract: Tool = {
+  name: "get_integration_contract",
+  description: "Get the exact contract for a provider: gateway routes with request and response fields, or how to build it inside the app, and the env variables it needs.",
+  capabilityHint: "Look up gateway routes and env variables before writing integration code.",
+  args: integrationContractArgs,
+  executionMode: "parallel",
+  execute: async (args) => integrationContractTool(integrationContractArgs.parse(args)),
+};
+
 export const bash: Tool = {
   name: "bash",
   description: "Run a shell command as an argv array, workspace-scoped.",
@@ -148,6 +158,7 @@ export const ALL_TOOLS: Tool[] = [
   updateConfig,
   eject,
   grep,
+  getIntegrationContract,
   bash,
 ];
 

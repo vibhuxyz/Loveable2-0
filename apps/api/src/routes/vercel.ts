@@ -6,6 +6,7 @@ import {
   getProjectRuntimeMongoUri,
   prisma,
   provisionProjectDatabase,
+  ensureAuthSecret,
   resolveProjectRuntimeEnvVars,
   runDeploymentPreflight,
 } from "@repo/db";
@@ -338,6 +339,7 @@ vercelRouter.post("/project/:id/deploy", async (req, res) => {
   const framework =
     project.templateId === "nextjs-fullstack" ? "nextjs" : "vite";
 
+  await ensureAuthSecret(project.id, ["production"]);
   const resolvedEnv = await resolveProjectRuntimeEnvVars({
     projectId: project.id,
     environment: "production",
