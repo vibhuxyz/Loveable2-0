@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { contentSha256 } from "../src/file-version";
 import { buildSystemPrompt } from "../src/prompt";
 import type { Runtime } from "../src/runtime";
 
@@ -6,6 +7,7 @@ function runtimeWith(files: string[]): Runtime {
   return {
     readFile: async () => "",
     writeFile: async () => {},
+    writeFileIfMatch: async (_path: string, content: string) => ({ kind: "written" as const, sha256: contentSha256(content) }),
     listDir: async () => files,
     exec: async () => ({ stdout: "", stderr: "", exitCode: 0 }),
   };

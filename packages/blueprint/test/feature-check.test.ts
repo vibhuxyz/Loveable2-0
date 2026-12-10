@@ -1,4 +1,5 @@
 import type { Runtime } from "@repo/agent-core";
+import { contentSha256 } from "@repo/agent-core";
 import { DEFAULT_DESIGN_BLOCK, type Entity } from "@repo/contracts";
 import { describe, expect, test } from "bun:test";
 import { checkFeatureContract } from "../src/feature-check/check-contract";
@@ -21,6 +22,7 @@ function fakeRuntime(files: Record<string, string>): Runtime {
   return {
     readFile: async (path: string) => files[path] ?? Promise.reject(NOT_FOUND),
     writeFile: async () => undefined,
+    writeFileIfMatch: async (_path: string, content: string) => ({ kind: "written" as const, sha256: contentSha256(content) }),
     listDir: async (directory: string) => paths.filter((path) => path.startsWith(`${directory}/`)).map((path) => path.slice(directory.length + 1)),
     exec: async () => ({ stdout: "", stderr: "", exitCode: 0 }),
   };

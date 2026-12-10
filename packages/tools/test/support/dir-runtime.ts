@@ -1,6 +1,6 @@
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import type { Runtime } from "@repo/agent-core";
+import { compareAndWrite, type FileVersion, type Runtime, type WriteIfMatchResult } from "@repo/agent-core";
 
 export class DirRuntime implements Runtime {
   constructor(readonly root: string) {}
@@ -17,6 +17,18 @@ export class DirRuntime implements Runtime {
     await mkdir(path.dirname(this.resolve(relative)), { recursive: true });
     await writeFile(this.resolve(relative), content);
   }
+
+  writeFileIfMatch(relative: string, content: string, expected: FileVersion): Promise<WriteIfMatchResult> {
+    return this.compareAndWrite(relative, content, expected);
+  }
+
+  private readonly compareAndWrite = compareAndWrite({
+    readIfExists: (relative) => readFile(this.resolve(relative), "utf8").catch((error: unknown) => {
+      if (error instanceof Error && "code" in error && error.code === "ENOENT") return undefined;
+      throw error;
+    }),
+    replace: (relative, content) => this.writeFile(relative, content),
+  });
 
   async listDir(relative: string): Promise<string[]> {
     const entries = await readdir(this.resolve(relative), { recursive: true });

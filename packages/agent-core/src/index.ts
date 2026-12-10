@@ -7,9 +7,24 @@ export function hello(): { message: string } {
 export * from "./types";
 export type { Runtime } from "./runtime";
 export { LocalRuntime } from "./runtime";
+export {
+  ABSENT,
+  FileTooLargeError,
+  KeyedMutex,
+  compareAndWrite,
+  contentSha256,
+  describeVersion,
+  sameVersion,
+  versionOf,
+  type FileVersion,
+  type FileVersionTracker,
+  type VersionedFileIo,
+  type WriteFileIfMatch,
+  type WriteIfMatchResult,
+} from "./file-version";
 export type { Provider, ProviderChunk, ToolSpec } from "./providers/types";
 export { FakeProvider, type ScriptedTurn } from "./providers/fake";
-export type { Tool, RunAgentLoopParams, ApprovalHook } from "./loop";
+export type { Tool, ToolContext, RunAgentLoopParams, ApprovalHook } from "./loop";
 export { runAgentLoop } from "./loop";
 export { truncate } from "./engine/truncate";
 export { consoleSink } from "./engine/sink";

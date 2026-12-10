@@ -1,12 +1,18 @@
-import type { Runtime } from "@repo/agent-core";
+import { FileTooLargeError, type FileVersion, type Runtime, type WriteIfMatchResult } from "@repo/agent-core";
 import type { Sandbox } from "../client";
+import { MAX_FILE_READ_BYTES } from "../contract";
 
 export class SandboxRuntime implements Runtime {
   constructor(private readonly sandbox: Sandbox) {}
 
   async readFile(workspacePath: string): Promise<string> {
     const res = await this.sandbox.readFile(workspacePath);
+    if (res.truncated) throw new FileTooLargeError(workspacePath, MAX_FILE_READ_BYTES);
     return res.content;
+  }
+
+  writeFileIfMatch(workspacePath: string, content: string, expected: FileVersion): Promise<WriteIfMatchResult> {
+    return this.sandbox.writeFileIfMatch({ path: workspacePath, content, expected });
   }
 
   async writeFile(workspacePath: string, content: string): Promise<void> {

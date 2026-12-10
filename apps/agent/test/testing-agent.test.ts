@@ -1,4 +1,5 @@
 import { describe, expect, it } from "bun:test";
+import { contentSha256 } from "@repo/agent-core";
 import { FakeProvider, type AgentEvent, type Runtime } from "@repo/agent-core";
 import type { PersistFields } from "../src/worker/persist";
 import { decideRepair, parseTestingReview, reviewAfterVerification, runTestingAgent, testingPrompt } from "../src/worker/testing-agent";
@@ -7,6 +8,7 @@ import type { TestingEvidence } from "../src/worker/testing-agent";
 const runtime: Runtime & { flush(): Promise<void> } = {
   readFile: async () => "export const page = 1;\n",
   writeFile: async () => {},
+  writeFileIfMatch: async (_path: string, content: string) => ({ kind: "written" as const, sha256: contentSha256(content) }),
   listDir: async () => [],
   exec: async () => ({ stdout: "", stderr: "", exitCode: 0 }),
   flush: async () => {},

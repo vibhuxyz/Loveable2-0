@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "bun:test";
+import { contentSha256 } from "@repo/agent-core";
 import { FakeProvider, type AgentEvent, type Runtime } from "@repo/agent-core";
 import { ensureHold, grantCredits, prisma } from "@repo/db";
 import { createRepairTurn } from "../src/worker/browser-repair";
@@ -10,6 +11,7 @@ const HOLD_CREDITS = 500_000;
 const stubRuntime: Runtime & { flush(): Promise<void> } = {
   readFile: async () => "",
   writeFile: async () => {},
+  writeFileIfMatch: async (_path: string, content: string) => ({ kind: "written" as const, sha256: contentSha256(content) }),
   listDir: async () => [],
   exec: async () => ({ stdout: "", stderr: "", exitCode: 0 }),
   flush: async () => {},

@@ -3,6 +3,7 @@ import {
   EXEC_ROUTE,
   FILE_READ_ROUTE,
   FILE_WRITE_ROUTE,
+  FILE_WRITE_IF_MATCH_ROUTE,
   GIT_CLONE_ROUTE,
   GIT_COMMIT_ROUTE,
   GIT_PUSH_ROUTE,
@@ -13,6 +14,8 @@ import type {
   ExecResponse,
   FileReadResponse,
   FileWriteResponse,
+  FileWriteIfMatchRequest,
+  FileWriteIfMatchResponse,
   GitCloneRequest,
   GitCommitRequest,
   GitPushRequest,
@@ -83,6 +86,10 @@ export class SandboxClient implements Sandbox {
       method: "POST",
       body: { path, content },
     });
+  }
+
+  async writeFileIfMatch(req: FileWriteIfMatchRequest): Promise<FileWriteIfMatchResponse> {
+    return this.request<FileWriteIfMatchResponse>(FILE_WRITE_IF_MATCH_ROUTE, { method: "POST", body: req });
   }
 
   async gitClone(req: GitCloneRequest): Promise<GitResponse> {

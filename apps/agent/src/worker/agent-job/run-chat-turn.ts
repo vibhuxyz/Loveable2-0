@@ -3,6 +3,7 @@ import { AGENT_LOOP_LIMITS, creditsToUsd, loopSpendLimits } from "@repo/contract
 import type { VerifyOutcome } from "@repo/decision-engine";
 import { createLogger } from "@repo/logger";
 import { ALL_TOOLS, guardTools } from "@repo/tools";
+import { describeAttemptChanges } from "../attempt-diff";
 import { currentTurnText } from "../current-turn-text";
 import { hintMessageForTurn } from "../error-hints";
 import { createJobInteractiveTools } from "../interactive-tools";
@@ -77,10 +78,15 @@ async function persistGiveUp(env: TurnEnv, verify: VerifyReport): Promise<void> 
 }
 
 async function queueVerifyFix(env: TurnEnv, messages: CoreMessage[], outputText: string): Promise<void> {
+  const changes = await describeAttemptChanges(env.context.worktreeDir);
   messages.push({
     role: "user",
     type: "text",
-    content: `Running verification checks on your changes found real errors — fix them, then\nstop. Do not describe the fix, make it with edit_file/write_file.\n\n${outputText}`,
+    content: [
+      "Running verification checks on your changes found real errors — fix them, then\nstop. Do not describe the fix, make it with edit_file/write_file.",
+      outputText,
+      ...(changes ? [changes] : []),
+    ].join("\n\n"),
   });
   await env.context.persist({
     role: "user",

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import type { Runtime, Tool } from "@repo/agent-core";
+import { compareAndWrite, type Runtime, type Tool } from "@repo/agent-core";
 import { ALL_TOOLS, guardTools } from "../src";
 import { importedPackages, packageNameOf } from "../src/run-guard/import-specifiers";
 
@@ -20,6 +20,7 @@ function memoryRuntime(initial: Record<string, string>): Runtime & { files: Map<
     writeFile: async (path, content) => {
       files.set(path, content);
     },
+    writeFileIfMatch: compareAndWrite({ readIfExists: async (path) => files.get(path), replace: async (path, content) => void files.set(path, content) }),
     listDir: async () => {
       listCount += 1;
       return [...files.keys()].sort();

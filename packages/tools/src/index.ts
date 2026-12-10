@@ -40,8 +40,10 @@ export {
   createMergeCommit,
   planMerge,
   revParse,
+  runGit,
   treeOf,
   type AdvanceInput,
+  type GitResult,
   type AdvanceResult,
   type MergeCommitInput,
   type MergeCommitResult,
@@ -73,11 +75,11 @@ export const listFiles: Tool = {
 
 export const readFile: Tool = {
   name: "read_file",
-  description: "Read a workspace-relative file, with line numbers.",
+  description: "Read a workspace-relative file with line numbers. Long files come in windows of whole lines; pass startLine (and optionally lineCount) to read the next window.",
   capabilityHint: "Read existing code and configuration before making changes.",
   args: readFileArgs,
   executionMode: "parallel",
-  execute: (args, ctx) => readFileTool(readFileArgs.parse(args), ctx.runtime),
+  execute: (args, ctx) => readFileTool(readFileArgs.parse(args), ctx.runtime, ctx.fileVersions),
 };
 
 export const writeFile: Tool = {
@@ -86,7 +88,7 @@ export const writeFile: Tool = {
   capabilityHint: "Create new components, styles, or overwrite files cleanly.",
   args: writeFileArgs,
   executionMode: "sequential",
-  execute: (args, ctx) => writeFileTool(writeFileArgs.parse(args), ctx.runtime),
+  execute: (args, ctx) => writeFileTool(writeFileArgs.parse(args), ctx.runtime, ctx.fileVersions),
 };
 
 export const editFile: Tool = {
@@ -96,7 +98,7 @@ export const editFile: Tool = {
   capabilityHint: "Surgically patch existing files without altering untouched code.",
   args: editFileArgs,
   executionMode: "sequential",
-  execute: (args, ctx) => editFileTool(editFileArgs.parse(args), ctx.runtime),
+  execute: (args, ctx) => editFileTool(editFileArgs.parse(args), ctx.runtime, ctx.fileVersions),
 };
 
 export const updateConfig: Tool = {
@@ -162,3 +164,4 @@ export function describeTools(tools: Tool[] = ALL_TOOLS): string {
     })
     .join("\n");
 }
+export { JournaledRuntime, mutationKey, recoverPendingMutations, type RecoveryReport } from "./mutation-journal";

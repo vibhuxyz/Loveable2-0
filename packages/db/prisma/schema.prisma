@@ -120,6 +120,7 @@ model Session {
   integrationRequests IntegrationRequest[]
   createdAt           DateTime             @default(now())
   updatedAt           DateTime             @default(now()) @updatedAt
+  toolMutations       ToolMutation[]
 
   @@index([projectId])
 }
@@ -548,6 +549,24 @@ model TurnRecord {
   @@index([projectId, verdict, mergedAt], map: "idx_turn_record__project_id_verdict_merged_at")
   @@index([mergeSha], map: "idx_turn_record__merge_sha")
   @@index([commitSha], map: "idx_turn_record__commit_sha")
+}
+
+model ToolMutation {
+  id                      String   @id @default(uuid(7)) @db.Uuid
+  mutationKey             String   @unique(map: "uq_tool_mutations__mutation_key") @map("mutation_key")
+  sessionId               String   @map("session_id") @db.VarChar(30)
+  session                 Session  @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  path                    String
+  preVersion              String   @map("pre_version")
+  postSha256              String   @map("post_sha256")
+  status                  String
+  pendingContentEncrypted String?  @map("pending_content_encrypted")
+  createdAt               DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt               DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([sessionId, status], map: "idx_tool_mutations__session_id_status")
+  @@index([createdAt], map: "idx_tool_mutations__created_at")
+  @@map("tool_mutations")
 }
 
 model ProjectHandoff {

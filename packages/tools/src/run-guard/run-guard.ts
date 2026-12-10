@@ -1,6 +1,7 @@
-import type { Runtime, Tool } from "@repo/agent-core";
+import type { Runtime, Tool, ToolContext } from "@repo/agent-core";
 import { z } from "zod";
 import { cacheKey } from "./cache-key";
+import { FileVersions } from "./file-versions";
 import {
   BASH_TOOL,
   CACHEABLE_TOOLS,
@@ -19,11 +20,10 @@ import { normalizeWorkspacePath, pathArg } from "./workspace-path";
 const WriteArgsSchema = z.object({ path: z.string(), content: z.string() });
 const EditArgsSchema = z.object({ path: z.string(), newString: z.string() });
 
-type ToolContext = { runtime: Runtime };
-
 export class RunGuard {
   private readonly results = new Map<string, string>();
   private readonly readPaths = new Set<string>();
+  private readonly versions = new FileVersions();
   private existingFiles: Promise<ReadonlySet<string>> | undefined;
   private declared: Promise<DeclaredPackages | undefined> | undefined;
   private counts: RunGuardStats = {
@@ -55,7 +55,7 @@ export class RunGuard {
       this.counts = { ...this.counts, cacheHits: this.counts.cacheHits + 1 };
       return cachedResultNote(tool.name);
     }
-    const result = await tool.execute(args, ctx);
+    const result = await tool.execute(args, this.withVersions(ctx));
     this.results.set(key, result);
     const path = tool.name === READ_TOOL ? pathArg(args) : undefined;
     if (path) this.readPaths.add(path);
@@ -65,13 +65,17 @@ export class RunGuard {
   private async executeMutating(tool: Tool, args: unknown, ctx: ToolContext): Promise<string> {
     await this.checkBeforeMutation(tool.name, args, ctx.runtime);
     try {
-      const result = await tool.execute(args, ctx);
+      const result = await tool.execute(args, this.withVersions(ctx));
       const path = pathArg(args);
       if (path && tool.name !== BASH_TOOL) this.readPaths.add(path);
       return result;
     } finally {
       this.invalidateAfter(tool.name, pathArg(args));
     }
+  }
+
+  private withVersions(ctx: ToolContext): ToolContext {
+    return { ...ctx, fileVersions: this.versions };
   }
 
   private async checkBeforeMutation(toolName: string, args: unknown, runtime: Runtime): Promise<void> {
@@ -129,6 +133,7 @@ export class RunGuard {
   private invalidateAfter(toolName: string, path: string | undefined): void {
     this.results.clear();
     if (toolName === BASH_TOOL) {
+      this.versions.clear();
       this.existingFiles = undefined;
       this.declared = undefined;
       return;

@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { contentSha256 } from "@repo/agent-core";
 import { FakeProvider, type Runtime } from "@repo/agent-core";
 import { DEFAULT_DESIGN_BLOCK, DEFAULT_LAYOUT_BLOCK, DEFAULT_RESPONSIVE_BLOCK } from "@repo/contracts";
 import { MODULE_PROJECT_MARKER_PATH } from "@repo/modules";
@@ -36,6 +37,7 @@ function memoryRuntime(): { runtime: Runtime; files: Map<string, string> } {
       return content;
     },
     writeFile: async (path, content) => void files.set(path, content),
+    writeFileIfMatch: async (_path: string, content: string) => ({ kind: "written" as const, sha256: contentSha256(content) }),
     listDir: async () => ["next.config.ts", "package.json"],
     exec: async () => ({ stdout: "", stderr: "", exitCode: 0 }),
   };

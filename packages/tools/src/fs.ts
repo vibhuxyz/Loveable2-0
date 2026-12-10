@@ -1,11 +1,16 @@
-import { truncate, type Runtime } from "@repo/agent-core";
+import { versionOf, type FileVersionTracker, type Runtime } from "@repo/agent-core";
 import { z } from "zod";
 import { isBuildArtifact, isDenied, isGeneratedUiPrimitive, uiPrimitiveImportPath } from "./fence";
+import { editedRegion, isRepeatedInsertion, renderLineRange, writeExpecting, writeVersioned } from "./file-tools";
 import { assertModuleWriteAllowed } from "./module-project";
 import { assertNotShadowingRouteRoot } from "./route-root-guard";
 import { wrapUntrusted } from "./untrusted";
 
-export const readFileArgs = z.object({ path: z.string() });
+export const readFileArgs = z.object({
+  path: z.string(),
+  startLine: z.number().int().positive().optional(),
+  lineCount: z.number().int().positive().optional(),
+});
 export const writeFileArgs = z.object({
   path: z.string(),
   content: z.string(),
@@ -34,13 +39,6 @@ function binaryFileNote(path: string): string {
   ].join(" ");
 }
 
-function withLineNumbers(content: string): string {
-  return content
-    .split("\n")
-    .map((line, i) => `${i + 1}\t${line}`)
-    .join("\n");
-}
-
 function uiPrimitiveReadStub(relPath: string): string {
   const importPath = uiPrimitiveImportPath(relPath);
   return [
@@ -53,6 +51,7 @@ function uiPrimitiveReadStub(relPath: string): string {
 export async function readFileTool(
   args: z.infer<typeof readFileArgs>,
   runtime: Runtime,
+  versions?: FileVersionTracker,
 ): Promise<string> {
   if (isDenied(args.path)) throw new Error(`Denied path: ${args.path}`);
   if (isGeneratedUiPrimitive(args.path)) {
@@ -65,10 +64,8 @@ export async function readFileTool(
   if (content.includes("\u0000")) {
     return wrapUntrusted(`read_file:${args.path}`, binaryFileNote(args.path));
   }
-  return wrapUntrusted(
-    `read_file:${args.path}`,
-    truncate(withLineNumbers(content)),
-  );
+  versions?.record(args.path, versionOf(content));
+  return wrapUntrusted(`read_file:${args.path}`, renderLineRange(content, args));
 }
 
 async function assertWritable(relPath: string, runtime: Runtime): Promise<void> {
@@ -88,37 +85,35 @@ async function assertWritable(relPath: string, runtime: Runtime): Promise<void> 
 export async function writeFileTool(
   args: z.infer<typeof writeFileArgs>,
   runtime: Runtime,
+  versions?: FileVersionTracker,
 ): Promise<string> {
   await assertWritable(args.path, runtime);
-  await runtime.writeFile(args.path, args.content);
+  await writeVersioned(runtime, args.path, args.content, versions);
   return wrapUntrusted(
     `write_file:${args.path}`,
     `wrote ${args.content.length} bytes to ${args.path}`,
   );
 }
 
-// edit_file — exact-match replace ONLY. Throw if oldString is not found,
-// throw if it matches more than once. Never best-effort, never fuzzy (D16).
 export async function editFileTool(
   args: z.infer<typeof editFileArgs>,
   runtime: Runtime,
+  versions?: FileVersionTracker,
 ): Promise<string> {
   await assertWritable(args.path, runtime);
   const content = await runtime.readFile(args.path);
-
+  if (isRepeatedInsertion(content, args.oldString, args.newString)) {
+    versions?.record(args.path, versionOf(content));
+    return wrapUntrusted(`edit_file:${args.path}`, `${args.path} already contains this change, so nothing was edited.`);
+  }
   const occurrences = content.split(args.oldString).length - 1;
-  if (occurrences === 0) {
-    throw new Error(`oldString not found in ${args.path}`);
-  }
-  if (occurrences > 1) {
-    throw new Error(
-      `oldString matches ${occurrences} times in ${args.path}; must match exactly once`,
-    );
-  }
-
-  const updated = content.replace(args.oldString, args.newString);
-  await runtime.writeFile(args.path, updated);
-  return wrapUntrusted(`edit_file:${args.path}`, `edited ${args.path}`);
+  if (occurrences === 0) throw new Error(`oldString not found in ${args.path}`);
+  if (occurrences > 1) throw new Error(`oldString matches ${occurrences} times in ${args.path}; must match exactly once`);
+  const offset = content.indexOf(args.oldString);
+  const updated = `${content.slice(0, offset)}${args.newString}${content.slice(offset + args.oldString.length)}`;
+  const sha256 = await writeExpecting(runtime, { path: args.path, content: updated, expected: versionOf(content) });
+  versions?.record(args.path, { kind: "sha256", sha256 });
+  return wrapUntrusted(`edit_file:${args.path}`, [`edited ${args.path}:`, editedRegion(updated, offset, args.newString)].join("\n"));
 }
 
 export async function listFilesTool(

@@ -1,4 +1,4 @@
-import type { Runtime } from "@repo/agent-core";
+import { compareAndWrite, type Runtime } from "@repo/agent-core";
 import { APP_CONFIG_PATH, MODULE_PROJECT_MARKER_PATH, formatConfigFile } from "@repo/modules";
 import { DEFAULT_THEME_CONFIG } from "@repo/ui-system/theme-config";
 
@@ -18,6 +18,7 @@ export function memoryRuntime(
     writeFile: async (path, content) => {
       files.set(path, content);
     },
+    writeFileIfMatch: compareAndWrite({ readIfExists: async (path) => files.get(path), replace: async (path, content) => void files.set(path, content) }),
     listDir: async () => [],
     exec: async () => ({ stdout: "", stderr: "", exitCode: 0 }),
   };

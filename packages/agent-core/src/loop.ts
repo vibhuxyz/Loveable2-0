@@ -3,8 +3,14 @@ import { usdToCredits, type ChargePurpose } from "@repo/contracts";
 import { DEFAULT_PROVIDER_RETRY_DELAY_MS, collectTurnWithRetry, runToolCalls } from "./agent-loop";
 import { costCredits } from "./providers/pricing";
 import type { Provider, ToolSpec } from "./providers/types";
+import type { FileVersionTracker } from "./file-version";
 import type { Runtime } from "./runtime";
 import type { AgentEventSink, Budget, Message, StopReason } from "./types";
+
+export interface ToolContext {
+  readonly runtime: Runtime;
+  readonly fileVersions?: FileVersionTracker;
+}
 
 export interface Tool {
   name: string;
@@ -12,7 +18,7 @@ export interface Tool {
   args: z.ZodType;
   executionMode: "parallel" | "sequential";
   capabilityHint?: string;
-  execute(args: unknown, ctx: { runtime: Runtime }): Promise<string>;
+  execute(args: unknown, ctx: ToolContext): Promise<string>;
 }
 
 export type ApprovalHook = (call: {

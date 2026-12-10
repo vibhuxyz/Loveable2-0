@@ -8,6 +8,9 @@ function runtime(read: () => Promise<string> = async () => "secret-source"): Run
     writeFile: async () => {
       throw new Error("writeFile should not run");
     },
+    writeFileIfMatch: async () => {
+      throw new Error("writeFileIfMatch should not run");
+    },
     listDir: async () => [],
     exec: async () => ({ stdout: "", stderr: "", exitCode: 0 }),
   };

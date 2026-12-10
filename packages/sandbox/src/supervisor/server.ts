@@ -5,6 +5,7 @@ import {
   EXEC_ROUTE,
   FILE_READ_ROUTE,
   FILE_WRITE_ROUTE,
+  FILE_WRITE_IF_MATCH_ROUTE,
   GIT_CLONE_ROUTE,
   GIT_COMMIT_ROUTE,
   GIT_PUSH_ROUTE,
@@ -14,6 +15,7 @@ import {
   ExecRequestSchema,
   FileReadRequestSchema,
   FileWriteRequestSchema,
+  FileWriteIfMatchRequestSchema,
   GitCloneRequestSchema,
   GitCommitRequestSchema,
   GitPushRequestSchema,
@@ -27,6 +29,7 @@ import {
   handleGitCommit,
   handleGitPush,
 } from "./handlers";
+import { handleFileWriteIfMatch } from "./write-if-match";
 import { startPackageProxy } from "./package-policy";
 import type { SupervisorConfig, SupervisorInstance } from "./types";
 
@@ -97,6 +100,13 @@ export async function startSupervisor(config: SupervisorConfig): Promise<Supervi
       if (method === "POST" && pathname === FILE_WRITE_ROUTE) {
         const body = FileWriteRequestSchema.parse(await readBody(req));
         const result = await handleFileWrite(config.sandboxRoot, body);
+        sendJson(res, 200, result);
+        return;
+      }
+
+      if (method === "POST" && pathname === FILE_WRITE_IF_MATCH_ROUTE) {
+        const body = FileWriteIfMatchRequestSchema.parse(await readBody(req));
+        const result = await handleFileWriteIfMatch(config.sandboxRoot, body);
         sendJson(res, 200, result);
         return;
       }

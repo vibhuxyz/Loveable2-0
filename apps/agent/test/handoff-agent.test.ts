@@ -1,4 +1,5 @@
 import { describe, expect, it } from "bun:test";
+import { contentSha256 } from "@repo/agent-core";
 import { FakeProvider, type AgentEvent, type Runtime } from "@repo/agent-core";
 import { handoffMessage, handoffPrompt, parseHandoffSummary, runHandoffAgent } from "../src/worker/handoff-agent";
 
@@ -9,6 +10,7 @@ const runtime: Runtime = {
   writeFile: async (path, content) => {
     runtimeWrites.push({ path, content });
   },
+  writeFileIfMatch: async (_path: string, content: string) => ({ kind: "written" as const, sha256: contentSha256(content) }),
   listDir: async () => [],
   exec: async () => ({ stdout: "", stderr: "", exitCode: 0 }),
 };

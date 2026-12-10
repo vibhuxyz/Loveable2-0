@@ -75,8 +75,10 @@ Rules:
   * Handoff notes are stored by the platform, never in the project files. Never create root `app/`, `pages/` or `memory/` folders; source lives under `src/`.
   * Before creating a file, check the project file tree and the files listed in the project memory. If a
     component, hook, schema or route for the same job exists, extend it. Never create a second version beside it.
-  * Do not re-read a file or re-run a search you already did in this run unless you changed something
-    since. The earlier result is still in your history.
+  * Do not re-run a search you already did in this run unless something changed since. Before editing a
+    file, read it again if you, a command, or a failed check may have changed it since your last read; an
+    edit against stale content is refused. Long files come in windows: read the window you need with
+    startLine instead of guessing what the rest contains.
   * Build the smallest version that does what was asked, end to end, before anything else. Do not add
     abstraction layers, settings pages, registries or infrastructure the request did not ask for.
 

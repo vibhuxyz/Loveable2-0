@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { contentSha256 } from "../src/file-version";
 import { z } from "zod";
 import { runAgentLoop, type Tool } from "../src/loop";
 import { parseToolArgs } from "../src/providers/parse-tool-args";
@@ -9,6 +10,7 @@ import type { Runtime } from "../src/runtime";
 const noopRuntime: Runtime = {
   readFile: async () => "",
   writeFile: async () => {},
+  writeFileIfMatch: async (_path: string, content: string) => ({ kind: "written" as const, sha256: contentSha256(content) }),
   listDir: async () => [],
   exec: async () => ({ stdout: "", stderr: "", exitCode: 0 }),
 };

@@ -31,6 +31,22 @@ export const FileWriteResponseSchema = z.object({
   ok: z.boolean(),
 });
 
+export const FileVersionSchema = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("absent") }),
+  z.object({ kind: z.literal("sha256"), sha256: z.string().regex(/^[0-9a-f]{64}$/) }),
+]);
+
+export const FileWriteIfMatchRequestSchema = z.object({
+  path: z.string().min(1),
+  content: z.string(),
+  expected: FileVersionSchema,
+});
+
+export const FileWriteIfMatchResponseSchema = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("written"), sha256: z.string() }),
+  z.object({ kind: z.literal("conflict"), current: FileVersionSchema }),
+]);
+
 export const GitCloneRequestSchema = z.object({
   repoUrl: z.string().min(1),
   targetDir: z.string().min(1),

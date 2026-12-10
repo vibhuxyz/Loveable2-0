@@ -1,5 +1,5 @@
 import { rm } from "node:fs/promises";
-import type { Runtime } from "@repo/agent-core";
+import type { FileVersion, Runtime, WriteIfMatchResult } from "@repo/agent-core";
 import { safeResolve, writeProjectFile } from "@repo/contracts/files";
 import { createLogger } from "@repo/logger";
 import { SandboxMirror, mightChangeFiles } from "../mirror";
@@ -35,6 +35,16 @@ export class HostMirrorRuntime implements Runtime {
 
   async writeFile(workspacePath: string, content: string): Promise<void> {
     await this.inner.writeFile(workspacePath, content);
+    await this.mirrorWrite(workspacePath, content);
+  }
+
+  async writeFileIfMatch(workspacePath: string, content: string, expected: FileVersion): Promise<WriteIfMatchResult> {
+    const result = await this.inner.writeFileIfMatch(workspacePath, content, expected);
+    if (result.kind === "written") await this.mirrorWrite(workspacePath, content);
+    return result;
+  }
+
+  private async mirrorWrite(workspacePath: string, content: string): Promise<void> {
     try {
       await writeProjectFile(this.projectId, workspacePath, content, this.sessionId);
       this.mirror.remember(workspacePath, content);

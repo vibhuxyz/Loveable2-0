@@ -2,6 +2,7 @@ export const API_VERSION_PREFIX = "/v1";
 export const EXEC_ROUTE = "/v1/exec";
 export const FILE_READ_ROUTE = "/v1/files/read";
 export const FILE_WRITE_ROUTE = "/v1/files/write";
+export const FILE_WRITE_IF_MATCH_ROUTE = "/v1/files/write-if-match";
 export const GIT_CLONE_ROUTE = "/v1/git/clone";
 export const GIT_COMMIT_ROUTE = "/v1/git/commit";
 export const GIT_PUSH_ROUTE = "/v1/git/push";

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "bun:test";
+import { contentSha256 } from "@repo/agent-core";
 import type { Runtime } from "@repo/agent-core";
 import type { TaskDetail } from "../src/load-task-detail";
 import { generatePaymentAttempt } from "../src/generate-payment-attempt";
@@ -9,6 +10,7 @@ describe("generatePaymentAttempt", () => {
     const runtime: Runtime = {
       readFile: async () => "",
       writeFile: async (path, content) => { files.set(path, content); },
+      writeFileIfMatch: async (_path: string, content: string) => ({ kind: "written" as const, sha256: contentSha256(content) }),
       listDir: async () => [],
       exec: async () => ({ stdout: "", stderr: "", exitCode: 0 }),
     };

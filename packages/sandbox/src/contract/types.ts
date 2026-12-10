@@ -6,6 +6,8 @@ import type {
   FileReadResponseSchema,
   FileWriteRequestSchema,
   FileWriteResponseSchema,
+  FileWriteIfMatchRequestSchema,
+  FileWriteIfMatchResponseSchema,
   GitCloneRequestSchema,
   GitCommitRequestSchema,
   GitPushRequestSchema,
@@ -23,6 +25,8 @@ export type FileReadResponse = z.infer<typeof FileReadResponseSchema>;
 
 export type FileWriteRequest = z.infer<typeof FileWriteRequestSchema>;
 export type FileWriteResponse = z.infer<typeof FileWriteResponseSchema>;
+export type FileWriteIfMatchRequest = z.infer<typeof FileWriteIfMatchRequestSchema>;
+export type FileWriteIfMatchResponse = z.infer<typeof FileWriteIfMatchResponseSchema>;
 
 export type GitCloneRequest = z.infer<typeof GitCloneRequestSchema>;
 export type GitCommitRequest = z.infer<typeof GitCommitRequestSchema>;

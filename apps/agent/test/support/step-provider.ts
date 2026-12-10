@@ -1,4 +1,5 @@
 import type { Message, Provider, ProviderChunk, Runtime, ToolSpec } from "@repo/agent-core";
+import { contentSha256 } from "@repo/agent-core";
 
 export type ProviderStep = (messages: readonly Message[]) => ProviderChunk[];
 
@@ -43,6 +44,7 @@ export function refIn(result: string, role: string, name: string): string {
 export const stubRuntime: Runtime & { flush(): Promise<void> } = {
   readFile: async () => "",
   writeFile: async () => {},
+  writeFileIfMatch: async (_path: string, content: string) => ({ kind: "written" as const, sha256: contentSha256(content) }),
   listDir: async () => [],
   exec: async () => ({ stdout: "", stderr: "", exitCode: 0 }),
   flush: async () => {},

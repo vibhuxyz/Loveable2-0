@@ -3,6 +3,8 @@ import type {
   ExecResponse,
   FileReadResponse,
   FileWriteResponse,
+  FileWriteIfMatchRequest,
+  FileWriteIfMatchResponse,
   GitCloneRequest,
   GitCommitRequest,
   GitPushRequest,
@@ -16,6 +18,7 @@ export interface Sandbox {
   exec(req: ExecRequest): Promise<ExecResponse>;
   readFile(path: string): Promise<FileReadResponse>;
   writeFile(path: string, content: string): Promise<FileWriteResponse>;
+  writeFileIfMatch(req: FileWriteIfMatchRequest): Promise<FileWriteIfMatchResponse>;
   gitClone(req: GitCloneRequest): Promise<GitResponse>;
   gitCommit(req: GitCommitRequest): Promise<GitResponse>;
   gitPush(req: GitPushRequest): Promise<GitResponse>;

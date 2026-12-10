@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { contentSha256 } from "@repo/agent-core";
 import type { Runtime } from "@repo/agent-core";
 import { APP_CONFIG_PATH, checksumFiles, formatConfigFile, parseConfigFile } from "@repo/modules";
 import { MODULE_DEFINITIONS } from "@repo/modules/library";
@@ -31,6 +32,7 @@ function memoryRuntime(files: Record<string, string> = {}): { runtime: Runtime; 
     writeFile: async (path, content) => {
       store.set(path, content);
     },
+    writeFileIfMatch: async (_path: string, content: string) => ({ kind: "written" as const, sha256: contentSha256(content) }),
     listDir: async () => [],
     exec: async () => ({ stdout: "", stderr: "", exitCode: 0 }),
   };

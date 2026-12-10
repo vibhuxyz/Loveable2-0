@@ -1,10 +1,12 @@
 import { expect, test } from "bun:test";
+import { contentSha256 } from "@repo/agent-core";
 import { FakeProvider, runAgentLoop, type AgentEvent, type Runtime } from "@repo/agent-core";
 import { ALL_TOOLS, guardTools } from "../src";
 
 const runtime: Runtime = {
   readFile: async () => "export const App = () => null;",
   writeFile: async () => {},
+  writeFileIfMatch: async (_path: string, content: string) => ({ kind: "written" as const, sha256: contentSha256(content) }),
   listDir: async () => ["src/App.tsx"],
   exec: async () => ({ stdout: "", stderr: "", exitCode: 0 }),
 };

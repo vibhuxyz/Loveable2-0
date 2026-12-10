@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { contentSha256 } from "@repo/agent-core";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import type { Runtime } from "@repo/agent-core";
@@ -21,6 +22,7 @@ function memoryRuntime(files: Record<string, string>): { runtime: Runtime; files
     writeFile: async (target, content) => {
       files[target] = content;
     },
+    writeFileIfMatch: async (_path: string, content: string) => ({ kind: "written" as const, sha256: contentSha256(content) }),
     listDir: async () => Object.keys(files),
     exec: async () => ({ stdout: "", stderr: "", exitCode: 0 }),
   };

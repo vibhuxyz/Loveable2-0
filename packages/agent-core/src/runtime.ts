@@ -1,4 +1,5 @@
 import { safeResolve } from "@repo/contracts/files";
+import { compareAndWrite, type FileVersion, type WriteFileIfMatch, type WriteIfMatchResult } from "./file-version";
 
 // Runtime — the execution seam (D27). The agent is a CLIENT of a runtime, never
 // a resident: it never touches node:fs / node:child_process, and it never
@@ -14,6 +15,7 @@ const IGNORED_SEGMENTS = ["node_modules", ".git", "dist", ".vite", ".turbo"];
 export interface Runtime {
   readFile(workspacePath: string): Promise<string>;
   writeFile(workspacePath: string, content: string): Promise<void>;
+  writeFileIfMatch(workspacePath: string, content: string, expected: FileVersion): Promise<WriteIfMatchResult>;
   listDir(workspacePath: string): Promise<string[]>;
   exec(
     argv: string[],
@@ -30,8 +32,20 @@ export class LocalRuntime implements Runtime {
     private readonly sessionId?: string,
   ) {}
 
+  private readonly compareAndWrite: WriteFileIfMatch = compareAndWrite({
+    readIfExists: async (workspacePath) => {
+      const file = Bun.file(this.resolve(workspacePath));
+      return (await file.exists()) ? file.text() : undefined;
+    },
+    replace: (workspacePath, content) => this.writeFile(workspacePath, content),
+  });
+
   private resolve(workspacePath: string): string {
     return safeResolve(this.projectId, workspacePath, this.sessionId);
+  }
+
+  writeFileIfMatch(workspacePath: string, content: string, expected: FileVersion): Promise<WriteIfMatchResult> {
+    return this.compareAndWrite(workspacePath, content, expected);
   }
 
   async readFile(workspacePath: string): Promise<string> {

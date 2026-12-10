@@ -184,3 +184,4 @@ export {
   topUpKey,
 } from "./credit-wallet";
 export type { SessionTotals, CallCharge, CallChargeResult, GrantInput, GrantKind, GrantResult, HoldState, LedgerBalance, TopUpInput, TopUpResult, UsdParseResult } from "./credit-wallet";
+export { MUTATION_JOURNAL_TTL_DAYS, beginMutation, pendingMutations, purgeExpiredMutations, settleMutation } from "./tool-mutation";

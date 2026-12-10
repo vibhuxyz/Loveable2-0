@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import type { Runtime } from "@repo/agent-core";
+import { compareAndWrite, type Runtime } from "@repo/agent-core";
 import { APP_CONFIG_PATH } from "@repo/modules";
 import { execBash } from "../src/shell";
 import { appConfigSource, moduleProjectFiles } from "./memory-runtime";
@@ -23,6 +23,7 @@ function shellRuntime(initial: Record<string, string>): { runtime: Runtime; file
       return content;
     },
     writeFile: async (path, content) => void files.set(path, content),
+    writeFileIfMatch: compareAndWrite({ readIfExists: async (path) => files.get(path), replace: async (path, content) => void files.set(path, content) }),
     listDir: async () => [],
     exec: async (argv) => {
       const [binary, first = "", second = ""] = argv;
