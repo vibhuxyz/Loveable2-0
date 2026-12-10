@@ -3,3 +3,4 @@ export { parseTscErrors, parseLintErrors } from "./parser";
 export { runInstall, INSTALL_TIMEOUT_MS } from "./install";
 export { runBuild, runLint, runTsc } from "./checks";
 export { verifyWorkspace } from "./runner";
+export { findShadowedRouteRoots } from "./route-roots";

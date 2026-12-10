@@ -2,6 +2,7 @@ import { truncate, type Runtime } from "@repo/agent-core";
 import { ALLOWED_PACKAGES } from "@repo/contracts";
 import { z } from "zod";
 import { withLockedFilesGuard } from "./module-project";
+import { withRouteRootGuard } from "./route-root-guard";
 import { wrapUntrusted } from "./untrusted";
 
 export const bashArgs = z.object({
@@ -41,7 +42,9 @@ export async function execBash(
   runtime: Runtime,
 ): Promise<string> {
   const argv = guardBashArgv(args.argv);
-  const result = await withLockedFilesGuard(runtime, argv, () => runtime.exec(argv, { timeoutMs: args.timeoutMs }));
+  const result = await withRouteRootGuard(runtime, () =>
+    withLockedFilesGuard(runtime, argv, () => runtime.exec(argv, { timeoutMs: args.timeoutMs })),
+  );
 
   const body = [
     `$ ${args.argv.join(" ")}`,

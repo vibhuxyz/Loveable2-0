@@ -164,6 +164,7 @@ export {
   type MergedCommit,
 } from "./turn-merge";
 export { recordDeployAudit, type DeployAuditEntry } from "./deploy-audit";
+export { importLegacyHandoff, latestProjectHandoff, saveAgentHandoff, type AgentHandoff, type LegacyHandoff, type StoredHandoff } from "./project-handoff";
 export {
   MAX_GRANT_CREDITS,
   applyGrant,

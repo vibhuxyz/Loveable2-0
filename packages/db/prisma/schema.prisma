@@ -74,6 +74,7 @@ model Project {
   integrationRequests      IntegrationRequest[]
   turnRecords              TurnRecord[]
   deployAudits             DeployAudit[]
+  handoffs                 ProjectHandoff[]
   // Deleting a project cleans up its sessions/messages/secrets too — there's
   // no route that deletes a session or secret on its own in V1.
   createdAt                DateTime                        @default(now())
@@ -547,6 +548,21 @@ model TurnRecord {
   @@index([projectId, verdict, mergedAt], map: "idx_turn_record__project_id_verdict_merged_at")
   @@index([mergeSha], map: "idx_turn_record__merge_sha")
   @@index([commitSha], map: "idx_turn_record__commit_sha")
+}
+
+model ProjectHandoff {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  projectId String   @map("project_id") @db.VarChar(30)
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  sessionId String?  @map("session_id") @db.VarChar(30)
+  jobId     String?  @unique(map: "uq_project_handoffs__job_id") @map("job_id") @db.VarChar(30)
+  source    String
+  verdict   String
+  content   String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([projectId, createdAt], map: "idx_project_handoffs__project_id_created_at")
+  @@map("project_handoffs")
 }
 
 model DeployAudit {

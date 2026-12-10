@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { HANDOFF_DISPLAY_PATH, MAX_SUMMARY_CHARS } from "./constants";
+import { MAX_SUMMARY_CHARS } from "./constants";
 
 const JSON_FENCE = /^```(?:json)?[ \t]*\r?\n([\s\S]*?)\r?\n```[ \t]*$/;
 const MAX_BULLETS = 6;
@@ -46,8 +46,8 @@ export function parseHandoffSummary(text: string): HandoffSummary | undefined {
   return { title, bullets, ...(note ? { note } : {}) };
 }
 
-export function handoffMessage(wrote: boolean, summary: HandoffSummary | undefined): string {
-  const line = wrote ? `Created ${HANDOFF_DISPLAY_PATH}` : "Handoff Agent did not write the memory file.";
+export function handoffMessage(saved: boolean, summary: HandoffSummary | undefined): string {
+  const line = saved ? "Saved the project handoff notes." : "Handoff Agent did not save handoff notes.";
   if (!summary) return line;
   const bullets = summary.bullets.map((bullet) => `- ${bullet}`);
   return [line, "", summary.title, ...bullets, ...(summary.note ? [summary.note] : [])].join("\n");

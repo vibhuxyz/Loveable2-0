@@ -9,18 +9,23 @@ import {
   type Runtime,
   type Tool,
 } from "@repo/agent-core";
-import type { EffortLevel, PlanId, VerificationResult } from "@repo/contracts";
+import type { EffortLevel, PlanId, StoredVerdictKind, VerificationResult } from "@repo/contracts";
+import { saveAgentHandoff } from "@repo/db";
 import { createLogger } from "@repo/logger";
 import { worktreeChangeScope } from "../browser-scope";
 import { publishStatus, type PersistFields } from "../persist";
 import { DELEGATED_STATUS, FINISHED_STATUS, HANDOFF_DEADLINE_MS, HANDOFF_MAX_COST_USD, HANDOFF_MAX_ITERATIONS, HANDOFF_MAX_TOKENS } from "./constants";
 import { lastCommitLine } from "./last-commit";
-import { createMemoryTool } from "./memory-tool";
 import { handoffPrompt } from "./prompt";
+import { createSaveHandoffTool } from "./save-handoff-tool";
 import { handoffMessage, parseHandoffSummary } from "./summary";
 
 export interface HandoffInput {
+  readonly projectId: string;
   readonly sessionId: string;
+  readonly jobId: string;
+  readonly verdict: StoredVerdictKind;
+  readonly openItems: readonly string[];
   readonly sessionModel: string;
   readonly plan?: PlanId;
   readonly effort?: EffortLevel;
@@ -34,6 +39,7 @@ export interface HandoffInput {
   readonly signal: AbortSignal;
   readonly persist: (fields: PersistFields) => Promise<unknown>;
   readonly publish?: (detail: string) => void;
+  readonly save?: (content: string) => Promise<void>;
 }
 
 const log = createLogger("handoff-agent");
@@ -95,22 +101,26 @@ export async function runHandoffAgent(input: HandoffInput): Promise<void> {
   const publish = input.publish ?? ((detail: string) => publishStatus(input.sessionId, "RUNNING", detail));
   publish(DELEGATED_STATUS);
   const context = await contextFor(input);
-  const memory = createMemoryTool(input.runtime);
+  const save = input.save ?? ((content: string) => saveAgentHandoff({ projectId: input.projectId, sessionId: input.sessionId, jobId: input.jobId, verdict: input.verdict, content }));
+  const handoff = createSaveHandoffTool(save);
   const text = await askHandoff(input, handoffPrompt({
     memory: input.memory,
     verifyResults: input.verifyResults,
+    verdict: input.verdict,
+    openItems: input.openItems,
     testingNotes: input.testingNotes,
     commit: context.commit,
     changedPaths: context.changedPaths,
-  }), memory.tool);
+  }), handoff.tool);
   publish(FINISHED_STATUS);
   if (input.signal.aborted) return;
   const summary = text === undefined ? undefined : parseHandoffSummary(text);
   await input.persist({
     role: "assistant",
     type: "text",
-    content: handoffMessage(memory.wrote(), summary),
+    content: handoffMessage(handoff.saved(), summary),
     data: {
+      transcriptOnly: true,
       handoff: true,
       delegation: "Handoff Agent",
       ...(summary ? { summaryTitle: summary.title, summaryBullets: [...summary.bullets], ...(summary.note ? { summaryNote: summary.note } : {}) } : {}),

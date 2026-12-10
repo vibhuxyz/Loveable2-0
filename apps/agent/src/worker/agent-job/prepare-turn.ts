@@ -1,10 +1,11 @@
 import { buildSystemPrompt, formatProjectMemory, type Message as CoreMessage } from "@repo/agent-core";
 import { applyTheme, chosenThemeFromRows } from "@repo/blueprint";
-import { loadProjectMemoryRows } from "@repo/db";
+import { importLegacyHandoff, loadProjectMemoryRows } from "@repo/db";
 import { createLogger } from "@repo/logger";
 import { SandboxRuntime, type Sandbox } from "@repo/sandbox";
 import { restoreWorkspace } from "../../recovery";
 import { withSelectionApplied } from "../apply-selection";
+import { migrateLegacyHandoff } from "../handoff-agent";
 import { historyMessages } from "../history";
 import { HostMirrorRuntime } from "../host-mirror-runtime";
 import { keepPlatformEnvOutOfWorkspace } from "../keep-platform-env-out";
@@ -28,6 +29,8 @@ export async function prepareTurn(context: JobContext, sandbox: Sandbox): Promis
   }
   const runtime = new HostMirrorRuntime(new SandboxRuntime(sandbox), job.projectId, worktreeSessionId);
   await keepPlatformEnvOutOfWorkspace({ projectId: job.projectId, worktreeSessionId });
+  const legacy = await migrateLegacyHandoff(runtime, { projectId: job.projectId, sessionId: session.id, importHandoff: importLegacyHandoff });
+  if (legacy.imported.length > 0 || legacy.skipped.length > 0) log.info("moved legacy handoff files out of the workspace", { sessionId: session.id, ...legacy });
   const chosenTheme = chosenThemeFromRows(priorRows);
   if (chosenTheme) {
     const themed = await applyTheme(runtime, chosenTheme);

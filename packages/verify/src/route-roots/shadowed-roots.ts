@@ -15,6 +15,6 @@ export function shadowedRouteError(shadowing: readonly string[], source: readonl
   const inner = [...source].sort().map((dir) => `src/${dir}`).join(" and ");
   return {
     file: shadowing[0] ?? "app",
-    message: `The project root has ${top} next to ${inner}. Next.js routes from the root folder and ignores ${inner}, so every page returns 404. Move any files out of the root ${top} (notes belong in memory/) and delete it.`,
+    message: `The project root has ${top} next to ${inner}. Next.js routes from the root folder and ignores ${inner}, so every page returns 404. Move any source files from the root ${top} into src/ and delete the root folder.`,
   };
 }

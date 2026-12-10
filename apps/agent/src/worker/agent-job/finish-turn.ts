@@ -4,6 +4,7 @@ import { assertFenceCurrent, markTurnCommitted, markTurnCompleted, prisma, Stale
 import { createLogger } from "@repo/logger";
 import type { Sandbox } from "@repo/sandbox";
 import { treeOf } from "@repo/tools";
+import { findShadowedRouteRoots } from "@repo/verify";
 import { checkpointSession } from "../checkpoint";
 import { recordTurnCommit } from "../record-turn-commit";
 import { worktreeHeadSha } from "../replay-turn";
@@ -35,6 +36,12 @@ async function reportStoppedTurn(env: TurnEnv, stopReason: string): Promise<stri
   return notice.stopReason;
 }
 
+function guardedVerdict(verdict: TurnVerdict, worktreeDir: string): TurnVerdict {
+  if (verdict.kind !== "verified" && verdict.kind !== "unchecked") return verdict;
+  const shadowed = findShadowedRouteRoots(worktreeDir);
+  return shadowed ? { kind: "blocked", reason: "route-root-shadowed", detail: shadowed.message } : verdict;
+}
+
 function turnVerdict(input: FinishInput): TurnVerdict {
   if (!input.outcome.verificationPassed && input.outcome.verifyResults.length === 0) {
     return { kind: "blocked", reason: "cancelled", detail: "the turn stopped before verification ran" };
@@ -51,7 +58,7 @@ async function commitTurn(env: TurnEnv, input: FinishInput, stopReason: string, 
   await assertFenceCurrent(fence);
   const turnCommit = await recordTurnCommit({ sessionId: session.id, worktreeDir, prompt });
   log.info("turn commit", { sessionId: session.id, ...turnCommit });
-  const verdict = turnVerdict(input);
+  const verdict = guardedVerdict(turnVerdict(input), worktreeDir);
   const candidateSha = await worktreeHeadSha(worktreeDir);
   const candidateTree = candidateSha ? await treeOf(worktreeDir, candidateSha) : null;
   await markTurnCommitted(fence, {

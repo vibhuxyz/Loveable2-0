@@ -1,5 +1,5 @@
 import type { Message as CoreMessage } from "@repo/agent-core";
-import { canMerge, type VerificationResult } from "@repo/contracts";
+import { canMerge, storedVerdictKind, type VerificationResult } from "@repo/contracts";
 import { runHandoffAgent } from "../handoff-agent";
 import { reviewAfterVerification, type ReviewOutcome } from "../testing-agent";
 import { decideVerdict } from "../turn-verdict";
@@ -31,9 +31,14 @@ export async function reviewAndHandoff(env: TurnEnv, input: ReviewInput): Promis
     messages: input.messages,
     jobId: job.id,
   });
-  if (!canMerge(decideVerdict({ compilePassed: true, compileReasons: [], review }))) return review;
+  const verdict = decideVerdict({ compilePassed: true, compileReasons: [], review });
+  if (!canMerge(verdict)) return review;
   await runHandoffAgent({
+    projectId: job.projectId,
     sessionId: session.id,
+    jobId: job.id,
+    verdict: storedVerdictKind(verdict),
+    openItems: review.remaining,
     sessionModel: requestedModel,
     plan,
     effort,

@@ -2877,7 +2877,7 @@ cache breakpoint waits until a provider API accepts one and the saving is measur
 
 ---
 
-## Decision 87: A verified turn can write one user handoff file ✅ ACTIVE _(2026-10-29, amends D80)_
+## Decision 87: A verified turn can write one user handoff file ⛔ SUPERSEDED by D95 _(2026-10-29, amends D80)_
 
 **Decision:** after the testing review passes, the worker calls a handoff agent
 (`apps/agent/src/worker/handoff-agent/`). It does not see the coding transcript and it cannot
@@ -3121,6 +3121,20 @@ needs its own approval before it starts. Phase 7 needed a funded model key; it w
 **Why.** Fewer calls and fewer questions, and the choice of what to ask is deterministic and testable. Defaults are shown instead of hidden.
 
 **Trade-offs.** The analysis output is longer for new apps (own byte cap and timeout). `SIMPLE_COMPLEXITY_MAX` and the timeout come from eval numbers in `docs/PERF_BASELINE.md`. The decision schema lives in `@repo/contracts` because `decision-engine` does not depend on `planner`.
+
+## Decision 95: Handoff notes live in the database, and nothing may create a root route folder ✅ ACTIVE _(2026-12-10, supersedes D87; user-approved harness plan, Phase 2)_
+
+**Context.** D87 let the handoff agent write `app/memory/PRD.md`, later `memory/PRD.md`. In projects that route from `src/app`, a root `app/` makes Next.js ignore `src/app`, so every page returned 404. The notes also claimed features were built when only the project memory asked for them.
+
+**Decision.**
+- Handoff notes are rows in `project_handoffs` (one per job, `source` agent or legacy-file, the turn verdict). The handoff agent's only tool is `save_handoff`; it cannot touch the workspace.
+- `prepare-turn` imports any `memory/PRD.md` or `app/memory/PRD.md` into that table, deletes the files, and removes `app/memory`, `memory` and `app/` only when they are empty.
+- The prompt gets the measured verdict and open problems, and must use the sections Built and verified / Built, not verified / Requested, not built / Open problems / How to continue. The chat summary is `transcriptOnly`.
+- `write_file`, `edit_file` and `eject` refuse a path under root `app/` or `pages/` when `src/app` or `src/pages` exists. A `bash` call that creates such a folder has it removed and fails. Before merge, a shadowed route root makes the verdict `blocked: route-root-shadowed`.
+
+**Why.** Notes about the app should never be able to break the app, and the user should not read model claims as verified facts.
+
+**Trade-offs.** The notes are no longer visible in the file tree; the UI reads them from the database. A root `app/` that holds real source is not deleted automatically; the build guard reports it and the merge is blocked until it is moved.
 
 ---
 

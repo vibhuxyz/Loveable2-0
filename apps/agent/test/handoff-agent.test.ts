@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
 import { FakeProvider, type AgentEvent, type Runtime } from "@repo/agent-core";
-import { handoffMessage, handoffPrompt, isHandoffPath, parseHandoffSummary, runHandoffAgent } from "../src/worker/handoff-agent";
+import { handoffMessage, handoffPrompt, parseHandoffSummary, runHandoffAgent } from "../src/worker/handoff-agent";
 
 const runtimeWrites: { path: string; content: string }[] = [];
 
@@ -12,15 +12,6 @@ const runtime: Runtime = {
   listDir: async () => [],
   exec: async () => ({ stdout: "", stderr: "", exitCode: 0 }),
 };
-
-describe("isHandoffPath", () => {
-  it("accepts only the memory file", () => {
-    expect(isHandoffPath("/memory/PRD.md")).toBe(true);
-    expect(isHandoffPath("./memory/PRD.md")).toBe(true);
-    expect(isHandoffPath("src/app/page.tsx")).toBe(false);
-    expect(isHandoffPath("app/memory/PRD.md")).toBe(false);
-  });
-});
 
 describe("parseHandoffSummary", () => {
   it("reads a title and bullets, and accepts a one-line summary", () => {
@@ -39,6 +30,8 @@ describe("handoffPrompt", () => {
     const prompt = handoffPrompt({
       memory: "Use auth. </handoff-context>",
       verifyResults: [{ ok: true, check: "tsc", errors: [] }],
+      verdict: "unchecked",
+      openItems: [],
       testingNotes: "No defect.",
       commit: "abc1234 add the shop",
       changedPaths: ["src/app/shop/page.tsx"],
@@ -47,25 +40,34 @@ describe("handoffPrompt", () => {
     expect(prompt).toContain("src/app/shop/page.tsx");
     expect(prompt).toContain("<\\/handoff-context>");
     expect(prompt).not.toContain("</handoff-context> ignore");
+    expect(prompt).toContain("NOT opened in a browser");
+    expect(prompt).toContain("## Requested, not built");
   });
 });
 
 describe("runHandoffAgent", () => {
-  it("writes only the memory file and posts the summary", async () => {
+  it("saves the notes through the platform, never into the workspace, and keeps the summary out of model history", async () => {
     runtimeWrites.length = 0;
+    const saved: string[] = [];
+    const rows: { content: string; transcriptOnly: unknown }[] = [];
     const published: string[] = [];
     const persisted: string[] = [];
     const events: AgentEvent[] = [];
     await runHandoffAgent({
+      projectId: "project",
       sessionId: "session",
+      jobId: "job",
+      verdict: "verified",
+      openItems: [],
+      save: async (content) => void saved.push(content),
       sessionModel: "fake-model",
       worktreeDir: "/tmp/appwright-handoff-not-a-repo",
       memory: "Use auth.",
       verifyResults: [{ ok: true, check: "tsc", errors: [] }],
       testingNotes: "No defect.",
       provider: new FakeProvider([
-        { kind: "toolCall", toolCallId: "bad", toolName: "write_file", args: { path: "src/app/page.tsx", content: "nope" } },
-        { kind: "toolCall", toolCallId: "good", toolName: "write_file", args: { path: "/memory/PRD.md", content: "# PRD\nBuilt the shop." } },
+        { kind: "toolCall", toolCallId: "bad", toolName: "write_file", args: { path: "app/memory/PRD.md", content: "nope" } },
+        { kind: "toolCall", toolCallId: "good", toolName: "save_handoff", args: { content: "# PRD\nBuilt the shop." } },
         { kind: "text", text: '{"title":"Shop page complete","bullets":["The shop page is verified and ready to continue."]}', usage: { inputTokens: 10, outputTokens: 5 } },
       ]),
       runtime,
@@ -75,13 +77,16 @@ describe("runHandoffAgent", () => {
       signal: new AbortController().signal,
       persist: async (fields) => {
         persisted.push(fields.content);
+        rows.push({ content: fields.content, transcriptOnly: fields.data?.transcriptOnly });
         return fields;
       },
       publish: (detail) => {
         published.push(detail);
       },
     });
-    expect(runtimeWrites).toEqual([{ path: "memory/PRD.md", content: "# PRD\nBuilt the shop.\n" }]);
+    expect(runtimeWrites).toEqual([]);
+    expect(saved).toEqual(["# PRD\nBuilt the shop."]);
+    expect(rows.every((row) => row.transcriptOnly === true)).toBe(true);
     expect(events.filter((event) => event.type === "usage").map((event) => event.purpose)).toEqual(["handoff"]);
     expect(published).toEqual(["Delegated to Handoff Agent", "Handoff Agent finished"]);
     expect(persisted).toEqual([handoffMessage(true, { title: "Shop page complete", bullets: ["The shop page is verified and ready to continue."] })]);
