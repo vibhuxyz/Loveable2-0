@@ -1,4 +1,5 @@
-import type { CheckResult } from "./checks";
+import type { CheckResult, EvaluationOutcome } from "./checks";
+import type { RunMetrics } from "./metrics";
 import type { BuildOutcome } from "./progress";
 
 export interface AppRunResult {
@@ -11,5 +12,6 @@ export interface AppRunResult {
   readonly isBuilt: boolean;
   readonly appUrl: string | undefined;
   readonly checks: readonly CheckResult[];
-  readonly isWorking: boolean;
+  readonly outcome: EvaluationOutcome;
+  readonly metrics: RunMetrics;
 }

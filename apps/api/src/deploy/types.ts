@@ -12,7 +12,15 @@ export interface DeployFacts {
   readonly lastVerifiedSha: string | null;
 }
 
-export type DeployErrorCode = "NOT_VERIFIED" | "UNCHECKED_NEEDS_ACKNOWLEDGEMENT" | "NO_VERIFIED_REVISION" | "NO_COMMITS" | "DEPLOY_TOO_LARGE" | "DEPLOY_SOURCE_UNREADABLE";
+export type DeployErrorCode =
+  | "NOT_VERIFIED"
+  | "UNCHECKED_NEEDS_ACKNOWLEDGEMENT"
+  | "NO_VERIFIED_REVISION"
+  | "NO_COMMITS"
+  | "DEPLOY_TOO_LARGE"
+  | "DEPLOY_SOURCE_UNREADABLE"
+  | "VERIFICATION_RECORD_MISMATCH"
+  | "UNRESOLVED_WORKSPACE_CONFLICT";
 
 export type DeployDecision =
   | { readonly kind: "deploy"; readonly sha: string; readonly audit?: { readonly verdict: "unchecked" | "unknown"; readonly reason: string } }

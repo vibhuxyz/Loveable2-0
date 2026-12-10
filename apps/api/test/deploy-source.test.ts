@@ -10,9 +10,12 @@ async function git(dir: string, ...args: string[]): Promise<string> {
   return (await $`git -C ${dir} ${args}`.quiet().text()).trim();
 }
 
+const IDENTITY_HASHES = { lockfileSha256: "none", buildIdSha256: "build", runtimeConfigSha256: "config" } as const;
+
 describe("resolveDeploySource", () => {
   let userId = "";
   let projectId = "";
+  let sessionId = "";
   let repoDir = "";
   let verifiedSha = "";
   let failedHead = "";
@@ -23,13 +26,14 @@ describe("resolveDeploySource", () => {
     const project = await prisma.project.create({ data: { name: "Deploy gate", workspacePath: "/tmp/deploy-gate", userId } });
     projectId = project.id;
     const session = await prisma.session.create({ data: { projectId } });
+    sessionId = session.id;
     repoDir = projectRepoPath(projectId);
     await $`mkdir -p ${repoDir}`.quiet();
     await writeFile(path.join(repoDir, "README.md"), "verified\n");
     await initProjectGit(repoDir);
     verifiedSha = await git(repoDir, "rev-parse", "HEAD");
     const verifiedJob = await prisma.job.create({ data: { sessionId: session.id, projectId } });
-    await prisma.turnRecord.create({ data: { jobId: verifiedJob.id, sessionId: session.id, projectId, verdict: "verified", mergeSha: verifiedSha, mergedAt: new Date("2026-12-01T00:00:00Z") } });
+    await prisma.turnRecord.create({ data: { jobId: verifiedJob.id, sessionId: session.id, projectId, verdict: "verified", mergeSha: verifiedSha, mergedAt: new Date("2026-12-01T00:00:00Z"), verifiedIdentity: { treeHash: await git(repoDir, "rev-parse", "HEAD^{tree}"), ...IDENTITY_HASHES } } });
     await git(repoDir, "checkout", "-q", "-b", "agent/failed");
     await writeFile(path.join(repoDir, "broken.ts"), "export const broken = true;\n");
     await git(repoDir, "add", "-A");
@@ -72,6 +76,56 @@ describe("resolveDeploySource", () => {
     expect(source.files.map((file) => file.file)).toEqual(["README.md"]);
     expect(Buffer.from(source.files[0]?.data ?? "", "base64").toString()).toBe("verified\n");
     expect(failedHead).not.toBe(verifiedSha);
+    expect(source.identity?.treeHash).toBe(await git(repoDir, "rev-parse", `${verifiedSha}^{tree}`));
+  });
+
+  async function newerVerifiedCommit(file: string, verifiedIdentity: Record<string, string> | undefined): Promise<{ sha: string; jobId: string }> {
+    await writeFile(path.join(repoDir, file), `${file}\n`);
+    await git(repoDir, "add", "-A");
+    await git(repoDir, "commit", "-q", "-m", `merge ${file}`);
+    const sha = await git(repoDir, "rev-parse", "HEAD");
+    const job = await prisma.job.create({ data: { sessionId, projectId } });
+    await prisma.turnRecord.create({ data: { jobId: job.id, sessionId, projectId, verdict: "verified", mergeSha: sha, mergedAt: new Date(), ...(verifiedIdentity ? { verifiedIdentity } : {}) } });
+    return { sha, jobId: job.id };
+  }
+
+  async function forget(jobId: string): Promise<void> {
+    await prisma.turnRecord.delete({ where: { jobId } });
+    await git(repoDir, "reset", "-q", "--hard", verifiedSha);
+  }
+
+  const lastVerified = () => resolveDeploySource({ projectId, userId, body: { target: "last-verified", acknowledgeUnchecked: false } });
+  const head = () => resolveDeploySource({ projectId, userId, body: { target: "head", acknowledgeUnchecked: false } });
+
+  it("refuses a verified record with no identity or a different tree, for head and last-verified, without falling back", async () => {
+    const { sha, jobId } = await newerVerifiedCommit("unbound.md", undefined);
+    for (const source of [await lastVerified(), await head()]) {
+      expect(source).toMatchObject({ ok: false, status: 422, code: "VERIFICATION_RECORD_MISMATCH", lastVerifiedSha: sha });
+      expect(source.ok ? "" : source.message).toContain("missing-identity");
+    }
+    await prisma.turnRecord.update({ where: { jobId }, data: { verifiedIdentity: { treeHash: await git(repoDir, "rev-parse", `${verifiedSha}^{tree}`), ...IDENTITY_HASHES } } });
+    const mismatched = await lastVerified();
+    expect(mismatched).toMatchObject({ ok: false, code: "VERIFICATION_RECORD_MISMATCH" });
+    expect(mismatched.ok ? "" : mismatched.message).toContain("tree-mismatch");
+    await forget(jobId);
+  });
+
+  it("refuses a verified record whose commit was reset off main", async () => {
+    const { sha, jobId } = await newerVerifiedCommit("reset.md", undefined);
+    await prisma.turnRecord.update({ where: { jobId }, data: { verifiedIdentity: { treeHash: await git(repoDir, "rev-parse", `${sha}^{tree}`), ...IDENTITY_HASHES } } });
+    expect(await head()).toMatchObject({ ok: true, sha });
+    await git(repoDir, "reset", "-q", "--hard", verifiedSha);
+    const offMain = await lastVerified();
+    expect(offMain).toMatchObject({ ok: false, code: "VERIFICATION_RECORD_MISMATCH" });
+    expect(offMain.ok ? "" : offMain.message).toContain("not-on-main");
+    await forget(jobId);
+  });
+
+  it("refuses every deploy while a session has an unresolved journal conflict", async () => {
+    const conflict = await prisma.toolMutation.create({ data: { mutationKey: `deploy-${sessionId}`, sessionId, path: "src/a.ts", preVersion: "pre", postSha256: "post", status: "conflicted" } });
+    expect(await lastVerified()).toMatchObject({ ok: false, status: 422, code: "UNRESOLVED_WORKSPACE_CONFLICT" });
+    await prisma.toolMutation.delete({ where: { id: conflict.id } });
+    expect(await lastVerified()).toMatchObject({ ok: true, sha: verifiedSha });
   });
 
   it("records an audit row when the owner acknowledges an unknown head", async () => {

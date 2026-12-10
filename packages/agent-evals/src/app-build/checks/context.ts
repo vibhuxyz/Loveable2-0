@@ -1,3 +1,4 @@
+import type { CheckSuite } from "../specs";
 import type { HttpSession } from "./support";
 
 export interface CheckContext {
@@ -6,6 +7,7 @@ export interface CheckContext {
   readonly projectEnv: Readonly<Record<string, string>>;
   readonly runLabel: string;
   readonly isImageUploadExpected: boolean;
+  readonly suite: CheckSuite;
 }
 
 export interface Credentials {

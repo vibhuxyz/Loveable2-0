@@ -9,5 +9,6 @@ export interface SupervisorConfig {
 export interface SupervisorInstance {
   port: number;
   baseUrl: string;
+  sweptTemps: readonly string[];
   stop: () => Promise<void>;
 }

@@ -11,15 +11,18 @@ import { resolveDeploySource } from "../../src/deploy";
 import { vercelRouter } from "../../src/routes/vercel";
 import { initProjectGit, projectRepoPath, workspacePath } from "../../src/workspace/manager";
 import { send } from "../tenancy/public-harness";
+import { CLEANUP_TIMEOUT_MS, SETUP_TIMEOUT_MS, SHORT_TIMEOUT_MS, runCleanup } from "./support/lifecycle";
 
-type StoredVerdict = "failed" | "blocked" | "unchecked";
+type StoredVerdict = "failed" | "blocked" | "unchecked" | "verified";
+
+const STALE_IDENTITY = { treeHash: "0000000000000000000000000000000000000000", lockfileSha256: "none", buildIdSha256: "build", runtimeConfigSha256: "config" } as const;
 
 async function git(dir: string, ...args: string[]): Promise<string> {
   return (await $`git -C ${dir} ${args}`.quiet().text()).trim();
 }
 
-describe("harness: deploy gate over HTTP (dev Postgres, real git)", () => {
-  let server: Server;
+describe("harness: deploy gate over HTTP (test Postgres, real git)", () => {
+  let server: Server | undefined;
   let baseUrl = "";
   let ownerId = "";
   let strangerId = "";
@@ -37,7 +40,7 @@ describe("harness: deploy gate over HTTP (dev Postgres, real git)", () => {
     await git(repoDir, "commit", "-q", "-m", `merge ${verdict} candidate`);
     const mergeSha = await git(repoDir, "rev-parse", "HEAD");
     const job = await prisma.job.create({ data: { sessionId: session.id, projectId: project.id } });
-    await prisma.turnRecord.create({ data: { jobId: job.id, sessionId: session.id, projectId: project.id, verdict, mergeSha, mergedAt: new Date("2026-12-10T00:00:00Z") } });
+    await prisma.turnRecord.create({ data: { jobId: job.id, sessionId: session.id, projectId: project.id, verdict, mergeSha, mergedAt: new Date("2026-12-10T00:00:00Z"), ...(verdict === "verified" ? { verifiedIdentity: STALE_IDENTITY } : {}) } });
     return project.id;
   }
 
@@ -54,14 +57,14 @@ describe("harness: deploy gate over HTTP (dev Postgres, real git)", () => {
     ownerId = (await prisma.user.create({ data: { email: `deploy-owner-${Date.now()}@example.com`, hashPassword: "x" } })).id;
     strangerId = (await prisma.user.create({ data: { email: `deploy-stranger-${Date.now()}@example.com`, hashPassword: "x" } })).id;
     await prisma.vercelConnection.create({ data: { userId: ownerId, encryptedToken: encryptSecret("not-a-real-token") } });
-    for (const verdict of ["failed", "blocked", "unchecked"] as const) projects.set(verdict, await projectWithHead(verdict));
-  });
+    for (const verdict of ["failed", "blocked", "unchecked", "verified"] as const) projects.set(verdict, await projectWithHead(verdict));
+  }, SETUP_TIMEOUT_MS);
 
-  afterAll(async () => {
-    server.close();
-    await Promise.all([...projects.values()].map((projectId) => rm(workspacePath(projectId), { recursive: true, force: true })));
-    await prisma.user.deleteMany({ where: { id: { in: [ownerId, strangerId] } } });
-  });
+  afterAll(() => runCleanup([
+    ["stop the http server", () => new Promise<void>((resolve, reject) => (server ? server.close((error) => (error ? reject(error) : resolve())) : resolve()))],
+    ["remove project workspaces", () => Promise.all([...projects.values()].map((projectId) => rm(workspacePath(projectId), { recursive: true, force: true })))],
+    ["delete fixture users", () => prisma.user.deleteMany({ where: { id: { in: [ownerId, strangerId].filter((id) => id.length > 0) } } })],
+  ]), CLEANUP_TIMEOUT_MS);
 
   it("14. failed and blocked heads answer 422 NOT_VERIFIED with and without acknowledgement; unchecked needs an audited acknowledgement", async () => {
     for (const verdict of ["failed", "blocked"] as const) {
@@ -80,5 +83,16 @@ describe("harness: deploy gate over HTTP (dev Postgres, real git)", () => {
     expect(acknowledged.ok).toBe(true);
     const audits = await prisma.deployAudit.findMany({ where: { projectId: uncheckedId } });
     expect(audits.map((audit) => [audit.userId, audit.verdict])).toEqual([[ownerId, "unchecked"]]);
-  });
+  }, SHORT_TIMEOUT_MS);
+
+  it("14b. a verified record whose identity no longer matches the commit answers 422 VERIFICATION_RECORD_MISMATCH for head and last-verified", async () => {
+    const projectId = projects.get("verified") ?? "";
+    for (const target of ["head", "last-verified"] as const) {
+      const response = await deploy(projectId, ownerId, { target, acknowledgeUnchecked: true });
+      const error = JSON.parse(response.body).error;
+      expect([response.status, error?.code]).toEqual([422, "VERIFICATION_RECORD_MISMATCH"]);
+      expect(error?.message).toContain("tree-mismatch");
+    }
+    expect(await prisma.deployAudit.count({ where: { projectId } })).toBe(0);
+  }, SHORT_TIMEOUT_MS);
 });

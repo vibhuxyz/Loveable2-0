@@ -20,6 +20,7 @@ import {
   GitCommitRequestSchema,
   GitPushRequestSchema,
 } from "../contract/schemas";
+import { sweepOrphanTemps } from "./atomic-replace";
 import { FenceViolationError } from "./fence";
 import {
   handleExec,
@@ -58,6 +59,7 @@ function sendError(res: ServerResponse, status: number, code: string, message: s
 
 export async function startSupervisor(config: SupervisorConfig): Promise<SupervisorInstance> {
   const startTime = Date.now();
+  const sweptTemps = await sweepOrphanTemps(config.sandboxRoot, new Date(startTime));
   const leaseDuration = config.leaseDurationMs ?? DEFAULT_LEASE_DURATION_MS;
   const packageProxy = config.packageAllowlist
     ? await startPackageProxy({ allowedPackages: config.packageAllowlist, upstreamUrl: config.upstreamRegistryUrl })
@@ -153,6 +155,7 @@ export async function startSupervisor(config: SupervisorConfig): Promise<Supervi
   return {
     port: actualPort,
     baseUrl,
+    sweptTemps,
     stop: async () => {
       await packageProxy?.stop();
       await new Promise<void>((resolveStop) => server.close(() => resolveStop()));

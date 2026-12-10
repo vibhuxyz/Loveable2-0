@@ -22,6 +22,10 @@ export class TimedMutex {
     }
   }
 
+  heldKeys(): string[] {
+    return [...this.tails.keys()].sort();
+  }
+
   private async waitFor(previous: Promise<void>, timeoutMs: number): Promise<void> {
     let timer: ReturnType<typeof setTimeout> | undefined;
     const expired = new Promise<never>((_, reject) => {

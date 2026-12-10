@@ -1,8 +1,8 @@
-import { createHash, randomUUID } from "node:crypto";
+import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
-import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
-import { dirname } from "node:path";
+import { readFile } from "node:fs/promises";
 import type { FileWriteIfMatchRequest, FileWriteIfMatchResponse } from "../contract/types";
+import { replaceAtomically } from "./atomic-replace";
 import { resolveSafePath } from "./fence";
 
 type FileVersion = FileWriteIfMatchRequest["expected"];
@@ -34,18 +34,6 @@ async function currentVersion(path: string): Promise<FileVersion> {
 function matches(current: FileVersion, expected: FileVersion): boolean {
   if (current.kind === "absent" || expected.kind === "absent") return current.kind === expected.kind;
   return current.sha256 === expected.sha256;
-}
-
-async function replaceAtomically(path: string, content: string): Promise<void> {
-  await mkdir(dirname(path), { recursive: true });
-  const temporary = `${path}.${randomUUID()}.tmp`;
-  try {
-    await writeFile(temporary, content, "utf8");
-    await rename(temporary, path);
-  } catch (error) {
-    await rm(temporary, { force: true });
-    throw error;
-  }
 }
 
 export function handleFileWriteIfMatch(sandboxRoot: string, req: FileWriteIfMatchRequest): Promise<FileWriteIfMatchResponse> {

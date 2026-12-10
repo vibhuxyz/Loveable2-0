@@ -33,3 +33,7 @@ export function withWorkspace<T>(worktreeDir: string, work: () => Promise<T>, ti
 export function withMergeThenWorkspace<T>(keys: { repoDir: string; worktreeDir: string }, work: () => Promise<T>): Promise<T> {
   return withMerge(keys.repoDir, () => withWorkspace(keys.worktreeDir, work));
 }
+
+export function heldLockKeys(): string[] {
+  return (Object.keys(mutexes) as LockName[]).flatMap((name) => mutexes[name].heldKeys().map((key) => `${name}:${key}`));
+}

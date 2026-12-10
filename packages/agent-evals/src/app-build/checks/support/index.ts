@@ -1,5 +1,6 @@
 export { createHttpSession } from "./http-session";
-export type { HttpSession } from "./http-session";
+export type { HttpResponse, HttpSession, HttpSessionOptions } from "./http-session";
+export { createServerErrorLog, type ServerErrorLog } from "./server-errors";
 export {
   AuthConfigShape,
   CrudConfigShape,

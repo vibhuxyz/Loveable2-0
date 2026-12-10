@@ -1,6 +1,5 @@
 import { spawn } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
-import { dirname } from "node:path";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import {
   DEFAULT_EXEC_TIMEOUT_MS,
   MAX_FILE_READ_BYTES,
@@ -18,6 +17,7 @@ import type {
   GitPushRequest,
   GitResponse,
 } from "../contract/types";
+import { replaceAtomically } from "./atomic-replace";
 import { resolveSafePath } from "./fence";
 
 function isMissingProcess(error: unknown): boolean {
@@ -126,9 +126,7 @@ export async function handleFileWrite(
   sandboxRoot: string,
   req: FileWriteRequest,
 ): Promise<FileWriteResponse> {
-  const safePath = resolveSafePath(sandboxRoot, req.path);
-  mkdirSync(dirname(safePath), { recursive: true });
-  writeFileSync(safePath, req.content, "utf8");
+  await replaceAtomically(resolveSafePath(sandboxRoot, req.path), req.content);
   return { ok: true };
 }
 

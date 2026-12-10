@@ -175,7 +175,19 @@ export function describeTools(tools: Tool[] = ALL_TOOLS): string {
     })
     .join("\n");
 }
-export { JournaledRuntime, mutationKey, recoverPendingMutations, type RecoveryReport } from "./mutation-journal";
+export {
+  JournalConflictError,
+  JournaledRuntime,
+  hostConflictProbe,
+  isJournalConflict,
+  mutationKey,
+  reconcileConflicts,
+  recoverPendingMutations,
+  type BlockingConflict,
+  type ConflictReconciliation,
+  type RecoveryReport,
+  type UnrecoverableMutation,
+} from "./mutation-journal";
 export {
   differingPaths,
   execInDir,

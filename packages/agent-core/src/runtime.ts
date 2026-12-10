@@ -1,3 +1,4 @@
+import { replaceFileAtomically } from "@repo/contracts/files";
 import { safeResolve } from "@repo/contracts/files";
 import { compareAndWrite, type FileVersion, type WriteFileIfMatch, type WriteIfMatchResult } from "./file-version";
 
@@ -11,6 +12,18 @@ import { compareAndWrite, type FileVersion, type WriteFileIfMatch, type WriteIfM
 // caller code does not change.
 
 const IGNORED_SEGMENTS = ["node_modules", ".git", "dist", ".vite", ".turbo"];
+
+function isMissingProcess(error: unknown): boolean {
+  return error instanceof Error && "code" in error && error.code === "ESRCH";
+}
+
+function killProcessGroup(pid: number): void {
+  try {
+    process.kill(-pid, "SIGKILL");
+  } catch (error) {
+    if (!isMissingProcess(error)) throw error;
+  }
+}
 
 export interface Runtime {
   readFile(workspacePath: string): Promise<string>;
@@ -53,7 +66,7 @@ export class LocalRuntime implements Runtime {
   }
 
   async writeFile(workspacePath: string, content: string): Promise<void> {
-    await Bun.write(this.resolve(workspacePath), content);
+    await replaceFileAtomically(this.resolve(workspacePath), content);
   }
 
   async listDir(workspacePath: string): Promise<string[]> {
@@ -85,19 +98,13 @@ export class LocalRuntime implements Runtime {
   ): Promise<{ stdout: string; stderr: string; exitCode: number }> {
     const cwd = opts.cwd ? this.resolve(opts.cwd) : this.resolve(".");
     // NEVER shell: true with model-supplied input — argv array only.
-    const proc = Bun.spawn(argv, {
-      cwd,
-      stdout: "pipe",
-      stderr: "pipe",
-    });
-
-    const timeout = setTimeout(() => proc.kill(), opts.timeoutMs);
+    const proc = Bun.spawn(argv, { cwd, stdout: "pipe", stderr: "pipe", detached: true });
+    const output = Promise.all([new Response(proc.stdout).text(), new Response(proc.stderr).text()]);
+    const timeout = setTimeout(() => killProcessGroup(proc.pid), opts.timeoutMs);
     try {
-      const [stdout, stderr, exitCode] = await Promise.all([
-        new Response(proc.stdout).text(),
-        new Response(proc.stderr).text(),
-        proc.exited,
-      ]);
+      const exitCode = await proc.exited;
+      killProcessGroup(proc.pid);
+      const [stdout, stderr] = await output;
       return { stdout, stderr, exitCode };
     } finally {
       clearTimeout(timeout);

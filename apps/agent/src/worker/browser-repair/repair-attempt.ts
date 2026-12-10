@@ -87,7 +87,7 @@ async function afterBrokenBuild(ctx: LoopContext, state: LoopState, before: Tree
     await persist({ role: "assistant", type: "text", content: RESTORE_FAILED });
     return { kind: "done", outcome: "repair-failed" };
   }
-  await persist({ role: "assistant", type: "text", content: `↩️ Repair attempt ${state.attempt} broke typecheck or build, so its changes were rolled back.` });
+  await persist({ role: "assistant", type: "text", content: `↩️ Repair attempt ${state.attempt} broke typecheck or build, so its changes were rolled back.`, data: { repairRollback: state.attempt } });
   return retry(state, state.plan.findings, { changes, isRolledBack: true, evidence, plan: state.plan, serverErrors: state.serverErrors });
 }
 

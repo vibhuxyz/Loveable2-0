@@ -1,5 +1,6 @@
 import type { FileVersion, Runtime } from "@repo/agent-core";
 import type { MutationJournal, PendingMutation } from "@repo/contracts";
+import { isJournalConflict } from "./journal-conflict-error";
 import { settleOutcome } from "./settle-outcome";
 
 const SHA256_HEX = /^[0-9a-f]{64}$/;
@@ -20,7 +21,11 @@ async function recoverOne(runtime: Runtime, journal: MutationJournal, pending: P
     await journal.settle(pending.mutationKey, "conflicted");
     return "conflicted";
   }
-  const attempt = await runtime.writeFileIfMatch(pending.path, pending.content, expected);
+  const attempt = await runtime.writeFileIfMatch(pending.path, pending.content, expected).catch((error: unknown) => {
+    if (isJournalConflict(error)) return undefined;
+    throw error;
+  });
+  if (!attempt) return "conflicted";
   const decision = settleOutcome(attempt, pending.postSha256, "pending");
   const status = decision.status ?? "conflicted";
   await journal.settle(pending.mutationKey, status);

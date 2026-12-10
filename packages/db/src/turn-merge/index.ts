@@ -1,10 +1,11 @@
 export {
   clearMergeIntent,
-  lastVerifiedMergeSha,
+  lastVerifiedMerge,
   markTurnMerged,
   parseMergeIntent,
   recordMergeIntent,
   verdictForMergeSha,
   verdictsForCandidateShas,
+  verifiedMergeRecord,
 } from "./repo";
-export { MergeIntentSchema, type MergeIntent, type MergedCommit } from "./types";
+export { MergeIntentSchema, type MergeIntent, type MergedCommit, type VerifiedMergeRecord } from "./types";

@@ -1,11 +1,13 @@
 import { StoredVerdictKindSchema, type TurnVerdict } from "@repo/contracts";
-import { assertFenceCurrent, getTurnRecord, markTurnCommitted, markTurnCompleted, parseMergeIntent, prisma, type JobFenceRef, type TurnRecord } from "@repo/db";
+import { assertFenceCurrent, getTurnRecord, markTurnCommitted, markTurnCompleted, parseMergeIntent, prisma, unresolvedConflicts, type JobFenceRef, type TurnRecord } from "@repo/db";
 import { createLogger } from "@repo/logger";
 import type { PersistFields } from "./persist";
+import { notMergedMessage } from "./turn-verdict";
 import { mergeCandidate, outcomeMessage, resumeInterruptedMerge, type MergeTurnContext } from "./verified-merge";
 
 const log = createLogger("agent-job");
 const FALLBACK_STOP_REASON = "completed";
+const MAX_LISTED_CONFLICTS = 10;
 
 export function isCommittedTurn(record: TurnRecord | null): record is TurnRecord {
   return record !== null && (record.status === "COMMITTED" || record.status === "COMPLETED");
@@ -28,6 +30,13 @@ async function finishMerge(context: MergeTurnContext, record: TurnRecord): Promi
   }
   const verdict = storedVerdict(record);
   if (!verdict || record.mergeSha || !record.verifiedTreeHash || !record.commitSha) return;
+  const conflicts = await unresolvedConflicts(context.sessionId);
+  if (conflicts.length > 0) {
+    const blocked: TurnVerdict = { kind: "blocked", reason: "workspace-out-of-sync", detail: `unreconciled interrupted writes: ${conflicts.map((conflict) => conflict.path).slice(0, MAX_LISTED_CONFLICTS).join(", ")}` };
+    await context.persist({ role: "assistant", type: "text", content: notMergedMessage(blocked), data: { merge: { merged: false, verdict: blocked.kind } } });
+    log.info("replay refused to merge while journal conflicts are unreconciled", { jobId: context.fence.jobId, conflicts: conflicts.length });
+    return;
+  }
   const outcome = await mergeCandidate(context, { verdict, candidateSha: record.commitSha, verifiedTreeHash: record.verifiedTreeHash });
   log.info("replay merge attempt", { jobId: context.fence.jobId, kind: outcome?.kind });
 }

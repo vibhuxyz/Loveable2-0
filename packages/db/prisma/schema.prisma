@@ -554,17 +554,19 @@ model TurnRecord {
 }
 
 model ToolMutation {
-  id                      String   @id @default(uuid(7)) @db.Uuid
-  mutationKey             String   @unique(map: "uq_tool_mutations__mutation_key") @map("mutation_key")
-  sessionId               String   @map("session_id") @db.VarChar(30)
-  session                 Session  @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  id                      String    @id @default(uuid(7)) @db.Uuid
+  mutationKey             String    @unique(map: "uq_tool_mutations__mutation_key") @map("mutation_key")
+  sessionId               String    @map("session_id") @db.VarChar(30)
+  session                 Session   @relation(fields: [sessionId], references: [id], onDelete: Cascade)
   path                    String
-  preVersion              String   @map("pre_version")
-  postSha256              String   @map("post_sha256")
+  preVersion              String    @map("pre_version")
+  postSha256              String    @map("post_sha256")
   status                  String
-  pendingContentEncrypted String?  @map("pending_content_encrypted")
-  createdAt               DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt               DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  pendingContentEncrypted String?   @map("pending_content_encrypted")
+  resolvedSha256          String?   @map("resolved_sha256")
+  resolvedAt              DateTime? @map("resolved_at") @db.Timestamptz(3)
+  createdAt               DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt               DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   @@index([sessionId, status], map: "idx_tool_mutations__session_id_status")
   @@index([createdAt], map: "idx_tool_mutations__created_at")

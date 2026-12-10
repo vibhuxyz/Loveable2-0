@@ -2,7 +2,7 @@ import type { CommitVerdictKind } from "@repo/contracts";
 import { StoredVerdictKindSchema } from "@repo/contracts";
 import { withJobFence, type JobFenceRef } from "../lib/job-fence";
 import { prisma } from "../lib/prisma";
-import { MergeIntentSchema, type MergeIntent, type MergedCommit } from "./types";
+import { MergeIntentSchema, type MergeIntent, type MergedCommit, type VerifiedMergeRecord } from "./types";
 
 export async function recordMergeIntent(fence: JobFenceRef, intent: MergeIntent): Promise<void> {
   await withJobFence(fence, (tx) => tx.turnRecord.update({ where: { jobId: fence.jobId }, data: { mergeIntent: intent } }));
@@ -32,13 +32,18 @@ export function parseMergeIntent(value: unknown): MergeIntent | null {
   return parsed.success ? parsed.data : null;
 }
 
-export async function lastVerifiedMergeSha(projectId: string): Promise<string | null> {
+export async function lastVerifiedMerge(projectId: string): Promise<VerifiedMergeRecord | null> {
   const row = await prisma.turnRecord.findFirst({
     where: { projectId, verdict: "verified", mergeSha: { not: null } },
     orderBy: { mergedAt: "desc" },
-    select: { mergeSha: true },
+    select: { mergeSha: true, verifiedIdentity: true },
   });
-  return row?.mergeSha ?? null;
+  return row?.mergeSha ? { mergeSha: row.mergeSha, verifiedIdentity: row.verifiedIdentity } : null;
+}
+
+export async function verifiedMergeRecord(projectId: string, mergeSha: string): Promise<VerifiedMergeRecord | null> {
+  const row = await prisma.turnRecord.findFirst({ where: { projectId, verdict: "verified", mergeSha }, select: { verifiedIdentity: true } });
+  return row ? { mergeSha, verifiedIdentity: row.verifiedIdentity } : null;
 }
 
 export async function verdictForMergeSha(projectId: string, sha: string): Promise<CommitVerdictKind> {

@@ -1,2 +1,2 @@
 export { APP_SPECS } from "./apps";
-export type { AppSpec } from "./types";
+export type { AppSpec, CheckSuite } from "./types";

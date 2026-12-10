@@ -2,6 +2,7 @@ import path from "node:path";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { config } from "dotenv";
 import { PrismaClient } from "../../generated/prisma/client";
+import { poolTimeouts } from "../pool-config";
 
 // Absolute path, not "dotenv/config"'s default cwd lookup — a consumer's
 // own cwd (apps/api under `bun --filter api dev`/turbo, apps/orchestrator,
@@ -21,7 +22,7 @@ if (!process.env.DATABASE_URL) {
 }
 const connectionString = process.env.DATABASE_URL;
 
-const adapter = new PrismaPg({ connectionString });
+const adapter = new PrismaPg({ connectionString, ...poolTimeouts(process.env) });
 const prisma = new PrismaClient({ adapter });
 
 async function testConnection() {

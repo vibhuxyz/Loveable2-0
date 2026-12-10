@@ -1,1 +1,1 @@
-export type { BeginResult, MutationJournal, MutationStart, MutationStatus, PendingMutation, SettledStatus, StoredMutation } from "./types";
+export type { BeginResult, ConflictLedger, ConflictedMutation, MutationJournal, MutationStart, MutationStatus, PendingMutation, SettledStatus, StoredMutation } from "./types";

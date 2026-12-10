@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { ATOMIC_TEMP_EXCLUDE_PATHSPEC } from "@repo/contracts/files";
 import { parseStagedEntries } from "./parse-staged";
 import type { ExecArgv, SnapshotResult } from "./types";
 
@@ -22,7 +23,7 @@ export async function snapshotTree(exec: ExecArgv): Promise<SnapshotResult> {
   const tempIndex = `${TEMP_INDEX_DIR}/appwright-tree-${randomUUID()}.index`;
   try {
     await seedIndex(exec, tempIndex);
-    const added = await exec(withIndex(tempIndex, ["add", "-A"]));
+    const added = await exec(withIndex(tempIndex, ["add", "-A", "--", ".", ATOMIC_TEMP_EXCLUDE_PATHSPEC]));
     if (added.exitCode !== 0) return failure("git add", added.stderr);
     const tree = await exec(withIndex(tempIndex, ["write-tree"]));
     if (tree.exitCode !== 0) return failure("git write-tree", tree.stderr);

@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { contentSha256 } from "@repo/agent-core";
 import { ABSENT_ARTIFACT, type VerificationIdentity } from "@repo/contracts";
-import { runtimeConfigSha256 } from "./identity";
+import { runtimeConfigKeys, runtimeConfigSha256 } from "./identity";
 
 const LOCKFILES = ["bun.lock", "bun.lockb", "package-lock.json", "pnpm-lock.yaml", "yarn.lock"] as const;
 const ENV_FILES = [".env", ".env.local", ".env.production", ".env.production.local"] as const;
@@ -41,5 +41,5 @@ async function envFiles(dir: string): Promise<{ name: string; text: string }[]> 
 
 export async function collectIdentity(dir: string, treeHash: string): Promise<VerificationIdentity> {
   const [lockfileSha256, buildId, files] = await Promise.all([firstPresentSha(dir, LOCKFILES), buildIdSha256(dir), envFiles(dir)]);
-  return { treeHash, lockfileSha256, buildIdSha256: buildId, runtimeConfigSha256: runtimeConfigSha256(files) };
+  return { treeHash, lockfileSha256, buildIdSha256: buildId, runtimeConfigSha256: runtimeConfigSha256(files), runtimeConfigKeys: runtimeConfigKeys(files) };
 }

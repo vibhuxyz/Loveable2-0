@@ -1,4 +1,4 @@
-export type MutationStatus = "pending" | "applied" | "abandoned" | "conflicted";
+export type MutationStatus = "pending" | "applied" | "abandoned" | "conflicted" | "resolved";
 
 export interface MutationStart {
   readonly mutationKey: string;
@@ -23,7 +23,18 @@ export interface PendingMutation extends StoredMutation {
 
 export type BeginResult = { readonly kind: "started" } | { readonly kind: "exists"; readonly mutation: StoredMutation };
 
-export type SettledStatus = Exclude<MutationStatus, "pending">;
+export type SettledStatus = Exclude<MutationStatus, "pending" | "resolved">;
+
+export interface ConflictedMutation {
+  readonly mutationKey: string;
+  readonly path: string;
+  readonly postSha256: string;
+}
+
+export interface ConflictLedger {
+  unresolved(sessionId: string): Promise<readonly ConflictedMutation[]>;
+  resolve(mutationKey: string, sha256: string, now: Date): Promise<void>;
+}
 
 export interface MutationJournal {
   begin(start: MutationStart): Promise<BeginResult>;

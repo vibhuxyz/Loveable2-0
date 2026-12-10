@@ -1,5 +1,6 @@
 import { rm } from "node:fs/promises";
 import type { FileVersion, Runtime, WriteIfMatchResult } from "@repo/agent-core";
+import { ATOMIC_TEMP_EXCLUDE_PATHSPEC } from "@repo/contracts/files";
 import { safeResolve, writeProjectFile } from "@repo/contracts/files";
 import { createLogger } from "@repo/logger";
 import { execInDir, execViaRuntime } from "@repo/tools";
@@ -11,7 +12,7 @@ import { reconcileRevision, recordViolation, type ReconcileResult } from "./work
 const log = createLogger("agent-job");
 
 const STATUS_TIMEOUT_MS = 15_000;
-const STATUS_ARGV = ["git", "status", "--porcelain", "-z", "--untracked-files=all"];
+const STATUS_ARGV = ["git", "status", "--porcelain", "-z", "--untracked-files=all", "--", ".", ATOMIC_TEMP_EXCLUDE_PATHSPEC];
 const MAX_LOGGED_SKIPS = 20;
 
 export class HostMirrorRuntime implements Runtime {

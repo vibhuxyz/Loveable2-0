@@ -1,5 +1,7 @@
 import { createApiClient, provisionProject, startBuild, type ApiClient } from "./api";
 import { checkBuiltApp } from "./check-built-app";
+import { evaluationOutcome } from "./checks";
+import { collectRunMetrics } from "./metrics";
 import { waitForBuild } from "./progress";
 import type { AppSpec } from "./specs";
 import type { AppRunResult } from "./types";
@@ -38,19 +40,22 @@ export async function runApp(input: RunAppInput): Promise<AppRunResult> {
         sessionId: project.sessionId,
         runLabel: runId,
         isImageUploadExpected: spec.isImageUploadExpected,
+        suite: spec.checks,
         onProgress: (line) => onProgress(`${spec.id}: ${line}`),
       })
     : { appUrl: undefined, checks: [] };
+  const durationMs = Date.now() - startedAt.getTime();
   return {
     appId: spec.id,
     startedAt: startedAt.toISOString(),
-    durationMs: Date.now() - startedAt.getTime(),
+    durationMs,
     projectId: project.projectId,
     sessionId: project.sessionId,
     build,
     isBuilt,
     appUrl: checked.appUrl,
     checks: checked.checks,
-    isWorking: isBuilt && checked.checks.length > 0 && checked.checks.every((check) => check.status === "passed"),
+    outcome: isBuilt ? evaluationOutcome(checked.checks) : "failed",
+    metrics: await collectRunMetrics(project.sessionId, durationMs),
   };
 }

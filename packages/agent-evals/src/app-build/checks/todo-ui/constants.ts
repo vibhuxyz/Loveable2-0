@@ -1,0 +1,17 @@
+export const TODO_PATH_CANDIDATES = ["/", "/todos"] as const;
+export const SIGN_UP_PATHS = ["/sign-up", "/register", "/signup"] as const;
+export const SIGN_IN_PATHS = ["/sign-in", "/login", "/signin"] as const;
+export const SETTINGS_PATH = "/settings";
+export const TODO_FIELD = /todo|task|what needs|add/i;
+export const ADD_BUTTON = /^(add|create|save)\b/i;
+export const DELETE_BUTTON = /delete|remove|trash/i;
+export const SIGN_UP_CONTROL = /sign ?up|register|create (an )?account/i;
+export const SIGN_IN_CONTROL = /^(log ?in|sign ?in)$/i;
+export const SIGN_OUT_CONTROL = /log ?out|sign ?out/i;
+export const ACCOUNT_MENU = /account|profile|menu|user/i;
+export const NAME_FIELD = /^(full |display )?name$/i;
+export const EMAIL_FIELD = /e-?mail/i;
+export const APPEAR_TIMEOUT_MS = 8_000;
+export const MENU_TIMEOUT_MS = 2_000;
+export const MAX_PASSWORD_FIELDS = 3;
+export const UI_DISPLAY_NAME = "Eval Tester";

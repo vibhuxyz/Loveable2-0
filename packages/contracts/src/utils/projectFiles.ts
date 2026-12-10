@@ -1,8 +1,11 @@
 import type { ProjectFile } from "@repo/contracts";
 import { existsSync } from "node:fs";
-import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { replaceFileAtomically } from "../atomic-file";
+
+export { ATOMIC_TEMP_EXCLUDE_PATHSPEC, ORPHAN_TEMP_MIN_AGE_MS, isAtomicTempName, replaceFileAtomically, sweepAtomicTemps, type SweepResult } from "../atomic-file";
 
 const currentFile = fileURLToPath(import.meta.url);
 const currentDirectory = path.dirname(currentFile);
@@ -160,13 +163,7 @@ export async function writeProjectFile(
   content: string,
   sessionId?: string,
 ): Promise<void> {
-  const full = safeResolve(projectId, relPath, sessionId);
-
-  await mkdir(path.dirname(full), {
-    recursive: true,
-  });
-
-  await writeFile(full, content, "utf8");
+  await replaceFileAtomically(safeResolve(projectId, relPath, sessionId), content);
 }
 
 export type FileToolOp =

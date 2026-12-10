@@ -16,3 +16,8 @@ export interface MergedCommit {
   readonly verifiedTreeHash: string | null;
   readonly verifiedIdentity?: VerificationIdentity;
 }
+
+export interface VerifiedMergeRecord {
+  readonly mergeSha: string;
+  readonly verifiedIdentity: unknown;
+}

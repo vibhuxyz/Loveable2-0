@@ -2,6 +2,7 @@ import { prisma } from "@repo/db";
 import { createApiClient, E2E_PASSWORD } from "./api";
 import { z } from "zod";
 import { checkBuiltApp, type CheckedApp } from "./check-built-app";
+import type { CheckSuite } from "./specs";
 
 const LoginResponse = z.object({ token: z.string() });
 
@@ -11,6 +12,7 @@ export interface RecheckInput {
   readonly sessionId: string;
   readonly runLabel: string;
   readonly isImageUploadExpected: boolean;
+  readonly suite: CheckSuite;
   readonly onProgress: (line: string) => void;
 }
 

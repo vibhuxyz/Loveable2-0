@@ -237,8 +237,8 @@ export {
 } from "./turn-verdict";
 export { ROUTE_DIRS, SOURCE_DIR, isShadowingRouteRootPath, rootRouteDirOf, shadowingRouteRootMessage, type RouteDir } from "./route-roots";
 export { SaveHandoffArgsSchema, type SaveHandoffArgs } from "./handoff";
-export type { BeginResult, MutationJournal, MutationStart, MutationStatus, PendingMutation, SettledStatus, StoredMutation } from "./tool-mutation";
-export { ABSENT_ARTIFACT, VerificationIdentitySchema, type VerificationIdentity } from "./verification-identity";
+export type { BeginResult, ConflictLedger, ConflictedMutation, MutationJournal, MutationStart, MutationStatus, PendingMutation, SettledStatus, StoredMutation } from "./tool-mutation";
+export { ABSENT_ARTIFACT, MAX_RUNTIME_CONFIG_KEYS, VerificationIdentitySchema, type VerificationIdentity } from "./verification-identity";
 export { MIN_SECRET_CHARS, REDACTED, SENSITIVE_FIELD_SELECTOR, redactKnownValues, redactSecrets } from "./redact-secrets";
 export { AppHttpRequestArgsSchema, DIAGNOSTIC_HTTP_METHODS, NoDiagnosticArgsSchema, type AppHttpRequestArgs } from "./diagnostics";
 export { GATEWAY_AUTH, GATEWAY_PATHS, GATEWAY_PATH_PREFIX, INTEGRATION_CONTRACTS, findIntegrationContract, knownIntegrationProviders, renderGatewayRouteList, renderIntegrationContract, type GatewayRoute, type IntegrationContract } from "./integration-gateway";

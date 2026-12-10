@@ -1,12 +1,11 @@
 import { afterAll, beforeAll, describe, expect, it } from "bun:test";
-import { readFile, rm, writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { startAppServer, type BrowserCheckResult, type BrowserRecheck } from "@repo/browser";
 import type { JobFenceRef } from "@repo/db";
 import { LocalSandboxProvider } from "@repo/sandbox";
 import { execInDir } from "@repo/tools";
-import { projectRepoPath, sessionBranchName, sessionWorktreePath, workspacePath } from "@repo/workspace";
 import { runBrowserCheckStep } from "../../src/worker/browser-check-step";
 import { blockingFindings, createRepairTurn, runBrowserRepair } from "../../src/worker/browser-repair";
 import { createAppHttpRequestTool, openRepairDiagnostics } from "../../src/worker/diagnostics";
@@ -18,19 +17,22 @@ import { mergeCandidate } from "../../src/worker/verified-merge";
 import { runVerifyStep } from "../../src/worker/verify-step";
 import { resetRevisions, revisionState, revisionVerdict, treeHashOf } from "../../src/worker/workspace-revision";
 import { StepProvider, callTool, lastToolResult, say } from "../support/step-provider";
-import { createDbFixture, createFencedTurn, type DbFixture } from "./support/db-fixture";
-import { addSessionWorktree, commitAll, createTemplateApp, git, treeOf, writeFiles } from "./support/git-fixture";
-import { openLocalSandbox, withoutMirror, type FlushableRuntime } from "./support/local-sandbox";
+import type { DbFixture } from "./support/db-fixture";
+import { commitAll, git, treeOf } from "./support/git-fixture";
+import { CLEANUP_TIMEOUT_MS, HARNESS_TEMP_PREFIX, SETUP_TIMEOUT_MS, STEP_TIMEOUT_MS, runCleanup } from "./support/lifecycle";
+import type { FlushableRuntime } from "./support/local-sandbox";
 import { HARNESS_BUDGET } from "./support/scripted-loop";
+import { openTemplateSession, templateCleanup, type TemplateSession } from "./support/template-session";
 import { BROKEN_TODOS, BUILD_BREAKING_TODOS, CROSS_ORIGIN_REDIRECT, FIXED_TODOS, REDIRECT_ROUTE, TODOS_PAGE } from "./support/todo-app";
 
-const STEP_TIMEOUT_MS = 300_000;
 const REPAIRED = { browser: "checked", repair: "fixed", remaining: [] } as const;
 
 describe("harness: browser-verified merge gate (template app, real build, real browser)", () => {
   const provider = new LocalSandboxProvider();
   const rows: PersistFields[] = [];
   const persist = async (fields: PersistFields) => void rows.push(fields);
+  const diagnosticsDir = path.join(tmpdir(), `${HARNESS_TEMP_PREFIX}diagnostics-${Date.now().toString(36)}`);
+  let session: TemplateSession | undefined;
   let db: DbFixture;
   let fence: JobFenceRef;
   let repoDir = "";
@@ -39,22 +41,12 @@ describe("harness: browser-verified merge gate (template app, real build, real b
   let failing: BrowserCheckResult | undefined;
 
   beforeAll(async () => {
-    db = await createDbFixture(`harness-app-${Date.now()}`);
-    repoDir = projectRepoPath(db.projectId);
-    worktreeDir = sessionWorktreePath(db.projectId, db.sessionId);
-    const baseSha = await createTemplateApp(repoDir);
-    await addSessionWorktree(repoDir, worktreeDir, sessionBranchName(db.sessionId));
-    await writeFiles(worktreeDir, { [TODOS_PAGE]: BROKEN_TODOS, [REDIRECT_ROUTE]: CROSS_ORIGIN_REDIRECT });
-    runtime = withoutMirror(await openLocalSandbox(provider, worktreeDir));
-    fence = await createFencedTurn(db, baseSha);
+    session = await openTemplateSession(provider, "app", { [TODOS_PAGE]: BROKEN_TODOS, [REDIRECT_ROUTE]: CROSS_ORIGIN_REDIRECT });
+    ({ db, fence, repoDir, worktreeDir, runtime } = session);
     resetRevisions(worktreeDir);
-  }, STEP_TIMEOUT_MS);
+  }, SETUP_TIMEOUT_MS);
 
-  afterAll(async () => {
-    await provider.destroyAll();
-    await db.cleanup();
-    await rm(workspacePath(db.projectId), { recursive: true, force: true });
-  });
+  afterAll(() => runCleanup(templateCleanup(provider, session, [diagnosticsDir])), CLEANUP_TIMEOUT_MS);
 
   const verify = () => runVerifyStep({ sessionId: db.sessionId, worktreeDir, maxAttempts: 1, history: [] });
   const check = (recheck?: BrowserRecheck) => runBrowserCheckStep({ projectId: db.projectId, sessionId: db.sessionId, worktreeDir, persist, ...(recheck ? { recheck } : {}) });
@@ -133,7 +125,7 @@ describe("harness: browser-verified merge gate (template app, real build, real b
       () => callTool("write_file", { path: TODOS_PAGE, content: FIXED_TODOS }),
       () => say("fixed"),
     ]);
-    const diagnostics = () => openRepairDiagnostics({ worktreeDir, projectId: db.projectId, outputDir: path.join(tmpdir(), `aw-harness-${db.sessionId}`), signal: new AbortController().signal });
+    const diagnostics = () => openRepairDiagnostics({ worktreeDir, projectId: db.projectId, outputDir: diagnosticsDir, signal: new AbortController().signal });
     const outcome = await runBrowserRepair({ check: failing, issues: [], changedPaths: [TODOS_PAGE], persist, runRepairTurn: turn, recheck: check, checkpoint: checkpoint(), openDiagnostics: diagnostics, maxAttempts: 1 });
     expect(outcome).toBe("fixed");
     expect(lastToolResult(scripted.seen[1] ?? [])).toContain("GET /todos → 200");

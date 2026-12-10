@@ -154,14 +154,16 @@ export { chargeUsage, ledgerTotalForJob, type ChargeResult, type LedgerReconcili
 export { getTurnRecord, markTurnCommitted, markTurnCompleted, startTurnRecord, type TurnCommitFields, type TurnStatus } from "./lib/turn-record";
 export {
   clearMergeIntent,
-  lastVerifiedMergeSha,
+  lastVerifiedMerge,
   markTurnMerged,
   parseMergeIntent,
   recordMergeIntent,
   verdictForMergeSha,
   verdictsForCandidateShas,
+  verifiedMergeRecord,
   type MergeIntent,
   type MergedCommit,
+  type VerifiedMergeRecord,
 } from "./turn-merge";
 export { recordDeployAudit, type DeployAuditEntry } from "./deploy-audit";
 export { importLegacyHandoff, latestProjectHandoff, saveAgentHandoff, type AgentHandoff, type LegacyHandoff, type StoredHandoff } from "./project-handoff";
@@ -184,6 +186,16 @@ export {
   topUpKey,
 } from "./credit-wallet";
 export type { SessionTotals, CallCharge, CallChargeResult, GrantInput, GrantKind, GrantResult, HoldState, LedgerBalance, TopUpInput, TopUpResult, UsdParseResult } from "./credit-wallet";
-export { MUTATION_JOURNAL_TTL_DAYS, beginMutation, pendingMutations, purgeExpiredMutations, settleMutation } from "./tool-mutation";
+export { databaseLeaks, pingDatabase } from "./harness-checks";
+export {
+  HARNESS_RUNNER_LOCK_KEY,
+  MAINTENANCE_DATABASE,
+  databaseNameOf,
+  isTestDatabaseUrl,
+  maintenanceUrlOf,
+  resolveTestDatabaseUrl,
+  type TestDatabaseUrl,
+} from "./test-database";
+export { MUTATION_JOURNAL_TTL_DAYS, beginMutation, pendingMutations, projectConflictPaths, purgeExpiredMutations, resolveConflict, settleMutation, unresolvedConflicts } from "./tool-mutation";
 export { probeDatabase, probeDevelopmentDatabase, type CollectionCount, type DatabaseProbe } from "./app-database-probe";
 export { AUTH_SECRET_ENV_KEY, AUTH_SECRET_ENVIRONMENTS, ensureAuthSecret, type AuthSecretEnvironment } from "./auth-secret";

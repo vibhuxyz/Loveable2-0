@@ -1,0 +1,10 @@
+export const TODOS_PATH = "/api/todos";
+export const SETTINGS_API_PATH = "/api/settings";
+export const SETTINGS_PAGE_PATH = "/settings";
+export const SIGN_OUT_PATH = "/api/auth/sign-out";
+export const NOT_YOURS_STATUSES = [403, 404] as const;
+export const UNAUTHORIZED_STATUSES = [401] as const;
+export const REDIRECT_STATUSES = [302, 303, 307, 308] as const;
+export const DELETED_STATUSES = [200, 204] as const;
+export const CREATED_STATUSES = [200, 201] as const;
+export const HYDRATION_PATHS = ["/", "/sign-in", "/sign-up"] as const;

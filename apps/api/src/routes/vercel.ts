@@ -11,7 +11,7 @@ import {
   runDeploymentPreflight,
 } from "@repo/db";
 import { Router } from "express";
-import { DeployBodySchema, resolveDeploySource } from "../deploy";
+import { DeployBodySchema, checkRuntimeKeys, resolveDeploySource } from "../deploy";
 import { PUBLIC_API_URL, WEB_APP_URL, requireEnv } from "../env";
 import { log } from "../log";
 import { ownedProjectId } from "../ownership";
@@ -362,6 +362,13 @@ vercelRouter.post("/project/:id/deploy", async (req, res) => {
     });
   }
 
+  const runtimeKeys = source.identity ? checkRuntimeKeys(source.identity, new Set(Object.keys(deployEnv))) : null;
+  if (runtimeKeys?.kind === "missing") {
+    const message = `Production is missing settings the verified version ran with: ${runtimeKeys.keys.join(", ")}. Add them for production, then deploy again.`;
+    return res.status(422).json({ error: { code: "RUNTIME_CONFIG_CHANGED", message, details: { keys: runtimeKeys.keys } } });
+  }
+  log.info("deploying a bound commit", { projectId: project.id, deployedCommit: source.sha, verifiedTreeHash: source.identity?.treeHash ?? null, runtimeKeys: runtimeKeys?.kind ?? "not-verified" });
+
   const deployUrl = new URL("https://api.vercel.com/v13/deployments");
   deployUrl.searchParams.set("forceNew", "1");
   deployUrl.searchParams.set("skipAutoDetectionConfirmation", "1");
@@ -479,6 +486,8 @@ vercelRouter.post("/project/:id/deploy", async (req, res) => {
     url: `https://${deployment.url}`,
     aliasUrl: alias ? `https://${alias}` : null,
     readyState: deployment.readyState,
+    deployedCommit: source.sha,
+    verifiedTreeHash: source.identity?.treeHash ?? null,
   });
 });
 

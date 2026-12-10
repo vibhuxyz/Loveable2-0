@@ -1,2 +1,2 @@
 export { LockOrderError, LockTimeoutError } from "./errors";
-export { withMerge, withMergeThenWorkspace, withWorkspace } from "./ordered-locks";
+export { heldLockKeys, withMerge, withMergeThenWorkspace, withWorkspace } from "./ordered-locks";

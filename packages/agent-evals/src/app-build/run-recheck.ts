@@ -1,10 +1,11 @@
 import { readFile, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { z } from "zod";
+import { evaluationOutcome, type EvaluationOutcome } from "./checks";
 import { recheckApp } from "./recheck";
 import { APP_SPECS } from "./specs";
 
-const RESULT_FILE = /^(?<appId>[a-z]+)\.json$/;
+const RESULT_FILE = /^(?<appId>[a-z]+(?:-[a-z]+)*)\.json$/;
 const StoredResult = z.object({ appId: z.string(), projectId: z.string(), sessionId: z.string() });
 
 export interface RecheckRunInput {
@@ -16,7 +17,7 @@ export interface RecheckRunInput {
 
 export interface RecheckedApp {
   readonly appId: string;
-  readonly isWorking: boolean;
+  readonly outcome: EvaluationOutcome;
 }
 
 export async function recheckRun(input: RecheckRunInput): Promise<RecheckedApp[]> {
@@ -33,12 +34,13 @@ export async function recheckRun(input: RecheckRunInput): Promise<RecheckedApp[]
       sessionId: stored.sessionId,
       runLabel: input.runId,
       isImageUploadExpected: spec.isImageUploadExpected,
+      suite: spec.checks,
       onProgress: (line) => input.onProgress(`${spec.id}: ${line}`),
     });
-    const isWorking = checked.checks.length > 0 && checked.checks.every((check) => check.status === "passed");
-    await writeFile(path.join(directory, `${stored.appId}.recheck.json`), `${JSON.stringify({ ...checked, isWorking }, null, 2)}\n`, "utf8");
-    for (const check of checked.checks) input.onProgress(`${spec.id}:   [${check.status}] ${check.name} - ${check.detail}`);
-    outcomes.push({ appId: stored.appId, isWorking });
+    const outcome = evaluationOutcome(checked.checks);
+    await writeFile(path.join(directory, `${stored.appId}.recheck.json`), `${JSON.stringify({ ...checked, outcome }, null, 2)}\n`, "utf8");
+    for (const check of checked.checks) input.onProgress(`${spec.id}:   [${check.status}${check.mandatory ? "" : ", advisory"}] ${check.name} - ${check.detail}`);
+    outcomes.push({ appId: stored.appId, outcome });
   }
   return outcomes;
 }
