@@ -13,15 +13,17 @@ import { compareAndWrite, type FileVersion, type WriteFileIfMatch, type WriteIfM
 
 const IGNORED_SEGMENTS = ["node_modules", ".git", "dist", ".vite", ".turbo"];
 
-function isMissingProcess(error: unknown): boolean {
-  return error instanceof Error && "code" in error && error.code === "ESRCH";
+const NOTHING_LEFT_TO_SIGNAL: ReadonlySet<unknown> = new Set(["ESRCH", "EPERM"]);
+
+function isNothingLeftToSignal(error: unknown): boolean {
+  return error instanceof Error && "code" in error && NOTHING_LEFT_TO_SIGNAL.has(error.code);
 }
 
 function killProcessGroup(pid: number): void {
   try {
     process.kill(-pid, "SIGKILL");
   } catch (error) {
-    if (!isMissingProcess(error)) throw error;
+    if (!isNothingLeftToSignal(error)) throw error;
   }
 }
 

@@ -50,6 +50,8 @@ export {
   LocalSandboxProvider,
   E2BSandboxProvider,
   createSandboxProviderFromEnv,
+  isLiveE2BEnabled,
+  LIVE_E2B_FLAG,
 } from "./providers";
 export type { CreateSandboxOptions, SandboxProvider, SandboxProviderOptions } from "./providers";
 export { PackagePolicy, parseRegistryRequest, startPackageProxy, registryEnv, type PackageProxy } from "./supervisor/package-policy";

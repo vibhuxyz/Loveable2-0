@@ -9,5 +9,6 @@ export {
 } from "./module-config";
 export { promoteToAdmin } from "./promote-admin";
 export { sampleRecord } from "./sample-record";
+export { restartBuiltApp, type RestartResult } from "./restart-app";
 export { startApp } from "./start-app";
 export type { StartedApp } from "./start-app";

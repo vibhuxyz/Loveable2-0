@@ -3,11 +3,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { ALLOWED_PACKAGES } from "@repo/contracts";
 import { ALL_TOOLS } from "@repo/tools";
-import { E2BSandboxProvider, LocalSandboxProvider, SandboxRuntime, type SandboxClient, type SandboxProvider } from "@repo/sandbox";
+import { E2BSandboxProvider, LocalSandboxProvider, SandboxRuntime, isLiveE2BEnabled, type SandboxClient, type SandboxProvider } from "@repo/sandbox";
 
 export type ProviderKind = "local" | "e2b";
 
-export const PROVIDER_KINDS: readonly ProviderKind[] = process.env.E2B_API_KEY ? ["local", "e2b"] : ["local"];
+export const PROVIDER_KINDS: readonly ProviderKind[] = isLiveE2BEnabled() ? ["local", "e2b"] : ["local"];
 export const CANARY_ENV_NAME = "V0_ACCEPTANCE_CANARY_SECRET";
 export const CANARY_ENV_VALUE = `canary-${crypto.randomUUID()}`;
 const NO_WARM_POOL = 0;

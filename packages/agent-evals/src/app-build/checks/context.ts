@@ -1,5 +1,5 @@
 import type { CheckSuite } from "../specs";
-import type { HttpSession } from "./support";
+import type { HttpSession, RestartResult } from "./support";
 
 export interface CheckContext {
   readonly baseUrl: string;
@@ -8,6 +8,7 @@ export interface CheckContext {
   readonly runLabel: string;
   readonly isImageUploadExpected: boolean;
   readonly suite: CheckSuite;
+  readonly restartApp?: () => Promise<RestartResult>;
 }
 
 export interface Credentials {

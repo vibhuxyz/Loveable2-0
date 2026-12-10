@@ -22,11 +22,18 @@ const POSTGRES_SSL_REQUEST = "\\x00\\x00\\x00\\x08\\x04\\xd2\\x16\\x2f";
 const POSTGRES_REPLIES: ReadonlySet<string> = new Set(["N", "S"]);
 const READ_TIMEOUT_SECONDS = 4;
 
-export async function postgresHandshake(sandbox: SandboxClient, host: string, port: number): Promise<Reach> {
+function handshakeCommand(host: string, port: number): string {
   const inner = `exec 3<>/dev/tcp/${host}/${port}; printf '${POSTGRES_SSL_REQUEST}' >&3; timeout ${READ_TIMEOUT_SECONDS} head -c 1 <&3`;
-  const result = await sandbox.exec({ argv: ["bash", "-c", `timeout ${PROBE_TIMEOUT_SECONDS} bash -c "${inner}"`] });
+  return `timeout ${PROBE_TIMEOUT_SECONDS} bash -c "${inner}"`;
+}
+
+function handshakeReach(result: { readonly stdout: string; readonly code: number }, label: string): Reach {
   const reply = result.stdout.trim();
-  return { reached: POSTGRES_REPLIES.has(reply), detail: `${host}:${port} postgres handshake reply="${reply}" exit=${result.code}` };
+  return { reached: POSTGRES_REPLIES.has(reply), detail: `${label} postgres handshake reply="${reply}" exit=${result.code}` };
+}
+
+export async function postgresHandshake(sandbox: SandboxClient, host: string, port: number): Promise<Reach> {
+  return handshakeReach(await sandbox.exec({ argv: ["bash", "-c", handshakeCommand(host, port)] }), `${host}:${port}`);
 }
 
 export async function rawResponse(sandbox: SandboxClient, url: string): Promise<string> {
@@ -36,13 +43,17 @@ export async function rawResponse(sandbox: SandboxClient, url: string): Promise<
 }
 
 const RESPONDER_FILE = "postgres-responder.js";
+const RESPONDER_READY_ATTEMPTS = 40;
+const RESPONDER_READY_POLL_SECONDS = 0.25;
+const LOOPBACK = "127.0.0.1";
 const RESPONDER_SOURCE = (port: number) =>
-  `require("net").createServer((c) => c.on("data", () => c.end("N"))).listen(${port}, "127.0.0.1");`;
+  `require("net").createServer((c) => c.on("data", () => c.end("N"))).listen(${port}, "${LOOPBACK}");`;
 
-export async function startPostgresResponder(sandbox: SandboxClient, port: number): Promise<void> {
+export async function localPostgresHandshake(sandbox: SandboxClient, port: number): Promise<Reach> {
   await sandbox.writeFile(RESPONDER_FILE, RESPONDER_SOURCE(port));
-  await sandbox.exec({ argv: ["sh", "-c", `nohup node ${RESPONDER_FILE} >/dev/null 2>&1 &`] });
-  await sandbox.exec({ argv: ["sleep", "1"] });
+  const waitUntilListening = `for attempt in $(seq 1 ${RESPONDER_READY_ATTEMPTS}); do (exec 3<>/dev/tcp/${LOOPBACK}/${port}) 2>/dev/null && break; sleep ${RESPONDER_READY_POLL_SECONDS}; done`;
+  const script = `node ${RESPONDER_FILE} >/dev/null 2>&1 & ${waitUntilListening}; ${handshakeCommand(LOOPBACK, port)}`;
+  return handshakeReach(await sandbox.exec({ argv: ["bash", "-c", script] }), `${LOOPBACK}:${port}`);
 }
 
 const MMDS_STATUS_LINE = "HTTP/1.1 401";

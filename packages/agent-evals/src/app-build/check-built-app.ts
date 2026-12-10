@@ -1,7 +1,7 @@
 import { workspaceRoot } from "@repo/contracts/files";
 import { resolveProjectRuntimeEnvVars } from "@repo/db";
 import type { ApiClient } from "./api";
-import { failed, runFeatureChecks, startApp, type CheckResult } from "./checks";
+import { failed, restartBuiltApp, runFeatureChecks, startApp, type CheckResult } from "./checks";
 import type { CheckSuite } from "./specs";
 
 const WORKTREE_SESSION_PREFIX = "session-";
@@ -29,13 +29,15 @@ export async function checkBuiltApp(input: CheckBuiltAppInput): Promise<CheckedA
   }
   input.onProgress(`app is serving at ${app.baseUrl}`);
   const projectEnv = await resolveProjectRuntimeEnvVars({ projectId: input.projectId, environment: DEVELOPMENT_ENVIRONMENT });
+  const workspaceDir = workspaceRoot(input.projectId, `${WORKTREE_SESSION_PREFIX}${input.sessionId}`);
   const checks = await runFeatureChecks({
     baseUrl: app.baseUrl,
-    workspaceDir: workspaceRoot(input.projectId, `${WORKTREE_SESSION_PREFIX}${input.sessionId}`),
+    workspaceDir,
     projectEnv,
     runLabel: input.runLabel,
     isImageUploadExpected: input.isImageUploadExpected,
     suite: input.suite,
+    restartApp: () => restartBuiltApp({ client: input.client, sessionId: input.sessionId, workspaceDir, baseUrl: app.baseUrl }),
   });
   return { appUrl: app.baseUrl, checks };
 }

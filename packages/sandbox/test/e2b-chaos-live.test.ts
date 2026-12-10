@@ -2,9 +2,9 @@ import { afterAll, describe, expect, it } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { E2BSandboxProvider } from "../src";
+import { E2BSandboxProvider, isLiveE2BEnabled } from "../src";
 
-const describeLive = process.env.E2B_API_KEY ? describe : describe.skip;
+const describeLive = isLiveE2BEnabled() ? describe : describe.skip;
 
 const NO_WARM_POOL = 0;
 const EXEC_TIMEOUT_MS = 5_000;

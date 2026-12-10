@@ -2,6 +2,7 @@ import { HOME_PAGE, SETTINGS_PAGE, SIGN_IN_PAGE, SIGN_UP_PAGE } from "./fake-pag
 
 export interface FakeFlaws {
   readonly isLeaky?: boolean;
+  readonly losesDataOnRestart?: boolean;
   readonly keepsSessions?: boolean;
   readonly failsSettings?: boolean;
 }
@@ -13,7 +14,7 @@ interface Todo {
   readonly owner: string;
 }
 
-interface State {
+export interface FakeState {
   readonly todos: Map<string, Todo>;
   readonly users: Map<string, string>;
   readonly sessions: Map<string, string>;
@@ -30,18 +31,18 @@ function json(body: unknown, status = 200, setCookie?: string): Response {
   return Response.json(body, { status, headers: setCookie ? { "set-cookie": setCookie } : {} });
 }
 
-function userOf(state: State, request: Request): string | undefined {
+function userOf(state: FakeState, request: Request): string | undefined {
   const token = cookie(request, "session");
   return token ? state.sessions.get(token) : undefined;
 }
 
-function startSession(state: State, email: string, status: number): Response {
+function startSession(state: FakeState, email: string, status: number): Response {
   const token = crypto.randomUUID();
   state.sessions.set(token, email);
   return json({ user: { email } }, status, `session=${token}; HttpOnly; Path=/; SameSite=Lax`);
 }
 
-async function auth(state: State, request: Request, action: string, flaws: FakeFlaws): Promise<Response> {
+async function auth(state: FakeState, request: Request, action: string, flaws: FakeFlaws): Promise<Response> {
   if (action === "me") return json({ user: userOf(state, request) ? { email: userOf(state, request) } : null });
   if (action === "sign-out") {
     const token = cookie(request, "session");
@@ -57,7 +58,7 @@ async function auth(state: State, request: Request, action: string, flaws: FakeF
   return state.users.get(body.email) === body.password ? startSession(state, body.email, 200) : json({ error: "wrong" }, 401);
 }
 
-async function todos(state: State, request: Request, id: string | undefined, flaws: FakeFlaws): Promise<Response> {
+async function todos(state: FakeState, request: Request, id: string | undefined, flaws: FakeFlaws): Promise<Response> {
   const user = userOf(state, request);
   const guest = cookie(request, "guest") ?? crypto.randomUUID();
   const setGuest = cookie(request, "guest") ? undefined : `guest=${guest}; HttpOnly; Path=/; SameSite=Lax`;
@@ -79,7 +80,7 @@ async function todos(state: State, request: Request, id: string | undefined, fla
   return json({ todo: { id: todo.id, title: todo.title, completed: todo.completed } });
 }
 
-async function settings(state: State, request: Request, flaws: FakeFlaws): Promise<Response> {
+async function settings(state: FakeState, request: Request, flaws: FakeFlaws): Promise<Response> {
   const user = userOf(state, request);
   if (!user) return json({ error: "sign in" }, 401);
   if (flaws.failsSettings) return json({ error: "boom" }, 500);
@@ -87,8 +88,11 @@ async function settings(state: State, request: Request, flaws: FakeFlaws): Promi
   return json({ settings: { displayName: state.settings.get(user) ?? null } });
 }
 
-export function startFakeTodoApp(flaws: FakeFlaws = {}): { readonly baseUrl: string; readonly stop: () => Promise<void> } {
-  const state: State = { todos: new Map(), users: new Map(), sessions: new Map(), settings: new Map() };
+export function newFakeState(): FakeState {
+  return { todos: new Map(), users: new Map(), sessions: new Map(), settings: new Map() };
+}
+
+export function startFakeTodoApp(flaws: FakeFlaws = {}, state: FakeState = newFakeState()): { readonly baseUrl: string; readonly stop: () => Promise<void> } {
   const server = Bun.serve({
     port: 0,
     async fetch(request) {

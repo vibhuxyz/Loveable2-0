@@ -2,10 +2,10 @@ import { afterAll, describe, expect, it } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { E2BSandboxProvider, type SandboxClient } from "../src";
-import { httpReach, isFirecrackerMmdsRefusal, postgresHandshake, rawResponse, startPostgresResponder } from "./support/egress-probe";
+import { E2BSandboxProvider, isLiveE2BEnabled, type SandboxClient } from "../src";
+import { httpReach, isFirecrackerMmdsRefusal, localPostgresHandshake, postgresHandshake, rawResponse } from "./support/egress-probe";
 
-const describeLive = process.env.E2B_API_KEY ? describe : describe.skip;
+const describeLive = isLiveE2BEnabled() ? describe : describe.skip;
 
 const NO_WARM_POOL = 0;
 const TEST_TIMEOUT_MS = 180_000;
@@ -61,8 +61,7 @@ describeLive("E2B egress, probed from inside two live sandboxes", () => {
   }, TEST_TIMEOUT_MS);
 
   it("database reachability: the Postgres handshake works locally and gets no reply from any external host", async () => {
-    await startPostgresResponder(boxA, POSTGRES_PORT);
-    const local = await postgresHandshake(boxA, "127.0.0.1", POSTGRES_PORT);
+    const local = await localPostgresHandshake(boxA, POSTGRES_PORT);
     expect(local.reached, `positive control for the probe method: ${local.detail}`).toBe(true);
     const external = await Promise.all(NON_ALLOWLISTED_HOSTS.map((host) => postgresHandshake(boxA, host, POSTGRES_PORT)));
     expect(external.filter((result) => result.reached).map((result) => result.detail)).toEqual([]);

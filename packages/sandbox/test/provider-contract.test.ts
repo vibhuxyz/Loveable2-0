@@ -2,7 +2,7 @@ import { afterAll, describe, expect, it } from "bun:test";
 import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { createSandboxProviderFromEnv } from "../src";
+import { createSandboxProviderFromEnv, isLiveE2BEnabled } from "../src";
 
 const AGENT_CORE_SRC = resolve(import.meta.dir, "../../agent-core/src");
 const FORBIDDEN_IMPORT = /^\s*(?:import|export)\b.*from\s+["'](?:node:)?fs(?:\/promises)?["']/m;
@@ -17,7 +17,7 @@ function listSourceFiles(dir: string): string[] {
     });
 }
 
-const providerKinds = process.env.E2B_API_KEY ? ["local", "e2b"] : ["local"];
+const providerKinds = isLiveE2BEnabled() ? ["local", "e2b"] : ["local"];
 const LOCAL_TEST_TIMEOUT_MS = 5_000;
 const REMOTE_SANDBOX_TEST_TIMEOUT_MS = 60_000;
 
