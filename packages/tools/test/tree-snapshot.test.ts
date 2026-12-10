@@ -46,4 +46,19 @@ describe("snapshotTree", () => {
     await Promise.all([writeFile(path.join(left, "b.ts"), "same"), writeFile(path.join(right, "b.ts"), "same")]);
     expect((await snap(left)).treeHash).toBe((await snap(right)).treeHash);
   });
+
+  it("sees a same-size rewrite made in the same second as the last index write", async () => {
+    const dir = await repo();
+    const ROUNDS = 3;
+    const SETTLE_MS = 1_100;
+    for (let round = 0; round < ROUNDS; round += 1) {
+      await writeFile(path.join(dir, "a.ts"), "b");
+      await $`git -C ${dir} add -A`.quiet();
+      await writeFile(path.join(dir, "a.ts"), "c");
+      await Bun.sleep(SETTLE_MS);
+      const staged = (await snap(dir)).blobs.get("a.ts");
+      const actual = (await $`git -C ${dir} hash-object a.ts`.text()).trim();
+      expect(staged).toBe(actual);
+    }
+  }, 15_000);
 });

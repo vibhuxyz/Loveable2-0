@@ -39,6 +39,7 @@ describe("app_http_request", () => {
     const output = await tool.execute({ path: "/login" }, CTX);
     expect(output).toContain("redirect to another origin");
     expect(output).not.toContain("external reached");
+    expect(output).toContain("(query and fragment hidden)");
     expect(output).not.toContain(SECRET);
   });
 

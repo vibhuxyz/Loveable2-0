@@ -11,8 +11,17 @@ function clip(text: string, maxChars: number): string {
   return text.length <= maxChars ? text : `${text.slice(0, maxChars)}\n[cut: ${text.length - maxChars} more characters]`;
 }
 
-function headerLines(headers: Headers): string[] {
-  return [...headers.entries()].sort(([left], [right]) => left.localeCompare(right)).slice(0, MAX_HEADER_LINES).map(([name, value]) => `${name}: ${value}`);
+const LOCATION_HEADER = "location";
+
+function shownHeaderValue(name: string, value: string, baseUrl: string): string {
+  if (name !== LOCATION_HEADER) return value;
+  const step = nextRedirect(baseUrl, new URL(baseUrl), value);
+  return step.kind === "cross-origin" ? `${step.destination} (query and fragment hidden)` : value;
+}
+
+function headerLines(headers: Headers, baseUrl: string): string[] {
+  const sorted = [...headers.entries()].sort(([left], [right]) => left.localeCompare(right));
+  return sorted.slice(0, MAX_HEADER_LINES).map(([name, value]) => `${name}: ${shownHeaderValue(name, value, baseUrl)}`);
 }
 
 async function send(url: URL, args: AppHttpRequestArgs): Promise<Response> {
@@ -56,7 +65,7 @@ export function createAppHttpRequestTool(baseUrl: string, secrets: readonly stri
       if (typeof target === "string") return `Error: ${target}`;
       const { response, trail } = await follow(baseUrl, target, args);
       const body = args.method === "HEAD" ? "" : await response.text();
-      const text = [`${args.method} ${target.pathname}${target.search} → ${response.status}`, ...trail.map((line) => `redirect: ${line}`), ...headerLines(response.headers), "", clip(body, MAX_BODY_CHARS)].join("\n");
+      const text = [`${args.method} ${target.pathname}${target.search} → ${response.status}`, ...trail.map((line) => `redirect: ${line}`), ...headerLines(response.headers, baseUrl), "", clip(body, MAX_BODY_CHARS)].join("\n");
       return redactSecrets(text, secrets);
     },
   };

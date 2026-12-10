@@ -15,7 +15,7 @@ function failure(step: string, stderr: string): SnapshotResult {
 async function seedIndex(exec: ExecArgv, tempIndex: string): Promise<void> {
   const located = await exec(["git", "rev-parse", "--git-path", "index"]);
   const realIndex = located.stdout.trim();
-  if (located.exitCode === 0 && realIndex.length > 0) await exec(["cp", realIndex, tempIndex]);
+  if (located.exitCode === 0 && realIndex.length > 0) await exec(["cp", "-p", realIndex, tempIndex]);
 }
 
 export async function snapshotTree(exec: ExecArgv): Promise<SnapshotResult> {

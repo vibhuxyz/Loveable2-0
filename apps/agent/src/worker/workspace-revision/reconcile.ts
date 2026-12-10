@@ -26,11 +26,22 @@ function listed(paths: readonly string[]): string {
   return paths.length > MAX_REPORTED_PATHS ? `${shown} (+${paths.length - MAX_REPORTED_PATHS} more)` : shown;
 }
 
-async function copyPaths(ports: ReconcilePorts, sandbox: TreeSnapshot, paths: readonly string[]): Promise<void> {
+function isFileSystemError(error: unknown): error is Error & { code: string } {
+  return error instanceof Error && "code" in error && typeof error.code === "string";
+}
+
+async function copyPaths(ports: ReconcilePorts, sandbox: TreeSnapshot, paths: readonly string[]): Promise<string[]> {
+  const failures: string[] = [];
   for (const path of paths) {
-    if (sandbox.blobs.has(path)) await ports.copyToHost(path);
-    else await ports.removeFromHost(path);
+    try {
+      if (sandbox.blobs.has(path)) await ports.copyToHost(path);
+      else await ports.removeFromHost(path);
+    } catch (error) {
+      if (!isFileSystemError(error)) throw error;
+      failures.push(`${path} (${error.code})`);
+    }
   }
+  return failures;
 }
 
 export async function reconcileRevision(ports: ReconcilePorts): Promise<ReconcileResult> {
@@ -38,7 +49,8 @@ export async function reconcileRevision(ports: ReconcilePorts): Promise<Reconcil
   if (typeof first === "string") return { kind: "out-of-sync", detail: first };
   if (first.sandbox.treeHash === first.host.treeHash) return { kind: "in-sync", treeHash: first.host.treeHash };
   const paths = differingPaths(first.sandbox.blobs, first.host.blobs);
-  await copyPaths(ports, first.sandbox, paths);
+  const failures = await copyPaths(ports, first.sandbox, paths);
+  if (failures.length > 0) return { kind: "out-of-sync", detail: `the host workspace could not take: ${listed(failures)}` };
   const second = await both(ports);
   if (typeof second === "string") return { kind: "out-of-sync", detail: second };
   if (second.sandbox.treeHash === second.host.treeHash) return { kind: "reconciled", treeHash: second.host.treeHash, paths };
