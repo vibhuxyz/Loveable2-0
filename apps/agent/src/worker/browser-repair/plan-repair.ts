@@ -5,6 +5,7 @@ const BLOCKING_KINDS: ReadonlySet<FindingKind> = new Set([
   "navigation-failed",
   "http-error",
   "page-error",
+  "hydration-mismatch",
   "console-error",
   "horizontal-overflow",
   "broken-image",
@@ -51,6 +52,20 @@ export interface RepairContext {
   readonly changedPaths: readonly string[];
   readonly extraMustFix?: readonly string[];
   readonly serverErrors?: string;
+  readonly strategy?: readonly string[];
+  readonly diagnostics?: readonly string[];
+}
+
+const HYDRATION_HINT =
+  "A hydration-mismatch means the server HTML differs from the first client render. Open the page in the dev server with browser_navigate and read browser_console for the unminified diff before editing. Typical causes: Date/Math.random/locale formatting in render, reading window or localStorage during render, invalid HTML nesting.";
+const DIAGNOSTICS_INTRO =
+  "Diagnostic tools are available against the app running in dev mode: app_http_request, app_server_logs, browser_* tools, check_environment, check_database. Reproduce each runtime failure with them before you edit; edits are refused until you have gathered evidence.";
+
+function diagnosticLines(plan: RepairPlan, context: RepairContext): string[] {
+  const hydration = plan.findings.some((finding) => finding.kind === "hydration-mismatch") ? [HYDRATION_HINT] : [];
+  const available = context.diagnostics ? [DIAGNOSTICS_INTRO, ...context.diagnostics.map((note) => flat(note))] : [];
+  const lines = [...available, ...hydration, ...(context.strategy ?? [])];
+  return lines.length > 0 ? ["", ...lines] : [];
 }
 
 function serverErrorLines(serverErrors: string | undefined): string[] {
@@ -110,6 +125,7 @@ export function formatRepairPrompt(plan: RepairPlan, context: RepairContext): st
     "Change only the code that causes these findings. Do not restyle, reorder or delete other sections, and keep every data-section attribute.",
     `After you stop, the platform rechecks ${plan.recheck.routes.join(", ")} at ${plan.recheck.viewports.join(", ")}. Anything still failing is reported to the user as failing.`,
     ...extraLines(context.extraMustFix),
+    ...diagnosticLines(plan, context),
     ...(context.skill ? ["", context.skill] : []),
   ].join("\n");
 }

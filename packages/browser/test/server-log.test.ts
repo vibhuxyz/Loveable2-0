@@ -1,5 +1,6 @@
 import { describe, expect, it } from "bun:test";
-import { collectServerLog, redactSecrets } from "../src/server/server-log";
+import { redactSecrets } from "@repo/contracts";
+import { collectServerLog } from "../src/server/server-log";
 
 const SECRET = "mongodb://user:pa55word@cluster.example/app";
 

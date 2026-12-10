@@ -239,3 +239,5 @@ export { ROUTE_DIRS, SOURCE_DIR, isShadowingRouteRootPath, rootRouteDirOf, shado
 export { SaveHandoffArgsSchema, type SaveHandoffArgs } from "./handoff";
 export type { BeginResult, MutationJournal, MutationStart, MutationStatus, PendingMutation, SettledStatus, StoredMutation } from "./tool-mutation";
 export { ABSENT_ARTIFACT, VerificationIdentitySchema, type VerificationIdentity } from "./verification-identity";
+export { MIN_SECRET_CHARS, REDACTED, SENSITIVE_FIELD_SELECTOR, redactKnownValues, redactSecrets } from "./redact-secrets";
+export { AppHttpRequestArgsSchema, DIAGNOSTIC_HTTP_METHODS, NoDiagnosticArgsSchema, type AppHttpRequestArgs } from "./diagnostics";

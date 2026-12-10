@@ -1,5 +1,6 @@
 import { mkdir } from "node:fs/promises";
 import { dirname } from "node:path";
+import { SENSITIVE_FIELD_SELECTOR } from "@repo/contracts";
 import type { Page } from "playwright-core";
 import { HIDE_CURSOR_SCRIPT, SCREENCAST_QUALITY, SHOW_CURSOR_SCRIPT, WATCH_SCROLL_PAUSE_MS } from "../live";
 import { truncateSnapshot } from "../snapshot";
@@ -84,7 +85,7 @@ export class PlaywrightPage implements BrowserPage {
     if (this.stopWatch) await this.page.evaluate(HIDE_CURSOR_SCRIPT);
     await this.page.evaluate(FONTS_READY_SCRIPT);
     try {
-      await this.page.screenshot({ path: filePath, fullPage: true, animations: "disabled" });
+      await this.page.screenshot({ path: filePath, fullPage: true, animations: "disabled", mask: [this.page.locator(SENSITIVE_FIELD_SELECTOR)] });
     } finally {
       if (this.stopWatch) await this.page.evaluate(SHOW_CURSOR_SCRIPT);
     }
@@ -152,6 +153,7 @@ export class PlaywrightPage implements BrowserPage {
         type: "jpeg",
         quality: SCREENCAST_QUALITY,
         animations: "disabled",
+        mask: [this.page.locator(SENSITIVE_FIELD_SELECTOR)],
       });
       this.onFrame(jpeg);
     } catch (error) {

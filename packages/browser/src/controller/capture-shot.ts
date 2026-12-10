@@ -1,5 +1,6 @@
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
+import { SENSITIVE_FIELD_SELECTOR } from "@repo/contracts";
 import type { Page } from "playwright-core";
 import { MAX_SCREENSHOTS } from "./constants";
 
@@ -28,7 +29,7 @@ export class ShotRecorder {
     await this.page.screenshot({
       path: filePath,
       timeout: timeoutMs,
-      mask: [this.page.locator("input[type=password]")],
+      mask: [this.page.locator(SENSITIVE_FIELD_SELECTOR)],
     });
     return filePath;
   }

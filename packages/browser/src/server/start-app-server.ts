@@ -7,17 +7,22 @@ const PROBE_TIMEOUT_MS = 1_500;
 const STOP_TIMEOUT_MS = 5_000;
 const MAX_LOG_TAIL_CHARS = 1_500;
 const MAX_SERVER_LOG_CHARS = 6_000;
-const START_COMMAND = ["bun", "run", "start"] as const;
+const COMMANDS = { start: ["bun", "run", "start"], dev: ["bun", "run", "dev"] } as const;
+const NODE_ENV_FOR = { start: "production", dev: "development" } as const;
 const PASSTHROUGH_ENV = ["PATH", "HOME", "TMPDIR"] as const;
+
+export type AppServerMode = keyof typeof COMMANDS;
 
 export interface AppServer {
   readonly baseUrl: string;
   serverErrors(): string;
+  logs(): string;
   stop(): Promise<void>;
 }
 
 export interface AppServerOptions {
   readonly env?: Readonly<Record<string, string>>;
+  readonly mode?: AppServerMode;
 }
 
 export class AppServerError extends Error {
@@ -27,7 +32,7 @@ export class AppServerError extends Error {
   }
 }
 
-function serverEnv(port: number, appEnv: Readonly<Record<string, string>>): Record<string, string> {
+function serverEnv(port: number, appEnv: Readonly<Record<string, string>>, mode: AppServerMode): Record<string, string> {
   const inherited = PASSTHROUGH_ENV.flatMap((name) => {
     const value = process.env[name];
     return value === undefined ? [] : [[name, value] as const];
@@ -35,7 +40,7 @@ function serverEnv(port: number, appEnv: Readonly<Record<string, string>>): Reco
   return {
     ...appEnv,
     ...Object.fromEntries(inherited),
-    NODE_ENV: "production",
+    NODE_ENV: NODE_ENV_FOR[mode],
     PORT: String(port),
     HOSTNAME: "127.0.0.1",
   };
@@ -71,9 +76,10 @@ export async function startAppServer(workspaceDir: string, options: AppServerOpt
   const port = await findFreePort();
   const baseUrl = `http://127.0.0.1:${port}`;
   const appEnv = options.env ?? {};
-  const child = Bun.spawn([...START_COMMAND], {
+  const mode = options.mode ?? "start";
+  const child = Bun.spawn([...COMMANDS[mode]], {
     cwd: workspaceDir,
-    env: serverEnv(port, appEnv),
+    env: serverEnv(port, appEnv, mode),
     stdout: "pipe",
     stderr: "pipe",
   });
@@ -90,5 +96,5 @@ export async function startAppServer(workspaceDir: string, options: AppServerOpt
     throw error;
   }
   log.markReady();
-  return { baseUrl, serverErrors: () => log.sinceReady(), stop };
+  return { baseUrl, serverErrors: () => log.sinceReady(), logs: () => log.tail(), stop };
 }

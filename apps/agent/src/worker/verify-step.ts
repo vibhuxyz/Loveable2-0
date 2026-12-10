@@ -6,6 +6,7 @@ import {
 import { verifyWorkspace } from "@repo/verify";
 import { attachVerification } from "./attach-verification";
 import { publishStatus } from "./persist";
+import { formatFailures } from "./verify-failure";
 import { collectIdentity, recordCompileVerified, recordViolation, runStable, type StableRun } from "./workspace-revision";
 
 export interface VerifyStepParams {
@@ -40,12 +41,7 @@ export async function runVerifyStep(
 
   const passed = results.every((r) => r.ok);
   await recordCompileRevision(worktreeDir, run, passed);
-  const failure = results.find((r) => !r.ok);
-  const outputText = failure
-    ? failure.errors
-        .map((e) => `${e.file ?? ""}:${e.line ?? 0}:${e.col ?? 0} ${e.message}`)
-        .join("\n")
-    : "";
+  const outputText = formatFailures(results);
 
   history.push({ passed, output: outputText });
 

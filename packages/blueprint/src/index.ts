@@ -57,3 +57,4 @@ export {
   type FeatureCheckVerdict,
 } from "./feature-check";
 export type { FencedTools } from "./task-run";
+export { restorePaths } from "./task-run";

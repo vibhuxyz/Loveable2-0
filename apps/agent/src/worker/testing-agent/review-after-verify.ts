@@ -74,5 +74,5 @@ export async function reviewAfterVerification(input: ReviewInput): Promise<Revie
     usedBrowserAgent: ran.usedBrowser,
   });
   if (input.signal.aborted) return cancelled(notes, browser.status);
-  return { notes, browser: browser.status, repair: repaired.status, remaining: repaired.remaining, isCancelled: false };
+  return { notes, browser: browser.status, repair: repaired.status, remaining: repaired.remaining, isCancelled: false, ...(repaired.blockedBy ? { blockedBy: repaired.blockedBy } : {}) };
 }

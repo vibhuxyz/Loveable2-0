@@ -37,6 +37,7 @@ export const SNAPSHOT_SCRIPT = `(arg) => {
   const valueOf = (el) => {
     if (!["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName)) return undefined;
     if ((el.getAttribute("type") || "").toLowerCase() === "password") return undefined;
+    if (/password/i.test(el.getAttribute("autocomplete") || "") || el.hasAttribute("data-sensitive")) return undefined;
     return clean(el.value, arg.maxValue);
   };
   const candidates = Array.from(document.querySelectorAll(INTERACTIVE)).filter(isVisible);

@@ -101,7 +101,7 @@ describe("runBrowserRepair", () => {
     expect(prompts).toHaveLength(1);
     expect(prompts[0]).toContain("<design-skills>");
     expect(rechecks).toEqual([{ routes: ["/shop"], viewports: ["mobile"] }]);
-    expect(rows[0]?.data).toEqual({ verificationRetry: true, browserRepair: true });
+    expect(rows[0]?.data).toEqual({ verificationRetry: true, browserRepair: true, repairAttempt: 1 });
   });
 
   it("passes the check's server errors into the repair prompt", async () => {
@@ -111,11 +111,14 @@ describe("runBrowserRepair", () => {
     expect(prompts[0]).toContain("TypeError: Cannot read properties of undefined");
   });
 
-  it("reports what remains instead of retrying again", async () => {
+  it("climbs the strategy ladder for at most three attempts, then reports what remains", async () => {
     const { rows, prompts, params } = harness(true, checked([OVERFLOW]));
     expect(await runBrowserRepair({ check: checked([OVERFLOW]), issues: [], changedPaths: [], ...params })).toBe("still-failing");
-    expect(prompts).toHaveLength(1);
-    expect(rows.at(-1)?.content).toContain("remain after one repair attempt");
+    expect(prompts).toHaveLength(3);
+    expect(prompts[0]).toContain("Strategy: reproduce");
+    expect(prompts[1]).toContain("Strategy: the previous fix did not work");
+    expect(prompts[2]).toContain("Strategy: widen the scope");
+    expect(rows.at(-1)?.content).toContain("remain after 3 repair attempt(s)");
   });
 
   it("stops when the repair turn fails verification", async () => {

@@ -1,7 +1,10 @@
 import type { AgentEventSink, Message, Provider, Runtime } from "@repo/agent-core";
 import type { EffortLevel, PlanId, VerificationResult } from "@repo/contracts";
 import type { BrowserAgentDeps } from "../browser-agent";
+import type { RepairTurn } from "../browser-repair";
+import type { RepairDiagnostics } from "../diagnostics";
 import type { PersistFields } from "../persist";
+import type { RepairCheckpoint } from "../repair-loop";
 
 export interface TestingEvidence {
   readonly verification: readonly string[];
@@ -24,7 +27,17 @@ export interface RepairDecision {
 
 export type BrowserStatus = "checked" | "disabled" | "no-pages" | "browser-unavailable" | "app-failed" | "crashed";
 
-export type RepairStatus = "none" | "fixed" | "still-failing" | "repair-failed" | "recheck-unavailable" | "rolled-back";
+export type RepairStatus = "none" | "fixed" | "still-failing" | "repair-failed" | "recheck-unavailable" | "rolled-back" | "blocked";
+
+export interface RepairBlock {
+  readonly reason: "provisioning" | "provider" | "infrastructure";
+  readonly detail: string;
+}
+
+export interface RepairSupport {
+  readonly openDiagnostics?: () => Promise<RepairDiagnostics>;
+  readonly checkpoint?: RepairCheckpoint;
+}
 
 export interface ReviewOutcome {
   readonly notes: string;
@@ -32,6 +45,7 @@ export interface ReviewOutcome {
   readonly repair: RepairStatus;
   readonly remaining: readonly string[];
   readonly isCancelled: boolean;
+  readonly blockedBy?: RepairBlock;
 }
 
 export interface ReviewInput {
@@ -55,5 +69,6 @@ export interface ReviewInput {
   readonly browserAgentDeps?: BrowserAgentDeps;
   readonly reportDir?: string;
   readonly publish?: (detail: string) => void;
-  readonly repairTurn?: (prompt: string) => Promise<boolean>;
+  readonly repairTurn?: RepairTurn;
+  readonly repairSupport?: RepairSupport;
 }

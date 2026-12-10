@@ -11,6 +11,7 @@ export const SEVERITY_BY_KIND = {
   "http-error": "error",
   "console-error": "error",
   "page-error": "error",
+  "hydration-mismatch": "error",
   "request-failed": "warning",
   "horizontal-overflow": "error",
   "broken-image": "error",

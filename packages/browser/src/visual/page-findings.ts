@@ -1,4 +1,4 @@
-import { makeFinding, type Finding } from "../findings";
+import { isHydrationMismatch, makeFinding, type Finding } from "../findings";
 import type { NavigationResult, ObservedEvents, PageMeasurements } from "../session";
 
 const MIN_BODY_TEXT_CHARS = 20;
@@ -36,8 +36,12 @@ function eventFindings(observation: PageObservation): Finding[] {
     );
   return [
     ...responses,
-    ...events.pageErrors.map((message) => makeFinding("page-error", where, `Uncaught error: ${message}`)),
-    ...events.consoleErrors.map((message) => makeFinding("console-error", where, `Console error: ${message}`)),
+    ...events.pageErrors.map((message) =>
+      isHydrationMismatch(message) ? makeFinding("hydration-mismatch", where, `Hydration mismatch: ${message}`) : makeFinding("page-error", where, `Uncaught error: ${message}`),
+    ),
+    ...events.consoleErrors.map((message) =>
+      isHydrationMismatch(message) ? makeFinding("hydration-mismatch", where, `Hydration mismatch: ${message}`) : makeFinding("console-error", where, `Console error: ${message}`),
+    ),
     ...events.failedRequests.map((message) => makeFinding("request-failed", where, `Request failed: ${message}`)),
   ];
 }

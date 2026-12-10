@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@repo/agent-core": "workspace:*",
+    "@repo/contracts": "workspace:*",
     "@repo/tools": "workspace:*",
     "playwright-core": "^1.55.0",
     "zod": "^4.4.3"

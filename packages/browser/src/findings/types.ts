@@ -3,6 +3,7 @@ export const FINDING_KINDS = [
   "http-error",
   "console-error",
   "page-error",
+  "hydration-mismatch",
   "request-failed",
   "horizontal-overflow",
   "broken-image",

@@ -14,6 +14,14 @@ describe("decideVerdict", () => {
     expect(decideVerdict({ compilePassed: false, compileReasons: ["tsc failed"], review: review() })).toEqual({ kind: "failed", reasons: ["tsc failed"] });
   });
 
+  it("blocks with the classified reason when the failure is not an application bug", () => {
+    expect(verdictOf({ repair: "blocked", remaining: ["500"], blockedBy: { reason: "provisioning", detail: "MONGODB_URI is not set" } })).toEqual({
+      kind: "blocked",
+      reason: "provisioning",
+      detail: "MONGODB_URI is not set",
+    });
+  });
+
   it("verifies only when the browser check ran and nothing remains", () => {
     expect(verdictOf({})).toEqual({ kind: "verified" });
     expect(verdictOf({ repair: "fixed" })).toEqual({ kind: "verified" });

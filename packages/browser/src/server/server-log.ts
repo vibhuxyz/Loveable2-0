@@ -1,15 +1,9 @@
-const MIN_SECRET_CHARS = 8;
-const REDACTED = "[redacted]";
+import { redactSecrets } from "@repo/contracts";
 
 export interface ServerLog {
   tail(): string;
   markReady(): void;
   sinceReady(): string;
-}
-
-export function redactSecrets(text: string, secrets: readonly string[]): string {
-  const sorted = secrets.filter((secret) => secret.length >= MIN_SECRET_CHARS).sort((left, right) => right.length - left.length);
-  return sorted.reduce((redacted, secret) => redacted.split(secret).join(REDACTED), text);
 }
 
 export function collectServerLog(

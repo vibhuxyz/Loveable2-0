@@ -41,6 +41,8 @@ function fromReview(review: ReviewOutcome): TurnVerdict {
       return { kind: "failed", reasons: review.remaining };
     case "recheck-unavailable":
       return { kind: "blocked", reason: "recheck-unavailable" };
+    case "blocked":
+      return { kind: "blocked", reason: review.blockedBy?.reason ?? "infrastructure", ...(review.blockedBy ? { detail: review.blockedBy.detail } : {}) };
     case "none":
     case "fixed":
       return review.remaining.length > 0 ? { kind: "failed", reasons: review.remaining } : fromBrowser(review.browser);

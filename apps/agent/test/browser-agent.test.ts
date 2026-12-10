@@ -25,7 +25,7 @@ const budget = () => ({ maxIterations: 20, maxTokens: 100_000, maxCostUsd: 1, de
 
 function deps(): BrowserAgentDeps {
   return {
-    startServer: async () => ({ baseUrl, serverErrors: () => "", stop: async () => {} }),
+    startServer: async () => ({ baseUrl, serverErrors: () => "", logs: () => "", stop: async () => {} }),
     openController: (options) => BrowserController.open({ ...options, actionTimeoutMs: 2_000 }),
     mode: () => ({ isHeaded: false, slowMoMs: 0 }),
   };
@@ -167,7 +167,7 @@ describe("browser tools in the agent loop", () => {
     let controller: BrowserController | undefined;
     const failing: BrowserAgentDeps = {
       ...deps(),
-      startServer: async () => ({ baseUrl, serverErrors: () => "", stop: async () => void (stopped = true) }),
+      startServer: async () => ({ baseUrl, serverErrors: () => "", logs: () => "", stop: async () => void (stopped = true) }),
       openController: async (options) => (controller = await BrowserController.open(options)),
     };
     const run = runBrowserAgent(

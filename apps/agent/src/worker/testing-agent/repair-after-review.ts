@@ -1,15 +1,22 @@
+import { tmpdir } from "node:os";
+import path from "node:path";
 import { OpenAiProvider, type VisualIssue } from "@repo/agent-core";
 import type { BrowserCheckResult } from "@repo/browser";
 import { createLogger } from "@repo/logger";
+import { execViaRuntime } from "@repo/tools";
 import { runBrowserCheckStep } from "../browser-check-step";
-import { blockingFindings, createRepairTurn, planRepair, runBrowserRepair, type BrowserRepairOutcome } from "../browser-repair";
+import { blockingFindings, createRepairTurn, planRepair, runBrowserRepair, type BrowserRepairOutcome, type RepairTurn } from "../browser-repair";
+import { openRepairDiagnostics } from "../diagnostics";
+import { classifyFailure, workspaceCheckpoint } from "../repair-loop";
+import { runVerifyStep } from "../verify-step";
 import { decideRepair } from "./parse-review";
 import { formatTestingRepairPrompt } from "./prompt";
 import { recheckEvidence, runReview } from "./run-review";
-import type { RepairStatus, ReviewInput } from "./types";
+import type { RepairBlock, RepairStatus, RepairSupport, ReviewInput } from "./types";
 
 const log = createLogger("testing-agent");
 const RECHECK_NOTE_CHARS = 600;
+const DIAGNOSTIC_SHOTS_DIR = "appwright-repair-shots";
 
 export interface RepairContext {
   readonly input: ReviewInput;
@@ -24,9 +31,10 @@ export interface RepairContext {
 export interface RepairResult {
   readonly status: RepairStatus;
   readonly remaining: readonly string[];
+  readonly blockedBy?: RepairBlock;
 }
 
-function repairTurnFor(input: ReviewInput): (prompt: string) => Promise<boolean> {
+function repairTurnFor(input: ReviewInput): RepairTurn {
   return input.repairTurn ?? createRepairTurn({
     messages: input.messages,
     provider: input.provider ?? new OpenAiProvider({ model: input.sessionModel }),
@@ -45,12 +53,41 @@ function recheckStep(input: ReviewInput) {
     runBrowserCheckStep({ projectId: input.projectId, sessionId: input.sessionId, worktreeDir: input.worktreeDir, persist: input.persist, ...(recheck ? { recheck } : {}) });
 }
 
+function repairSupportFor(input: ReviewInput): RepairSupport {
+  if (input.repairSupport) return input.repairSupport;
+  if (input.repairTurn) return {};
+  const settle = async (): Promise<boolean> => {
+    await input.runtime.flush();
+    const verify = await runVerifyStep({ sessionId: input.sessionId, worktreeDir: input.worktreeDir, maxAttempts: 1, history: [] });
+    return verify.passed;
+  };
+  return {
+    checkpoint: workspaceCheckpoint(execViaRuntime(input.runtime), settle),
+    openDiagnostics: () =>
+      openRepairDiagnostics({
+        worktreeDir: input.worktreeDir,
+        projectId: input.projectId,
+        outputDir: path.join(tmpdir(), DIAGNOSTIC_SHOTS_DIR, input.sessionId),
+        signal: input.signal,
+      }),
+  };
+}
+
+function unrepairableBlock(check: BrowserCheckResult): RepairBlock | undefined {
+  if (check.status !== "checked") return undefined;
+  const texts = [...blockingFindings(check.report.findings).map((finding) => finding.message), check.serverErrors ?? ""];
+  const classified = classifyFailure(texts);
+  if (classified.kind === "application") return undefined;
+  return { reason: classified.kind, detail: classified.evidence ?? classified.kind };
+}
+
 const OUTCOME_STATUS: Readonly<Record<BrowserRepairOutcome, RepairStatus>> = {
   "not-needed": "fixed",
   fixed: "fixed",
   "still-failing": "still-failing",
   "repair-failed": "repair-failed",
   "recheck-unavailable": "recheck-unavailable",
+  "rolled-back": "rolled-back",
 };
 
 async function recheckWithAgent(ctx: RepairContext, items: readonly string[]): Promise<RepairResult> {
@@ -78,10 +115,18 @@ async function recheckWholeScope(ctx: RepairContext): Promise<RepairResult> {
   return remaining.length > 0 ? { status: "still-failing", remaining } : { status: "fixed", remaining: [] };
 }
 
-async function repairMeasured(ctx: RepairContext, repairTurn: (prompt: string) => Promise<boolean>): Promise<RepairResult | undefined> {
+async function blocked(ctx: RepairContext, block: RepairBlock): Promise<RepairResult> {
+  const content = `⛔ Not repaired: this is a ${block.reason} problem the code cannot fix (${block.detail}). Connect or fix it, then retry.`;
+  await ctx.input.persist({ role: "assistant", type: "text", content: content.slice(0, RECHECK_NOTE_CHARS) });
+  return { status: "blocked", remaining: ctx.mustFix, blockedBy: block };
+}
+
+async function repairMeasured(ctx: RepairContext, repairTurn: RepairTurn): Promise<RepairResult | undefined> {
   const findings = ctx.check?.status === "checked" ? ctx.check.report.findings : [];
   const plan = planRepair(findings, ctx.issues);
   if (!plan || !ctx.check) return undefined;
+  const block = unrepairableBlock(ctx.check);
+  if (block) return blocked(ctx, block);
   const known = new Set(ctx.measured);
   const extraMustFix = ctx.mustFix.filter((item) => !known.has(item));
   const outcome = await runBrowserRepair({
@@ -92,6 +137,7 @@ async function repairMeasured(ctx: RepairContext, repairTurn: (prompt: string) =
     persist: ctx.input.persist,
     recheck: (scope) => recheckStep(ctx.input)(scope),
     runRepairTurn: repairTurn,
+    ...repairSupportFor(ctx.input),
   });
   log.info("testing repair", { sessionId: ctx.input.sessionId, outcome });
   const status = OUTCOME_STATUS[outcome];
