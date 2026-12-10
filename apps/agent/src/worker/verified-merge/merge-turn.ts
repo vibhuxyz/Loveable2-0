@@ -1,8 +1,8 @@
 import { canMerge, type TurnVerdict } from "@repo/contracts";
 import { clearMergeIntent, markTurnMerged, recordMergeIntent, type JobFenceRef, type MergeIntent } from "@repo/db";
-import { withRepoLock } from "@repo/tools";
 import { projectRepoPath, sessionBranchName } from "@repo/workspace";
 import { isBrowserCheckEnabled } from "../browser-check-step";
+import { withMerge } from "../locks";
 import type { PersistFields } from "../persist";
 import { mergedMessage, notMergedMessage } from "../turn-verdict";
 import { mergeVerified, resumeMerge } from "./merge-verified";
@@ -27,7 +27,7 @@ export interface CandidateTurn {
 function mergeDeps(context: MergeTurnContext): MergeDeps {
   const repoDir = projectRepoPath(context.projectId);
   return {
-    withMergeLock: (task) => withRepoLock(repoDir, task),
+    withMergeLock: (task) => withMerge(repoDir, task),
     reverify: (mergeSha) =>
       reverifyMerge(
         { projectId: context.projectId, sessionId: context.sessionId, repoDir, envSourceDir: context.worktreeDir, persist: context.persist, isBrowserEnabled: isBrowserCheckEnabled() },

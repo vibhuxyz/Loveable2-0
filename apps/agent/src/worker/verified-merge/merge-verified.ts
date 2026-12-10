@@ -1,4 +1,4 @@
-import { canMerge, type TurnVerdict } from "@repo/contracts";
+import { canMerge, type TurnVerdict, type VerificationIdentity } from "@repo/contracts";
 import type { MergeIntent } from "@repo/db";
 import { advanceMain, createMergeCommit, planMerge } from "@repo/tools";
 import type { MergeDeps, MergeOutcome, MergeRequest } from "./types";
@@ -8,6 +8,7 @@ const MAX_MAIN_RACES = 2;
 interface Prepared {
   readonly intent: MergeIntent;
   readonly reverified: TurnVerdict | undefined;
+  readonly identity?: VerificationIdentity;
 }
 
 function reverifyFailed(verdict: TurnVerdict): MergeOutcome {
@@ -25,7 +26,7 @@ async function prepare(request: MergeRequest, deps: MergeDeps): Promise<Prepared
   if (plan.tree === request.verifiedTreeHash) return { intent, reverified: undefined };
   const reverified = await deps.reverify(commit.sha);
   if (!canMerge(reverified.verdict) || reverified.tree !== plan.tree) return reverifyFailed(reverified.verdict);
-  return { intent, reverified: reverified.verdict };
+  return { intent, reverified: reverified.verdict, ...(reverified.identity ? { identity: reverified.identity } : {}) };
 }
 
 async function attempt(request: MergeRequest, deps: MergeDeps): Promise<MergeOutcome | "main-moved"> {
@@ -41,7 +42,12 @@ async function attempt(request: MergeRequest, deps: MergeDeps): Promise<MergeOut
     await deps.clearIntent();
     return { kind: "failed", message: advanced.message };
   }
-  await deps.recordMerged({ mergeSha: prepared.intent.mergeSha, mergedAt: deps.now(), verifiedTreeHash: prepared.intent.mergeTree });
+  await deps.recordMerged({
+    mergeSha: prepared.intent.mergeSha,
+    mergedAt: deps.now(),
+    verifiedTreeHash: prepared.intent.mergeTree,
+    ...(prepared.identity ? { verifiedIdentity: prepared.identity } : {}),
+  });
   return { kind: "merged", mergeSha: prepared.intent.mergeSha, reverified: prepared.reverified !== undefined, verdict: prepared.reverified };
 }
 

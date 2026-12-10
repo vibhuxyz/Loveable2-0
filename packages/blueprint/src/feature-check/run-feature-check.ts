@@ -1,6 +1,8 @@
 import type { Budget, Runtime } from "@repo/agent-core";
+import type { WriteFence } from "@repo/planner";
 import type { GeneratedAttempt } from "orchestrator";
 import type { TaskDetail } from "../load-task-detail";
+import { fenceTaskTools } from "../task-run";
 import { mismatchLine } from "./check-contract";
 import { CHECK_TITLE_PREFIX, FEATURE_RESOURCE_PREFIX } from "./constants";
 import { contractMismatches } from "./contract-mismatches";
@@ -12,6 +14,7 @@ export interface FeatureCheckAttemptOptions {
   readonly allowRepair: boolean;
   readonly budget: Budget;
   readonly signal: AbortSignal;
+  readonly fence: WriteFence;
 }
 
 function featureIdOf(owns: readonly string[]): string | undefined {
@@ -50,6 +53,7 @@ export async function runFeatureCheckAttempt(task: TaskDetail, runtime: Runtime,
     allowRepair: options.allowRepair,
     budget: options.budget,
     signal: options.signal,
+    fenceTools: (tools) => fenceTaskTools(tools, options.fence),
   });
   return attemptOf(label, verdict);
 }

@@ -64,10 +64,10 @@ describe("HostMirrorRuntime", () => {
     expect(hosted).toContain("BakeryHero");
   });
 
-  it("does not fail the tool when the host mirror cannot write", async () => {
+  it("fails the tool when the host copy cannot be written, so the drift is never silent", async () => {
     const inner = new FakeRuntime();
     const runtime = new HostMirrorRuntime(inner, "not a valid id", sessionId);
-    await runtime.writeFile("src/page.tsx", "ok");
+    await expect(runtime.writeFile("src/page.tsx", "ok")).rejects.toThrow("could not copy it to the host workspace");
     expect(inner.writes).toHaveLength(1);
   });
 });

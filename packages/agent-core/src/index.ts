@@ -7,6 +7,7 @@ export function hello(): { message: string } {
 export * from "./types";
 export type { Runtime } from "./runtime";
 export { LocalRuntime } from "./runtime";
+export { runExclusive, type ExclusiveRuntime } from "./exclusive";
 export {
   ABSENT,
   FileTooLargeError,

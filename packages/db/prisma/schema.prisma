@@ -540,6 +540,8 @@ model TurnRecord {
   verdictReason      String?   @map("verdict_reason")
   verifiedTreeHash   String?   @map("verified_tree_hash")
   mergeIntent        Json?     @map("merge_intent")
+  candidateIdentity  Json?     @map("candidate_identity")
+  verifiedIdentity   Json?     @map("verified_identity")
   mergeSha           String?   @map("merge_sha")
   mergedAt           DateTime? @map("merged_at") @db.Timestamptz(3)
   createdAt          DateTime  @default(now())

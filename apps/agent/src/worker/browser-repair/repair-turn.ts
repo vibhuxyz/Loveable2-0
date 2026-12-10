@@ -1,4 +1,4 @@
-import { runAgentLoop, type AgentEventSink, type Budget, type Message, type Provider, type Runtime } from "@repo/agent-core";
+import { runAgentLoop, type AgentEventSink, type Budget, type Message, type Provider, type Runtime, type Tool } from "@repo/agent-core";
 import { AGENT_LOOP_LIMITS, loopSpendLimits } from "@repo/contracts";
 import { ALL_TOOLS, guardTools } from "@repo/tools";
 import { reserveForJob } from "../job-wallet";
@@ -7,7 +7,7 @@ import { runVerifyStep } from "../verify-step";
 export interface RepairTurnDeps {
   readonly messages: Message[];
   readonly provider: Provider;
-  readonly runtime: Runtime & { flush(): Promise<void> };
+  readonly runtime: Runtime & { flush(): Promise<unknown> };
   readonly emit: AgentEventSink;
   readonly signal: AbortSignal;
   readonly sessionId: string;
@@ -15,6 +15,7 @@ export interface RepairTurnDeps {
   readonly jobId: string;
   readonly worktreeDir: string;
   readonly budget?: Budget;
+  readonly fenceTools?: (tools: readonly Tool[]) => { readonly tools: Tool[]; readonly restoreFailures: () => readonly string[] };
 }
 
 async function turnBudget(deps: RepairTurnDeps): Promise<Budget> {
@@ -32,10 +33,11 @@ export function createRepairTurn(deps: RepairTurnDeps): (prompt: string) => Prom
     const budget = await turnBudget(deps);
     deps.messages.push({ role: "user", type: "text", content: prompt });
     const guard = guardTools(ALL_TOOLS);
+    const fenced = deps.fenceTools?.(guard.tools);
     const stopReason = await runAgentLoop({
       usagePurpose: "browser_repair",
       messages: deps.messages,
-      tools: guard.tools,
+      tools: fenced?.tools ?? guard.tools,
       provider: deps.provider,
       runtime: deps.runtime,
       emit: deps.emit,
@@ -43,7 +45,7 @@ export function createRepairTurn(deps: RepairTurnDeps): (prompt: string) => Prom
       signal: deps.signal,
       sessionId: deps.sessionId,
     });
-    if (stopReason !== "completed") return false;
+    if (stopReason !== "completed" || (fenced?.restoreFailures().length ?? 0) > 0) return false;
     await deps.runtime.flush();
     const verify = await runVerifyStep({ sessionId: deps.sessionId, worktreeDir: deps.worktreeDir, maxAttempts: 1, history: [] });
     return verify.passed;

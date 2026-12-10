@@ -48,6 +48,7 @@ function harness(checks: readonly BrowserCheckResult[], contractAfterRepair: rea
     allowRepair,
     budget: { maxIterations: 1, maxTokens: 1, maxCostUsd: 1, deadline: 0 },
     signal: new AbortController().signal,
+    fenceTools: (tools) => ({ tools: [...tools], restoreFailures: () => [] }),
   });
   return { handler: createFeatureCheckHandler(deps), prompts, request };
 }

@@ -1,4 +1,5 @@
-import type { Budget } from "@repo/agent-core";
+import type { Budget, Tool } from "@repo/agent-core";
+import type { FencedTools } from "../task-run";
 
 export type ContractMismatchKind = "missing-route" | "missing-method" | "unknown-endpoint";
 
@@ -24,6 +25,7 @@ export interface FeatureCheckRequest {
   readonly allowRepair: boolean;
   readonly budget: Budget;
   readonly signal: AbortSignal;
+  readonly fenceTools: (tools: readonly Tool[]) => FencedTools;
 }
 
 export type FeatureCheckVerdict =

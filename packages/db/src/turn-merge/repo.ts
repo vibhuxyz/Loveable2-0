@@ -17,6 +17,7 @@ export async function markTurnMerged(fence: JobFenceRef, merged: MergedCommit): 
         mergedAt: merged.mergedAt,
         mergeIntent: { set: null },
         ...(merged.verifiedTreeHash ? { verifiedTreeHash: merged.verifiedTreeHash } : {}),
+        ...(merged.verifiedIdentity ? { verifiedIdentity: merged.verifiedIdentity } : {}),
       },
     }),
   );

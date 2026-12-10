@@ -8,6 +8,7 @@ import { describeBrowserCheck } from "./describe-browser-check";
 import { resolveProjectAppEnv } from "./integrations";
 import { publishStatus } from "./persist";
 import type { PersistFields } from "./persist";
+import { buildIdSha256, recordBrowserChecked, recordViolation, runStable } from "./workspace-revision";
 
 const log = createLogger("browser-check");
 const FALLBACK_SCOPE = { changedPaths: ["src/app/layout.tsx"], addedPaths: [] };
@@ -38,6 +39,18 @@ function introFor(result: BrowserCheckResult, isRecheck: boolean, intro: string 
   return `Checked only what this prompt changed (${RISK_LABEL[result.risk]}).\n`;
 }
 
+async function checkStableBuild(worktreeDir: string, check: () => Promise<BrowserCheckResult>): Promise<BrowserCheckResult> {
+  const run = await runStable(worktreeDir, async () => {
+    const buildBefore = await buildIdSha256(worktreeDir);
+    const result = await check();
+    return { result, buildBefore, buildAfter: await buildIdSha256(worktreeDir) };
+  });
+  const { result, buildBefore, buildAfter } = run.value;
+  if (run.kind === "stable" && buildBefore === buildAfter) recordBrowserChecked(worktreeDir, { treeHash: run.treeHash, buildIdSha256: buildAfter });
+  else recordViolation(worktreeDir, { reason: "changed-during-verify", detail: run.kind === "stable" ? "the build changed while the browser check ran" : run.detail });
+  return result;
+}
+
 export async function runBrowserCheckStep(params: BrowserCheckStepParams): Promise<BrowserCheckResult | undefined> {
   const { projectId, sessionId, worktreeDir, persist, recheck } = params;
   const outputDir = sessionBrowserReportPath(projectId, sessionId);
@@ -47,7 +60,7 @@ export async function runBrowserCheckStep(params: BrowserCheckStepParams): Promi
   publishStatus(sessionId, "RUNNING", BROWSER_CHECK_OPENING);
   try {
     const appEnv = await resolveProjectAppEnv(projectId);
-    const result = await runBrowserCheck({
+    const result = await checkStableBuild(worktreeDir, () => runBrowserCheck({
       workspaceDir: worktreeDir,
       appEnv,
       outputDir,
@@ -58,7 +71,7 @@ export async function runBrowserCheckStep(params: BrowserCheckStepParams): Promi
         onActivity: (label) => publishStatus(sessionId, "RUNNING", browserCheckStatus(label)),
         onError: (reason) => log.warn("browser live view unavailable", { sessionId, reason }),
       },
-    });
+    }));
     const message = describeBrowserCheck(sessionId, result);
     await persist({ role: "assistant", type: "text", content: `${introFor(result, recheck !== undefined, params.intro)}${message.content}`, data: message.data });
     return result;

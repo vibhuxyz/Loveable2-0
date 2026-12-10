@@ -85,6 +85,8 @@ export async function adoptCommitIfPresent(input: { fence: JobFenceRef; record: 
     verdict: "blocked",
     verdictReason: "infrastructure: the worker stopped before the verification result was saved",
     verifiedTreeHash: null,
+    candidateIdentity: null,
+    verifiedIdentity: null,
   });
   log.info("adopted a turn commit that was not recorded before the previous worker died", { jobId: fence.jobId, sha: head });
   return getTurnRecord(fence.jobId);

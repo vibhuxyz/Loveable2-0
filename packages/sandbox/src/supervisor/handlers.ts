@@ -20,6 +20,19 @@ import type {
 } from "../contract/types";
 import { resolveSafePath } from "./fence";
 
+function isMissingProcess(error: unknown): boolean {
+  return error instanceof Error && "code" in error && error.code === "ESRCH";
+}
+
+function killProcessGroup(pid: number | undefined): void {
+  if (pid === undefined) return;
+  try {
+    process.kill(-pid, "SIGKILL");
+  } catch (error) {
+    if (!isMissingProcess(error)) throw error;
+  }
+}
+
 export async function handleExec(
   sandboxRoot: string,
   req: ExecRequest,
@@ -40,6 +53,7 @@ export async function handleExec(
       cwd: effectiveCwd,
       env: buildExecEnv(req.env, registryUrl),
       stdio: ["ignore", "pipe", "pipe"] as const,
+      detached: true,
     });
 
     let stdout = "";
@@ -48,8 +62,10 @@ export async function handleExec(
 
     const timer = setTimeout(() => {
       timedOut = true;
-      child.kill("SIGKILL");
+      killProcessGroup(child.pid);
     }, timeoutMs);
+
+    child.on("exit", () => killProcessGroup(child.pid));
 
     child.stdout.on("data", (chunk: Buffer) => {
       stdout += chunk.toString("utf8");

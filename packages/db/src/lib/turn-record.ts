@@ -1,5 +1,5 @@
-import type { StoredVerdictKind } from "@repo/contracts";
-import type { TurnRecord } from "../../generated/prisma/client";
+import type { StoredVerdictKind, VerificationIdentity } from "@repo/contracts";
+import { Prisma, type TurnRecord } from "../../generated/prisma/client";
 import { withJobFence, type JobFenceRef } from "./job-fence";
 import { prisma } from "./prisma";
 
@@ -12,6 +12,8 @@ export interface TurnCommitFields {
   readonly verdict: StoredVerdictKind;
   readonly verdictReason: string | null;
   readonly verifiedTreeHash: string | null;
+  readonly candidateIdentity: VerificationIdentity | null;
+  readonly verifiedIdentity: VerificationIdentity | null;
 }
 
 export async function getTurnRecord(jobId: string): Promise<TurnRecord | null> {
@@ -38,6 +40,8 @@ export async function markTurnCommitted(fence: JobFenceRef, input: TurnCommitFie
         verdict: input.verdict,
         verdictReason: input.verdictReason,
         verifiedTreeHash: input.verifiedTreeHash,
+        candidateIdentity: input.candidateIdentity ?? Prisma.DbNull,
+        verifiedIdentity: input.verifiedIdentity ?? Prisma.DbNull,
       },
     }),
   );

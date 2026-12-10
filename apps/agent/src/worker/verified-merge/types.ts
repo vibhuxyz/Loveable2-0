@@ -1,9 +1,10 @@
-import type { TurnVerdict } from "@repo/contracts";
+import type { TurnVerdict, VerificationIdentity } from "@repo/contracts";
 import type { MergeIntent, MergedCommit } from "@repo/db";
 
 export interface ReverifyResult {
   readonly verdict: TurnVerdict;
   readonly tree: string;
+  readonly identity?: VerificationIdentity;
 }
 
 export interface MergeDeps {

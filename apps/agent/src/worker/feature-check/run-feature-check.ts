@@ -51,6 +51,7 @@ function defaultRepairTurn(deps: FeatureCheckDeps): (prompt: string, request: Fe
       jobId: deps.jobId,
       worktreeDir: deps.worktreeDir,
       budget: request.budget,
+      fenceTools: request.fenceTools,
     })(prompt);
 }
 

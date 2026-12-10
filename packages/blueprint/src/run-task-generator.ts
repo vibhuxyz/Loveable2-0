@@ -31,7 +31,7 @@ import { generateSeoAttempt } from "./generate-seo-attempt";
 import { generateThemeAttempt } from "./generate-theme-attempt";
 import { loadTaskDetail, type TaskDetail } from "./load-task-detail";
 import { taskTypeFromPrisma } from "./map-task-row";
-import { fenceTools, finishAttempt, providerChain, taskBudget, trackAttempt } from "./task-run";
+import { fenceTaskTools, finishAttempt, providerChain, taskBudget, trackAttempt } from "./task-run";
 import { runModuleTask, type ModuleAgentOptions } from "./module-build";
 import { deliverPatterns } from "./patterns";
 import { withAttemptAllowance, type RunWallet } from "./run-wallet";
@@ -145,10 +145,11 @@ async function runCodingLoop(input: CodingLoopInput): Promise<GeneratedAttempt> 
   const { emit, totals } = trackAttempt(conversationEmit);
   const [primary, ...fallback] = options.providers ?? providerChain(chosenModel, plan);
   const guard = guardTools([...ALL_TOOLS, ...(options.extraTools ?? [])]);
+  const fenced = fenceTaskTools(guard.tools, fence);
   const stopReason = await runAgentLoop({
     usagePurpose: "build_task",
     messages: await taskMessages(task, runtime, previousError),
-    tools: fenceTools(guard.tools, fence),
+    tools: fenced.tools,
     provider: primary ?? new OpenAiProvider({ model: chosenModel }),
     fallbackProviders: fallback,
     runtime,
@@ -158,6 +159,10 @@ async function runCodingLoop(input: CodingLoopInput): Promise<GeneratedAttempt> 
     sessionId,
   });
   log.info("run guard stats", { sessionId, taskId, ...guard.stats() });
+  const restoreFailures = fenced.restoreFailures();
+  if (restoreFailures.length > 0) {
+    return { kind: "failed", costCredits: totals.costCredits, error: `A command changed files outside this task and they could not be restored: ${restoreFailures.join("; ")}` };
+  }
   return finishAttempt(stopReason, totals);
 }
 

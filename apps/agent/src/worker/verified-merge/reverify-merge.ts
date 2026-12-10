@@ -13,6 +13,7 @@ import { resolveProjectAppEnv } from "../integrations";
 import type { PersistFields } from "../persist";
 import { browserStatusOf } from "../testing-agent";
 import { decideVerdict } from "../turn-verdict";
+import { collectIdentity } from "../workspace-revision";
 import type { ReverifyResult } from "./types";
 
 const log = createLogger("verified-merge");
@@ -80,7 +81,8 @@ export async function reverifyMerge(params: ReverifyParams, mergeSha: string): P
   try {
     await copyEnvFiles(params.envSourceDir, dir);
     const tree = (await treeOf(params.repoDir, mergeSha)) ?? "";
-    return { verdict: await verdictFor(params, dir), tree };
+    const verdict = await verdictFor(params, dir);
+    return { verdict, tree, ...(verdict.kind === "verified" && tree ? { identity: await collectIdentity(dir, tree) } : {}) };
   } finally {
     await $`git -C ${params.repoDir} worktree remove --force ${dir}`.quiet().nothrow();
     await rm(dir, { recursive: true, force: true });

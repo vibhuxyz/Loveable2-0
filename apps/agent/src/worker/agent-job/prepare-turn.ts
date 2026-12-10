@@ -10,6 +10,7 @@ import { migrateLegacyHandoff } from "../handoff-agent";
 import { historyMessages } from "../history";
 import { HostMirrorRuntime } from "../host-mirror-runtime";
 import { keepPlatformEnvOutOfWorkspace } from "../keep-platform-env-out";
+import { resetRevisions } from "../workspace-revision";
 import type { JobContext } from "./types";
 
 const log = createLogger("agent-job");
@@ -28,12 +29,17 @@ export async function prepareTurn(context: JobContext, sandbox: Sandbox): Promis
     const restored = await restoreWorkspace(sandbox, { remoteUrl: process.env.CHECKPOINT_REMOTE_URL });
     log.info("recovered requeued job", { jobId: job.id, sessionId: session.id, outcome: restored });
   }
+  resetRevisions(worktreeDir);
   const journal = { begin: beginMutation, settle: settleMutation };
   const runtime = new HostMirrorRuntime(new JournaledRuntime(new SandboxRuntime(sandbox), session.id, journal), job.projectId, worktreeSessionId);
   const [pending] = await Promise.all([pendingMutations(session.id), purgeExpiredMutations(new Date())]);
   if (pending.length > 0) {
     const recovered = await recoverPendingMutations(runtime, journal, pending);
     log.info("recovered interrupted file writes", { jobId: job.id, sessionId: session.id, ...recovered });
+  }
+  if (job.retryCount > 0) {
+    const reconciled = await runtime.flush();
+    log.info("matched the host workspace to the sandbox after a retry", { jobId: job.id, outcome: reconciled.kind });
   }
   await keepPlatformEnvOutOfWorkspace({ projectId: job.projectId, worktreeSessionId });
   const legacy = await migrateLegacyHandoff(runtime, { projectId: job.projectId, sessionId: session.id, importHandoff: importLegacyHandoff });

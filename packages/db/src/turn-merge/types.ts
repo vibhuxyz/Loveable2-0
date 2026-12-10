@@ -1,3 +1,4 @@
+import type { VerificationIdentity } from "@repo/contracts";
 import { z } from "zod";
 
 export const MergeIntentSchema = z.object({
@@ -13,4 +14,5 @@ export interface MergedCommit {
   readonly mergeSha: string;
   readonly mergedAt: Date;
   readonly verifiedTreeHash: string | null;
+  readonly verifiedIdentity?: VerificationIdentity;
 }

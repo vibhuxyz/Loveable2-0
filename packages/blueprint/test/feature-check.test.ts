@@ -47,6 +47,7 @@ function checkTask(reads: readonly string[]): TaskDetail {
 }
 
 const BUDGET = { maxIterations: 1, maxTokens: 1, maxCostUsd: 1, deadline: 0 };
+const OPEN_FENCE = { ownedPrefixes: [], check: (path: string) => ({ allowed: true as const, path }) };
 const TODO_READS = ["src/app/api/todo/**", "src/app/page.tsx", "src/lib/owner.ts"];
 
 describe("sliceScope", () => {
@@ -79,13 +80,13 @@ describe("checkFeatureContract", () => {
 describe("runFeatureCheckAttempt", () => {
   test("passes when the routes and pages match the contract", async () => {
     const runtime = fakeRuntime({ "src/app/api/todo/route.ts": FULL_ROUTE, "src/app/api/todo/[id]/route.ts": ITEM_ROUTE, "src/app/page.tsx": "todoApi.list()" });
-    const attempt = await runFeatureCheckAttempt(checkTask(TODO_READS), runtime, { allowRepair: true, budget: BUDGET, signal: new AbortController().signal });
+    const attempt = await runFeatureCheckAttempt(checkTask(TODO_READS), runtime, { allowRepair: true, budget: BUDGET, signal: new AbortController().signal, fence: OPEN_FENCE });
     expect(attempt.kind).toBe("completed");
   });
 
   test("fails with the mismatches when no handler can repair them", async () => {
     const runtime = fakeRuntime({ "src/app/api/todo/route.ts": FULL_ROUTE, "src/app/page.tsx": 'fetch("/api/todos")' });
-    const attempt = await runFeatureCheckAttempt(checkTask(TODO_READS), runtime, { allowRepair: true, budget: BUDGET, signal: new AbortController().signal });
+    const attempt = await runFeatureCheckAttempt(checkTask(TODO_READS), runtime, { allowRepair: true, budget: BUDGET, signal: new AbortController().signal, fence: OPEN_FENCE });
     expect(attempt.kind === "failed" && attempt.error).toContain("calls /api/todos");
   });
 
@@ -94,6 +95,7 @@ describe("runFeatureCheckAttempt", () => {
     const runtime = fakeRuntime({ "src/app/api/todo/route.ts": FULL_ROUTE, "src/app/api/todo/[id]/route.ts": ITEM_ROUTE, "src/app/page.tsx": "" });
     const attempt = await runFeatureCheckAttempt(checkTask(TODO_READS), runtime, {
       allowRepair: false,
+      fence: OPEN_FENCE,
       budget: BUDGET,
       signal: new AbortController().signal,
       handler: async (request) => {

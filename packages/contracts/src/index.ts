@@ -238,3 +238,4 @@ export {
 export { ROUTE_DIRS, SOURCE_DIR, isShadowingRouteRootPath, rootRouteDirOf, shadowingRouteRootMessage, type RouteDir } from "./route-roots";
 export { SaveHandoffArgsSchema, type SaveHandoffArgs } from "./handoff";
 export type { BeginResult, MutationJournal, MutationStart, MutationStatus, PendingMutation, SettledStatus, StoredMutation } from "./tool-mutation";
+export { ABSENT_ARTIFACT, VerificationIdentitySchema, type VerificationIdentity } from "./verification-identity";

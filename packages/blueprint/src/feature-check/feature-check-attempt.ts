@@ -28,6 +28,7 @@ export function featureCheckAttempt(task: TaskDetail, context: FeatureCheckConte
       allowRepair: input.attemptNumber === FIRST_ATTEMPT,
       budget: taskBudget(Date.now(), context.effort, ceilingUsd),
       signal: input.signal,
+      fence: input.fence,
     }),
   );
 }

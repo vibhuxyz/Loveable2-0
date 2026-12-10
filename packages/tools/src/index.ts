@@ -165,3 +165,13 @@ export function describeTools(tools: Tool[] = ALL_TOOLS): string {
     .join("\n");
 }
 export { JournaledRuntime, mutationKey, recoverPendingMutations, type RecoveryReport } from "./mutation-journal";
+export {
+  differingPaths,
+  execInDir,
+  execViaRuntime,
+  snapshotTree,
+  type ExecArgv,
+  type ExecResult,
+  type SnapshotResult,
+  type TreeSnapshot,
+} from "./tree-snapshot";

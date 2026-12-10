@@ -1,16 +1,19 @@
 import { resolveStopNotice } from "@repo/agent-core";
-import { isBalanceTooLow, storedVerdictKind, verdictReason, type TurnVerdict } from "@repo/contracts";
+import { isBalanceTooLow, storedVerdictKind, verdictReason, type TurnVerdict, type VerificationIdentity } from "@repo/contracts";
 import { assertFenceCurrent, markTurnCommitted, markTurnCompleted, prisma, StaleLeaseError } from "@repo/db";
 import { createLogger } from "@repo/logger";
 import type { Sandbox } from "@repo/sandbox";
 import { treeOf } from "@repo/tools";
 import { findShadowedRouteRoots } from "@repo/verify";
+import { projectRepoPath } from "@repo/workspace";
 import { checkpointSession } from "../checkpoint";
+import { LockTimeoutError, withMergeThenWorkspace } from "../locks";
 import { recordTurnCommit } from "../record-turn-commit";
 import { worktreeHeadSha } from "../replay-turn";
 import type { ReviewOutcome } from "../testing-agent";
 import { decideVerdict } from "../turn-verdict";
 import { mergeCandidate, type CandidateTurn } from "../verified-merge";
+import { clearRevisions, collectIdentity, revisionState, revisionVerdict, treeHashOf } from "../workspace-revision";
 import type { JobLease } from "./job-lease";
 import type { TurnEnv, TurnOutcome } from "./types";
 
@@ -50,24 +53,42 @@ function turnVerdict(input: FinishInput): TurnVerdict {
   return decideVerdict({ compilePassed: input.outcome.verificationPassed, compileReasons, review: input.review });
 }
 
-async function commitTurn(env: TurnEnv, input: FinishInput, stopReason: string, prompt: string): Promise<CandidateTurn | undefined> {
+async function currentVerdict(input: FinishInput, worktreeDir: string, override: TurnVerdict | undefined): Promise<TurnVerdict> {
+  if (override) return override;
+  const verdict = guardedVerdict(turnVerdict(input), worktreeDir);
+  const current = await treeHashOf(worktreeDir);
+  if (!current.ok) return verdict.kind === "verified" || verdict.kind === "unchecked" ? { kind: "blocked", reason: "workspace-out-of-sync", detail: current.reason } : verdict;
+  return revisionVerdict(verdict, revisionState(worktreeDir), current.treeHash);
+}
+
+function committedVerdict(verdict: TurnVerdict, verifiedTree: string | undefined, candidateTree: string | null): TurnVerdict {
+  if (verdict.kind !== "verified" && verdict.kind !== "unchecked") return verdict;
+  if (candidateTree && candidateTree === verifiedTree) return verdict;
+  return { kind: "blocked", reason: "changed-after-verify", detail: `the committed tree ${candidateTree ?? "(none)"} is not the verified tree ${verifiedTree ?? "(none)"}` };
+}
+
+async function commitTurn(env: TurnEnv, input: FinishInput, turn: { stopReason: string; prompt: string; override?: TurnVerdict }): Promise<CandidateTurn | undefined> {
   const { context, runtime } = env;
   const { fence, session, worktreeDir } = context;
   await runtime.flush();
   if (input.lease.isLost) throw new StaleLeaseError(fence.jobId, fence.fencingToken);
   await assertFenceCurrent(fence);
-  const turnCommit = await recordTurnCommit({ sessionId: session.id, worktreeDir, prompt });
+  const checked = await currentVerdict(input, worktreeDir, turn.override);
+  const turnCommit = await recordTurnCommit({ sessionId: session.id, worktreeDir, prompt: turn.prompt });
   log.info("turn commit", { sessionId: session.id, ...turnCommit });
-  const verdict = guardedVerdict(turnVerdict(input), worktreeDir);
   const candidateSha = await worktreeHeadSha(worktreeDir);
   const candidateTree = candidateSha ? await treeOf(worktreeDir, candidateSha) : null;
+  const verdict = committedVerdict(checked, revisionState(worktreeDir).compile?.treeHash, candidateTree);
+  const candidateIdentity: VerificationIdentity | null = candidateTree ? await collectIdentity(worktreeDir, candidateTree) : null;
   await markTurnCommitted(fence, {
     commitSha: candidateSha,
-    stopReason,
+    stopReason: turn.stopReason,
     verificationPassed: input.outcome.verificationPassed,
     verdict: storedVerdictKind(verdict),
     verdictReason: verdictReason(verdict),
     verifiedTreeHash: candidateTree,
+    candidateIdentity,
+    verifiedIdentity: verdict.kind === "verified" ? candidateIdentity : null,
   });
   if (!candidateSha || !candidateTree) return undefined;
   return { verdict, candidateSha, verifiedTreeHash: candidateTree };
@@ -88,16 +109,32 @@ async function checkpointAndMerge(env: TurnEnv, input: FinishInput, candidate: C
   }
 }
 
+async function commitAndMerge(env: TurnEnv, input: FinishInput, turn: { stopReason: string; prompt: string; override?: TurnVerdict }): Promise<void> {
+  const candidate = await commitTurn(env, input, turn);
+  if (turn.stopReason !== "fatalError" && candidate) await checkpointAndMerge(env, input, candidate, turn.prompt);
+}
+
+async function commitAndMergeLocked(env: TurnEnv, input: FinishInput, turn: { stopReason: string; prompt: string }): Promise<void> {
+  const { job, worktreeDir } = env.context;
+  try {
+    await withMergeThenWorkspace({ repoDir: projectRepoPath(job.projectId), worktreeDir }, () => commitAndMerge(env, input, turn));
+  } catch (error) {
+    if (!(error instanceof LockTimeoutError)) throw error;
+    log.warn("finishing without the merge lock", { jobId: job.id, reason: error.message });
+    await commitAndMerge(env, input, { ...turn, override: { kind: "blocked", reason: "infrastructure", detail: error.message } });
+  }
+}
+
 export async function finishTurn(env: TurnEnv, input: FinishInput): Promise<string> {
   const { outcome } = input;
-  const { fence, session, priorRows } = env.context;
+  const { fence, session, priorRows, worktreeDir } = env.context;
   const stopReason =
     outcome.stopReason !== "completed" && !outcome.verifyGaveUp
       ? await reportStoppedTurn(env, outcome.stopReason)
       : outcome.stopReason;
   const triggeringPrompt = priorRows.at(-1)?.content ?? "";
-  const candidate = await commitTurn(env, input, stopReason, triggeringPrompt);
-  if (stopReason !== "fatalError" && candidate) await checkpointAndMerge(env, input, candidate, triggeringPrompt);
+  await commitAndMergeLocked(env, input, { stopReason, prompt: triggeringPrompt });
+  clearRevisions(worktreeDir);
   await assertFenceCurrent(fence);
   await prisma.session.update({
     where: { id: session.id },

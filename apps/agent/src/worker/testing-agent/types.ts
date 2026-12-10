@@ -45,7 +45,7 @@ export interface ReviewInput {
   readonly plan?: PlanId;
   readonly effort?: EffortLevel;
   readonly provider?: Provider;
-  readonly runtime: Runtime & { flush(): Promise<void> };
+  readonly runtime: Runtime & { flush(): Promise<unknown> };
   readonly emit: AgentEventSink;
   readonly signal: AbortSignal;
   readonly persist: (fields: PersistFields) => Promise<unknown>;

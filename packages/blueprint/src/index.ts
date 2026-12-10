@@ -56,3 +56,4 @@ export {
   type FeatureCheckRequest,
   type FeatureCheckVerdict,
 } from "./feature-check";
+export type { FencedTools } from "./task-run";

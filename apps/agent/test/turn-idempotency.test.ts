@@ -82,6 +82,8 @@ describe("turn idempotency, fencing and the billing ledger (dev database, own ro
       verdict: "failed",
       verdictReason: "tsc failed",
       verifiedTreeHash: null,
+      candidateIdentity: null,
+      verifiedIdentity: null,
     });
     const before = { messages: await prisma.message.count({ where: { sessionId } }), ledger: (await ledgerTotalForJob(job.id, prisma)).entryCount };
     const sandboxProvider = new LocalSandboxProvider();
