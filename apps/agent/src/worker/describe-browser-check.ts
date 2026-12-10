@@ -17,8 +17,9 @@ export function describeBrowserCheck(sessionId: string, result: BrowserCheckResu
       });
       const skipped = result.skippedRoutes.map((route) => `${route.path} (${route.reason})`);
       const skippedNote = skipped.length > 0 ? `\nNot opened: ${skipped.join("; ")}` : "";
+      const smokeNote = result.smokeReason ? `${result.smokeReason}.\n` : "";
       return {
-        content: `${content}${skippedNote}`,
+        content: `${smokeNote}${content}${skippedNote}`,
         data: {
           browserCheck: {
             status: "checked",
@@ -32,7 +33,7 @@ export function describeBrowserCheck(sessionId: string, result: BrowserCheckResu
     case "skipped":
       return {
         content: `⚠️ Browser check skipped: ${result.reason}`,
-        data: { browserCheck: { status: "skipped", reason: result.reason } },
+        data: { browserCheck: { status: "skipped", reason: result.reason, cause: result.cause } },
       };
     case "app-failed":
       return {

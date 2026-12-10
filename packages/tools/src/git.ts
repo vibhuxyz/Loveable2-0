@@ -83,7 +83,7 @@ function resolvedInside(repoDir: string, relative: string): string | null {
   return full === root || full.startsWith(root + path.sep) ? full : null;
 }
 
-async function clearMergeBlockers(repoDir: string, stderr: string): Promise<boolean> {
+export async function clearMergeBlockers(repoDir: string, stderr: string): Promise<boolean> {
   const untracked = listedGitFiles(
     stderr,
     "untracked working tree files would be overwritten",

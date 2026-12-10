@@ -1,5 +1,5 @@
-export { classifyChange, copyOnlyPaths, isCopyOnlyChange, runBrowserCheck, viewportsForRisk } from "./check";
-export type { BrowserCheckOptions, BrowserCheckResult, BrowserRecheck, ChangeRisk, ChangeScope } from "./check";
+export { classifyChange, copyOnlyPaths, isCopyOnlyChange, planCheck, runBrowserCheck, viewportsForRisk } from "./check";
+export type { BrowserCheckOptions, BrowserCheckResult, BrowserRecheck, BrowserSkipCause, ChangeRisk, ChangeScope, CheckPlan } from "./check";
 export { formatReport, hasErrors } from "./report";
 export type { ExploreReport, PageShot } from "./explore";
 export type { Finding, FindingKind, FindingSeverity } from "./findings";

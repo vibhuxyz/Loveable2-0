@@ -154,7 +154,8 @@ describe("browser tools in the agent loop", () => {
       },
     });
     expect(repairs).toBe(1);
-    expect(outcome.passed).toBe(true);
+    expect(outcome.repair).toBe("fixed");
+    expect(outcome.remaining).toEqual([]);
     expect(persisted.some((line) => line.includes("Browser recheck passed"))).toBe(true);
     expect(persisted.filter((line) => line.startsWith("🌐 Browser agent drove a headless browser"))).toHaveLength(2);
     const shots = (await readdir(join(workDir, "report"))).filter((name) => name.endsWith(".png"));

@@ -34,6 +34,20 @@ export {
 export type { ConflictFile, ConflictReport, ResolveResult } from "./conflict";
 export { guardTools, type RunGuardStats } from "./run-guard";
 export {
+  MAIN_BRANCH,
+  MAIN_REF,
+  advanceMain,
+  createMergeCommit,
+  planMerge,
+  revParse,
+  treeOf,
+  type AdvanceInput,
+  type AdvanceResult,
+  type MergeCommitInput,
+  type MergeCommitResult,
+  type MergePlan,
+} from "./verified-merge";
+export {
   commitTurn,
   revertTurn,
   type CommitTurnResult,

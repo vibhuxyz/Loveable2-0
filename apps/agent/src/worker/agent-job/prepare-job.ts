@@ -24,19 +24,18 @@ export async function prepareJob(job: Job): Promise<PreparedJob> {
 
   const worktreeSessionId = worktreeSessionIdOf(session);
   const worktreeDir = sessionWorktreePath(job.projectId, worktreeSessionId);
+  const priorRows = await prisma.message.findMany({ where: { sessionId: session.id }, orderBy: { seq: "asc" } });
+  const seqStart = (priorRows.at(-1)?.seq ?? -1) + 1;
+  const persist = createPersist(session.id, seqStart, fence);
   const storedTurn = await getTurnRecord(job.id);
   const previousTurn = storedTurn ? ((await adoptCommitIfPresent({ fence, record: storedTurn, worktreeDir })) ?? storedTurn) : null;
   if (isCommittedTurn(previousTurn)) {
     const replayedStopReason = await replayCommittedTurn({
-      fence, record: previousTurn, sessionId: session.id, projectId: job.projectId, worktreeSessionId,
+      fence, record: previousTurn, sessionId: session.id, projectId: job.projectId, worktreeSessionId, worktreeDir, persist,
     }).catch((error: unknown) => (error instanceof StaleLeaseError ? STALE_LEASE_STOP_REASON : Promise.reject(error)));
     return { kind: "done", result: resultFor(job, replayedStopReason) };
   }
   await assertFenceCurrent(fence);
-  await startTurnRecord({ jobId: job.id, sessionId: session.id, baseSha: await worktreeHeadSha(worktreeDir) });
-
-  const priorRows = await prisma.message.findMany({ where: { sessionId: session.id }, orderBy: { seq: "asc" } });
-  const seqStart = (priorRows.at(-1)?.seq ?? -1) + 1;
-  const persist = createPersist(session.id, seqStart, fence);
+  await startTurnRecord({ jobId: job.id, sessionId: session.id, projectId: job.projectId, baseSha: await worktreeHeadSha(worktreeDir) });
   return { kind: "ready", context: { job, session, userId, fence, worktreeSessionId, worktreeDir, priorRows, persist } };
 }

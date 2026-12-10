@@ -65,7 +65,7 @@ describe("turn idempotency, fencing and the billing ledger (dev database, own ro
   it("a crash between the git commit and the turn record is detected from the worktree and adopted", async () => {
     const fence = { jobId: job.id, fencingToken: job.fencingToken };
     const baseSha = await worktreeHeadSha(worktreeDir);
-    const record = await startTurnRecord({ jobId: job.id, sessionId, baseSha });
+    const record = await startTurnRecord({ jobId: job.id, sessionId, projectId: job.projectId, baseSha });
     await Bun.write(`${worktreeDir}/hello.txt`, "hi\n");
     await $`git -C ${worktreeDir} add . && git -C ${worktreeDir} commit -q -m "agent: Say hello."`.quiet();
     const adopted = await adoptCommitIfPresent({ fence, record, worktreeDir });
@@ -75,7 +75,14 @@ describe("turn idempotency, fencing and the billing ledger (dev database, own ro
 
   it("replaying a committed turn several times adds no reply, no charge and no commit", async () => {
     const fence = { jobId: job.id, fencingToken: job.fencingToken };
-    await markTurnCommitted(fence, { commitSha: await worktreeHeadSha(worktreeDir), stopReason: "completed", verificationPassed: false });
+    await markTurnCommitted(fence, {
+      commitSha: await worktreeHeadSha(worktreeDir),
+      stopReason: "completed",
+      verificationPassed: false,
+      verdict: "failed",
+      verdictReason: "tsc failed",
+      verifiedTreeHash: null,
+    });
     const before = { messages: await prisma.message.count({ where: { sessionId } }), ledger: (await ledgerTotalForJob(job.id, prisma)).entryCount };
     const sandboxProvider = new LocalSandboxProvider();
     const neverCalled = new FakeProvider([]);

@@ -19,6 +19,7 @@ model User {
   // property of the person, deploying is a property of the app.
   vercelConnection       VercelConnection?
   integrationAuditEvents IntegrationAuditEvent[]
+  deployAudits           DeployAudit[]
   createdAt              DateTime                @default(now())
   updatedAt              DateTime                @default(now()) @updatedAt
 }
@@ -71,6 +72,8 @@ model Project {
   envVariables             ProjectEnvironmentVariable[]
   attachments              ProjectAttachment[]
   integrationRequests      IntegrationRequest[]
+  turnRecords              TurnRecord[]
+  deployAudits             DeployAudit[]
   // Deleting a project cleans up its sessions/messages/secrets too — there's
   // no route that deletes a session or secret on its own in V1.
   createdAt                DateTime                        @default(now())
@@ -520,19 +523,45 @@ model Job {
 // turn's commit lands, so a replay after a crash finds the committed result
 // instead of running and billing the turn again.
 model TurnRecord {
-  id                 String   @id @default(cuid()) @db.VarChar(30)
-  jobId              String   @unique
-  job                Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  id                 String    @id @default(cuid()) @db.VarChar(30)
+  jobId              String    @unique
+  job                Job       @relation(fields: [jobId], references: [id], onDelete: Cascade)
   sessionId          String
-  status             String   @default("STARTED")
+  status             String    @default("STARTED")
   stopReason         String?
   baseSha            String?
   commitSha          String?
-  verificationPassed Boolean  @default(false)
-  createdAt          DateTime @default(now())
-  updatedAt          DateTime @default(now()) @updatedAt
+  verificationPassed Boolean   @default(false)
+  projectId          String?   @map("project_id") @db.VarChar(30)
+  project            Project?  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  verdict            String    @default("legacy")
+  verdictReason      String?   @map("verdict_reason")
+  verifiedTreeHash   String?   @map("verified_tree_hash")
+  mergeIntent        Json?     @map("merge_intent")
+  mergeSha           String?   @map("merge_sha")
+  mergedAt           DateTime? @map("merged_at") @db.Timestamptz(3)
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @default(now()) @updatedAt
 
   @@index([sessionId])
+  @@index([projectId, verdict, mergedAt], map: "idx_turn_record__project_id_verdict_merged_at")
+  @@index([mergeSha], map: "idx_turn_record__merge_sha")
+  @@index([commitSha], map: "idx_turn_record__commit_sha")
+}
+
+model DeployAudit {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  projectId String   @map("project_id") @db.VarChar(30)
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  userId    String   @map("user_id") @db.VarChar(30)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  commitSha String   @map("commit_sha")
+  verdict   String
+  reason    String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([projectId, createdAt], map: "idx_deploy_audits__project_id_created_at")
+  @@map("deploy_audits")
 }
 
 // Append-only credit ledger. Every change to User.credits writes one row in

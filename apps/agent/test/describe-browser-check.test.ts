@@ -46,9 +46,9 @@ describe("describeBrowserCheck", () => {
   });
 
   it("reports a skipped check with its reason instead of dropping it", () => {
-    const message = describeBrowserCheck("s1", { status: "skipped", reason: "Cannot launch Chromium" });
+    const message = describeBrowserCheck("s1", { status: "skipped", reason: "Cannot launch Chromium", cause: "browser-unavailable" });
     expect(message.content).toContain("Cannot launch Chromium");
-    expect(message.data).toEqual({ browserCheck: { status: "skipped", reason: "Cannot launch Chromium" } });
+    expect(message.data).toEqual({ browserCheck: { status: "skipped", reason: "Cannot launch Chromium", cause: "browser-unavailable" } });
   });
 
   it("reports an app that would not start", () => {

@@ -1,14 +1,16 @@
 import { resolveStopNotice } from "@repo/agent-core";
-import { isBalanceTooLow } from "@repo/contracts";
+import { isBalanceTooLow, storedVerdictKind, verdictReason, type TurnVerdict } from "@repo/contracts";
 import { assertFenceCurrent, markTurnCommitted, markTurnCompleted, prisma, StaleLeaseError } from "@repo/db";
 import { createLogger } from "@repo/logger";
 import type { Sandbox } from "@repo/sandbox";
-import { autoMergeSession } from "../auto-merge-session";
+import { treeOf } from "@repo/tools";
 import { checkpointSession } from "../checkpoint";
 import { recordTurnCommit } from "../record-turn-commit";
+import { worktreeHeadSha } from "../replay-turn";
 import type { ReviewOutcome } from "../testing-agent";
+import { decideVerdict } from "../turn-verdict";
+import { mergeCandidate, type CandidateTurn } from "../verified-merge";
 import type { JobLease } from "./job-lease";
-import { mergeMessage } from "./merge-message";
 import type { TurnEnv, TurnOutcome } from "./types";
 
 const log = createLogger("agent-job");
@@ -33,33 +35,15 @@ async function reportStoppedTurn(env: TurnEnv, stopReason: string): Promise<stri
   return notice.stopReason;
 }
 
-async function mergeVerifiedSession(env: TurnEnv, review: ReviewOutcome | undefined): Promise<void> {
-  const { job, worktreeSessionId, persist } = env.context;
-  const merge = await autoMergeSession(job.projectId, worktreeSessionId);
-  await persist({
-    role: "assistant",
-    type: "text",
-    content: mergeMessage(merge, review),
-    data: { merge },
-  });
-}
-
-async function checkpointAndMerge(env: TurnEnv, input: FinishInput, stopReason: string, prompt: string): Promise<void> {
-  const { job, session } = env.context;
-  try {
-    await checkpointSession(input.sandbox, prompt);
-    if (input.outcome.verificationPassed) await mergeVerifiedSession(env, input.review);
-  } catch (err) {
-    log.warn("post-run checkpoint failed", {
-      jobId: job.id,
-      sessionId: session.id,
-      stopReason,
-      err: err instanceof Error ? err.message : String(err),
-    });
+function turnVerdict(input: FinishInput): TurnVerdict {
+  if (!input.outcome.verificationPassed && input.outcome.verifyResults.length === 0) {
+    return { kind: "blocked", reason: "cancelled", detail: "the turn stopped before verification ran" };
   }
+  const compileReasons = input.outcome.verifyResults.filter((result) => !result.ok).map((result) => `${result.check} failed`);
+  return decideVerdict({ compilePassed: input.outcome.verificationPassed, compileReasons, review: input.review });
 }
 
-async function commitTurn(env: TurnEnv, input: FinishInput, stopReason: string, prompt: string): Promise<void> {
+async function commitTurn(env: TurnEnv, input: FinishInput, stopReason: string, prompt: string): Promise<CandidateTurn | undefined> {
   const { context, runtime } = env;
   const { fence, session, worktreeDir } = context;
   await runtime.flush();
@@ -67,11 +51,34 @@ async function commitTurn(env: TurnEnv, input: FinishInput, stopReason: string, 
   await assertFenceCurrent(fence);
   const turnCommit = await recordTurnCommit({ sessionId: session.id, worktreeDir, prompt });
   log.info("turn commit", { sessionId: session.id, ...turnCommit });
+  const verdict = turnVerdict(input);
+  const candidateSha = await worktreeHeadSha(worktreeDir);
+  const candidateTree = candidateSha ? await treeOf(worktreeDir, candidateSha) : null;
   await markTurnCommitted(fence, {
-    commitSha: turnCommit.kind === "committed" ? turnCommit.sha : null,
+    commitSha: candidateSha,
     stopReason,
     verificationPassed: input.outcome.verificationPassed,
+    verdict: storedVerdictKind(verdict),
+    verdictReason: verdictReason(verdict),
+    verifiedTreeHash: candidateTree,
   });
+  if (!candidateSha || !candidateTree) return undefined;
+  return { verdict, candidateSha, verifiedTreeHash: candidateTree };
+}
+
+async function checkpointAndMerge(env: TurnEnv, input: FinishInput, candidate: CandidateTurn, prompt: string): Promise<void> {
+  const { job, session, fence, worktreeSessionId, worktreeDir, persist } = env.context;
+  try {
+    await checkpointSession(input.sandbox, prompt);
+    await mergeCandidate({ fence, projectId: job.projectId, sessionId: session.id, worktreeSessionId, worktreeDir, persist }, candidate);
+  } catch (err) {
+    if (err instanceof StaleLeaseError) throw err;
+    log.warn("post-run checkpoint or merge failed", {
+      jobId: job.id,
+      sessionId: session.id,
+      err: err instanceof Error ? err.message : String(err),
+    });
+  }
 }
 
 export async function finishTurn(env: TurnEnv, input: FinishInput): Promise<string> {
@@ -82,8 +89,8 @@ export async function finishTurn(env: TurnEnv, input: FinishInput): Promise<stri
       ? await reportStoppedTurn(env, outcome.stopReason)
       : outcome.stopReason;
   const triggeringPrompt = priorRows.at(-1)?.content ?? "";
-  await commitTurn(env, input, stopReason, triggeringPrompt);
-  if (stopReason !== "fatalError") await checkpointAndMerge(env, input, stopReason, triggeringPrompt);
+  const candidate = await commitTurn(env, input, stopReason, triggeringPrompt);
+  if (stopReason !== "fatalError" && candidate) await checkpointAndMerge(env, input, candidate, triggeringPrompt);
   await assertFenceCurrent(fence);
   await prisma.session.update({
     where: { id: session.id },

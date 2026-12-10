@@ -5,8 +5,11 @@ import {
   useDeploymentStatus,
   useVercelStatus,
 } from "../hooks/useDeployment";
-import { DeploymentStatus } from "./DeploymentStatus";
 import { Button } from "@/shared/components/ui/Button";
+import { apiErrorCode } from "@/shared/lib/api-error";
+import type { DeployRequest } from "../schemas/deploymentSchemas";
+import { DeploymentStatus } from "./DeploymentStatus";
+import { DeployRecovery } from "./DeployRecovery";
 
 // Shipping to production is the "premium" moment in the product — it is the
 // one place outside billing where pink is the right color.
@@ -16,6 +19,9 @@ export function DeployButton({ projectId, icon }: { projectId: string; icon?: Re
   const deploy = useDeploy(projectId);
   const [deploymentId, setDeploymentId] = useState<string>();
   const { data: deployment } = useDeploymentStatus(projectId, deploymentId);
+
+  const runDeploy = (request: DeployRequest) =>
+    deploy.mutate(request, { onSuccess: (d) => setDeploymentId(d.id) });
 
   if (vercelStatus === undefined) return null;
 
@@ -45,11 +51,7 @@ export function DeployButton({ projectId, icon }: { projectId: string; icon?: Re
         variant="premium"
         size="md"
         className="gap-2 px-5 py-2 text-[13px]"
-        onClick={() =>
-          deploy.mutate(undefined, {
-            onSuccess: (d) => setDeploymentId(d.id),
-          })
-        }
+        onClick={() => runDeploy({})}
         disabled={deploy.isPending}
       >
         {icon}
@@ -57,6 +59,7 @@ export function DeployButton({ projectId, icon }: { projectId: string; icon?: Re
       </Button>
       {deployment && <DeploymentStatus deployment={deployment} />}
       {deploy.isError && <span className="text-xs text-danger">{deploy.error.message}</span>}
+      {deploy.isError && <DeployRecovery code={apiErrorCode(deploy.error)} isPending={deploy.isPending} onDeploy={runDeploy} />}
     </div>
   );
 }

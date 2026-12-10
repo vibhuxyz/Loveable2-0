@@ -1,5 +1,4 @@
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
-import path from "node:path";
 import { templateNeedsDatabase } from "@repo/contracts";
 import {
   decryptSecret,
@@ -11,10 +10,10 @@ import {
   runDeploymentPreflight,
 } from "@repo/db";
 import { Router } from "express";
+import { DeployBodySchema, resolveDeploySource } from "../deploy";
 import { PUBLIC_API_URL, WEB_APP_URL, requireEnv } from "../env";
 import { log } from "../log";
 import { ownedProjectId } from "../ownership";
-import { workspacePath } from "../workspace/manager";
 
 // Two routers, because they have different trust levels. The callback is
 // called by Vercel with no session at all, so it is mounted *before* the
@@ -179,45 +178,6 @@ vercelRouter.delete("/vercel/connection", async (req, res) => {
   res.status(204).end();
 });
 
-// Excludes match LocalRuntime's IGNORED_SEGMENTS (runtime.ts) plus the
-// build-output dirs a fresh workspace never needs to ship.
-const IGNORED_SEGMENTS = new Set([
-  "node_modules",
-  ".git",
-  ".next",
-  "dist",
-  ".turbo",
-]);
-
-async function collectDeployFiles(
-  root: string,
-): Promise<{ file: string; data: string; encoding: "base64" }[]> {
-  const glob = new Bun.Glob("**/*");
-  const files: { file: string; data: string; encoding: "base64" }[] = [];
-  for await (const entry of glob.scan({ cwd: root, dot: false })) {
-    if (
-      [...IGNORED_SEGMENTS].some(
-        (seg) =>
-          entry === seg ||
-          entry.startsWith(`${seg}/`) ||
-          entry.includes(`/${seg}/`),
-      )
-    ) {
-      continue;
-    }
-    const full = path.join(root, entry);
-    const stat = await Bun.file(full).exists();
-    if (!stat) continue;
-    const bytes = await Bun.file(full).arrayBuffer();
-    files.push({
-      file: entry,
-      data: Buffer.from(bytes).toString("base64"),
-      encoding: "base64",
-    });
-  }
-  return files;
-}
-
 // Vercel rejects names that are empty, over 100 chars, contain `---`, or
 // start/end with a hyphen. A raw `toLowerCase().replace()` produces all four
 // from ordinary project names like "My App!" — a 400 the user reads as
@@ -366,7 +326,15 @@ vercelRouter.post("/project/:id/deploy", async (req, res) => {
     });
   }
 
-  const files = await collectDeployFiles(workspacePath(project.id));
+  const body = DeployBodySchema.safeParse(req.body ?? {});
+  if (!body.success) {
+    return res.status(400).json({ error: { code: "INVALID_BODY", message: "Deploy body must be { target?: \"head\" | \"last-verified\", acknowledgeUnchecked?: boolean }." } });
+  }
+  const source = await resolveDeploySource({ projectId: project.id, userId: req.userId!, body: body.data });
+  if (!source.ok) {
+    return res.status(source.status).json({ error: { code: source.code, message: source.message, details: { lastVerifiedSha: source.lastVerifiedSha } } });
+  }
+  const files = source.files;
   const framework =
     project.templateId === "nextjs-fullstack" ? "nextjs" : "vite";
 

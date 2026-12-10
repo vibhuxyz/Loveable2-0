@@ -151,7 +151,19 @@ export type {
 } from "../generated/prisma/client";
 export { StaleLeaseError, assertFenceCurrent, isFenceCurrent, withJobFence, type JobFenceRef } from "./lib/job-fence";
 export { chargeUsage, ledgerTotalForJob, type ChargeResult, type LedgerReconciliation, type UsageCharge } from "./lib/billing-ledger";
-export { getTurnRecord, markTurnCommitted, markTurnCompleted, startTurnRecord, type TurnStatus } from "./lib/turn-record";
+export { getTurnRecord, markTurnCommitted, markTurnCompleted, startTurnRecord, type TurnCommitFields, type TurnStatus } from "./lib/turn-record";
+export {
+  clearMergeIntent,
+  lastVerifiedMergeSha,
+  markTurnMerged,
+  parseMergeIntent,
+  recordMergeIntent,
+  verdictForMergeSha,
+  verdictsForCandidateShas,
+  type MergeIntent,
+  type MergedCommit,
+} from "./turn-merge";
+export { recordDeployAudit, type DeployAuditEntry } from "./deploy-audit";
 export {
   MAX_GRANT_CREDITS,
   applyGrant,

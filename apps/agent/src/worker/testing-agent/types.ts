@@ -22,10 +22,16 @@ export interface RepairDecision {
   readonly mustFix: readonly string[];
 }
 
+export type BrowserStatus = "checked" | "disabled" | "no-pages" | "browser-unavailable" | "app-failed" | "crashed";
+
+export type RepairStatus = "none" | "fixed" | "still-failing" | "repair-failed" | "recheck-unavailable" | "rolled-back";
+
 export interface ReviewOutcome {
-  readonly passed: boolean;
   readonly notes: string;
-  readonly browserChecked: boolean;
+  readonly browser: BrowserStatus;
+  readonly repair: RepairStatus;
+  readonly remaining: readonly string[];
+  readonly isCancelled: boolean;
 }
 
 export interface ReviewInput {

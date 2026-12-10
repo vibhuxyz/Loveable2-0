@@ -1,7 +1,8 @@
 import type { Message as CoreMessage } from "@repo/agent-core";
-import type { VerificationResult } from "@repo/contracts";
+import { canMerge, type VerificationResult } from "@repo/contracts";
 import { runHandoffAgent } from "../handoff-agent";
 import { reviewAfterVerification, type ReviewOutcome } from "../testing-agent";
+import { decideVerdict } from "../turn-verdict";
 import type { TurnEnv } from "./types";
 
 export interface ReviewInput {
@@ -30,7 +31,7 @@ export async function reviewAndHandoff(env: TurnEnv, input: ReviewInput): Promis
     messages: input.messages,
     jobId: job.id,
   });
-  if (!review.passed) return review;
+  if (!canMerge(decideVerdict({ compilePassed: true, compileReasons: [], review }))) return review;
   await runHandoffAgent({
     sessionId: session.id,
     sessionModel: requestedModel,

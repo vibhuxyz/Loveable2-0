@@ -18,6 +18,15 @@ export const vercelStatusSchema = z.object({
 });
 export type VercelStatus = z.infer<typeof vercelStatusSchema>;
 
+export const deployRequestSchema = z.object({
+  target: z.enum(["head", "last-verified"]).optional(),
+  acknowledgeUnchecked: z.boolean().optional(),
+});
+export type DeployRequest = z.infer<typeof deployRequestSchema>;
+
+export const DEPLOY_NEEDS_ACKNOWLEDGEMENT = "UNCHECKED_NEEDS_ACKNOWLEDGEMENT";
+export const DEPLOY_NOT_VERIFIED = "NOT_VERIFIED";
+
 export const TERMINAL_DEPLOYMENT_STATES = new Set([
   "READY",
   "ERROR",

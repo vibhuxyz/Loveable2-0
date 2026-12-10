@@ -1,5 +1,5 @@
 import { httpClient } from "@/shared/lib/httpClient";
-import { deploymentSchema, vercelStatusSchema } from "../schemas/deploymentSchemas";
+import { deploymentSchema, vercelStatusSchema, type DeployRequest } from "../schemas/deploymentSchemas";
 
 export const deploymentApi = {
   // Connection status is per user, not per project — one connect covers
@@ -12,9 +12,9 @@ export const deploymentApi = {
   startVercelConnect: (projectId: string) =>
     httpClient.post<{ url: string }>(`/project/${projectId}/vercel/connect`),
   disconnectVercel: () => httpClient.delete("/vercel/connection"),
-  deploy: (projectId: string) =>
+  deploy: (projectId: string, request: DeployRequest = {}) =>
     httpClient
-      .post(`/project/${projectId}/deploy`)
+      .post(`/project/${projectId}/deploy`, request)
       .then(deploymentSchema.parse),
   getDeployment: (projectId: string, deploymentId: string) =>
     httpClient

@@ -53,7 +53,7 @@ export function ProjectConsoleView({
     if (!vercelStatus?.connected) {
       connectVercel.mutate(project.id);
     } else {
-      deploy.mutate();
+      deploy.mutate({});
     }
   };
 

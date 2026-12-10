@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { deploymentApi } from "../api/deploymentApi";
-import { TERMINAL_DEPLOYMENT_STATES } from "../schemas/deploymentSchemas";
+import { TERMINAL_DEPLOYMENT_STATES, type DeployRequest } from "../schemas/deploymentSchemas";
 
 export function useVercelStatus() {
   return useQuery({
@@ -26,7 +26,7 @@ export function useConnectVercel() {
 export function useDeploy(projectId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: () => deploymentApi.deploy(projectId),
+    mutationFn: (request: DeployRequest = {}) => deploymentApi.deploy(projectId, request),
     onSuccess: (deployment) => {
       queryClient.setQueryData(["deployment", projectId, deployment.id], deployment);
     },

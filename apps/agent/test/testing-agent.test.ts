@@ -130,7 +130,7 @@ describe("reviewAfterVerification", () => {
     expect(repairs[0]).toContain("Fix the shop page overflow");
     expect(persisted.some((row) => row.content.startsWith("Testing Agent: fail."))).toBe(true);
     expect(persisted.some((row) => row.data?.transcriptOnly === true)).toBe(true);
-    expect(outcome.passed).toBe(true);
+    expect(outcome).toMatchObject({ browser: "disabled", repair: "fixed", remaining: [] });
   });
 
   it("does not repair a clean pass", async () => {
@@ -151,7 +151,7 @@ describe("reviewAfterVerification", () => {
     expect(persisted.some((row) => row.content.includes("No defect."))).toBe(true);
     expect(persisted.some((row) => row.content.startsWith("Testing Agent: code review only, not checked in a browser."))).toBe(true);
     expect(persisted.some((row) => row.content.startsWith("Testing Agent: pass."))).toBe(false);
-    expect(outcome).toEqual({ passed: true, notes: "No defect.", browserChecked: false });
+    expect(outcome).toEqual({ notes: "No defect.", browser: "disabled", repair: "none", remaining: [], isCancelled: false });
   });
 
   it("does not report a pass when the repair turn fails", async () => {
@@ -161,6 +161,7 @@ describe("reviewAfterVerification", () => {
       ]),
       repairTurn: async () => false,
     }));
-    expect(outcome.passed).toBe(false);
+    expect(outcome.repair).toBe("repair-failed");
+    expect(outcome.remaining).toEqual(["Fix the import"]);
   });
 });
