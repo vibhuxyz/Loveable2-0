@@ -57,7 +57,7 @@ async function waitForIntegrationChoices(
   const createdAt = new Date();
   const ids = opened.map((request) => request.id);
   const providers = opened.map((request) => request.provider);
-  const intro = `Before I build, choose how to connect ${providerList(providers)}. Pick the Appwright test key to start right away, or use your own keys.`;
+  const intro = `Before I build, choose how to connect ${providerList(providers)}. Pick the Loveable2.0 test key to start right away, or use your own keys.`;
   await input.persist({
     role: "assistant",
     type: "text",

@@ -8,6 +8,7 @@ import type {
 } from "@repo/contracts";
 import { templateNeedsDatabase } from "@repo/contracts";
 import { getMongoClient, prisma } from "@repo/db";
+import { findViewedDatabase } from "./find-viewed-database.ts";
 import { introspectLiveCollection, mergeBlueprintEntities } from "./introspect-collection.ts";
 import { serializeDoc } from "./serialize-document.ts";
 
@@ -34,10 +35,7 @@ export async function inspectDatabase(
     };
   }
 
-  const dbRow = await prisma.projectDatabase.findFirst({
-    where: { projectId },
-    orderBy: { createdAt: "desc" },
-  });
+  const dbRow = await findViewedDatabase(projectId);
 
   if (!dbRow || dbRow.status !== "READY" || !dbRow.databaseName) {
     const status = (dbRow?.status ? dbRow.status.toLowerCase() : "pending") as ProjectDatabaseStatus;
@@ -102,10 +100,7 @@ export async function getCollectionDocuments(
   });
   if (!project) return null;
 
-  const dbRow = await prisma.projectDatabase.findFirst({
-    where: { projectId },
-    orderBy: { createdAt: "desc" },
-  });
+  const dbRow = await findViewedDatabase(projectId);
   if (!dbRow || dbRow.status !== "READY" || !dbRow.databaseName) return null;
 
   const safeLimit = Math.min(Math.max(1, limit), 100);

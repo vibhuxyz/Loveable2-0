@@ -1,4 +1,4 @@
-import { createRootRoute, createRoute, createRouter, redirect } from "@tanstack/react-router";
+import { createRootRoute, createRoute, createRouter, lazyRouteComponent, redirect } from "@tanstack/react-router";
 import { RootLayout } from "@/app/layouts/RootLayout";
 import { DashboardPage } from "@/routes/DashboardPage";
 import { OpsPage } from "@/routes/OpsPage";
@@ -50,12 +50,19 @@ const opsRoute = createRoute({
   component: OpsPage,
 });
 
+const adminRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/admin",
+  component: lazyRouteComponent(() => import("@/routes/AdminPage"), "AdminPage"),
+});
+
 const routeTree = rootRoute.addChildren([
   dashboardRoute,
   dashboardRedirectRoute,
   projectRoute,
   sectionCatalogRoute,
   opsRoute,
+  adminRoute,
 ]);
 
 export const router = createRouter({ routeTree });

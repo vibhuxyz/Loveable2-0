@@ -8,7 +8,10 @@ import { environmentKeys } from "@/features/environment";
 import { agentApi } from "../api/agentApi";
 import { agentQuestionKeys } from "../questions";
 import { agentStore } from "../store/agentStore";
+import { createDeltaBuffer } from "../store/delta-buffer";
 import type { SessionStatus } from "../schemas/agentSchemas";
+
+const GENERATING_STATUS = "Generating response…";
 
 export interface SessionUsage {
   costCredits: number;
@@ -36,6 +39,7 @@ export function useConversationStream(
     if (!sessionId) return;
     let cancelled = false;
     let disconnect: (() => void) | undefined;
+    const deltaBuffer = createDeltaBuffer((text) => agentStore.getState().setDelta((delta) => delta + text));
 
     (async () => {
       const history = await agentApi.getConversation(sessionId, -1);
@@ -48,6 +52,7 @@ export function useConversationStream(
         agentApi.streamUrl(sessionId, lastSeq),
         {
           onMessage: ({ message }) => {
+            deltaBuffer.discard();
             agentStore.getState().appendMessage(message);
             const featureReady = message.data?.featureReady;
             if (featureReady) usePreviewNavStore.getState().showRoute(sessionId, featureReady.route ?? "/");
@@ -96,8 +101,9 @@ export function useConversationStream(
             }
           },
           onDelta: (frame) => {
-            agentStore.getState().setRunning(true, "Generating response…");
-            agentStore.getState().setDelta((d) => d + frame.delta);
+            const { running, statusDetail } = agentStore.getState();
+            if (!running || statusDetail !== GENERATING_STATUS) agentStore.getState().setRunning(true, GENERATING_STATUS);
+            deltaBuffer.push(frame.delta);
           },
           onUsage: (frame) => {
             onUsageRef.current?.(frame);
@@ -119,6 +125,7 @@ export function useConversationStream(
 
     return () => {
       cancelled = true;
+      deltaBuffer.discard();
       disconnect?.();
     };
     // `initialStatus` is only read once, to seed the store at connect time —

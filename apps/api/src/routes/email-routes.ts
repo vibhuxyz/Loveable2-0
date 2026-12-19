@@ -89,8 +89,8 @@ emailRouter.post("/v1/projects/:id/environment/send-test-email", async (req, res
       environment: parsed.data.environment,
       to: parsed.data.to,
       subject: parsed.data.subject,
-      text: parsed.data.text ?? "This is a test email sent from Appwright to verify your email provider configuration.",
-      html: parsed.data.html ?? "<p>This is a test email sent from <strong>Appwright</strong> to verify your email provider configuration.</p>",
+      text: parsed.data.text ?? "This is a test email sent from Loveable2.0 to verify your email provider configuration.",
+      html: parsed.data.html ?? "<p>This is a test email sent from <strong>Loveable2.0</strong> to verify your email provider configuration.</p>",
     });
 
     const responsePayload = SendTestEmailResponse.parse({

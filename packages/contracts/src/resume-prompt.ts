@@ -1,10 +1,18 @@
 export const RESUME_PROMPT = "Continue building the remaining tasks in the plan until complete.";
 
 const STOP_CONTEXT_INTRO = "The last run stopped because: ";
+const LAST_REQUEST_INTRO = "My last request, which that run did not finish: ";
+const MAX_LAST_REQUEST_CHARS = 1200;
 
-export function resumePrompt(stopDetail?: string): string {
-  const detail = stopDetail?.replace(/\s+/g, " ").trim();
-  return detail ? `${RESUME_PROMPT}\n\n${STOP_CONTEXT_INTRO}${detail}` : RESUME_PROMPT;
+function flatten(text: string | undefined): string {
+  return text?.replace(/\s+/g, " ").trim() ?? "";
+}
+
+export function resumePrompt(stopDetail?: string, lastRequest?: string): string {
+  const detail = flatten(stopDetail);
+  const request = flatten(lastRequest).slice(0, MAX_LAST_REQUEST_CHARS);
+  const parts = [RESUME_PROMPT, ...(request ? [`${LAST_REQUEST_INTRO}${request}`] : []), ...(detail ? [`${STOP_CONTEXT_INTRO}${detail}`] : [])];
+  return parts.join("\n\n");
 }
 
 export function isResumePrompt(prompt: string): boolean {

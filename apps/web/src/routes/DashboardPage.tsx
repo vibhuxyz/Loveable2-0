@@ -2,7 +2,7 @@ import { useState } from "react";
 import { AppHeader } from "@/app/layouts/AppHeader";
 import { DashboardView } from "@/features/dashboard/components/DashboardView";
 import { CreateProjectModal } from "@/features/dashboard/components/CreateProjectModal";
-import type { TemplateItem } from "@/features/dashboard/data/templatesData";
+import type { TemplateItem } from "@/shared/templates";
 
 export function DashboardPage() {
   const [searchQuery, setSearchQuery] = useState("");

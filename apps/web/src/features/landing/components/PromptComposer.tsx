@@ -1,14 +1,58 @@
-import { useState } from "react";
-import { Button } from "@/shared/components/ui/Button";
+import { ChunkyButton, ProgressButton } from "@/shared/components/buttons";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { cn } from "@/shared/lib/cn";
 import { DEFAULT_PROMPT, QUICK_PROMPTS, STACK_BADGES } from "../data/content";
+
+const HEADER_OFFSET_PX = 76;
+const INLINE_CLASS = "mx-auto max-w-270 px-6 pt-5 pb-4 text-center sm:pt-8 sm:pb-5";
+const DOCK_MOTION = { durationMs: 700, easing: "cubic-bezier(0.22, 1, 0.36, 1)" } as const;
+const DOCKED_CLASS = "fixed inset-x-0 bottom-10 z-30 mx-auto max-w-270 px-6 text-center";
 
 export function PromptComposer({ onSubmit }: { onSubmit: () => void }) {
   const [isOpen, setIsOpen] = useState(false);
   const [promptText, setPromptText] = useState(DEFAULT_PROMPT);
+  const [isDocked, setIsDocked] = useState(false);
+  const [reservedHeightPx, setReservedHeightPx] = useState(0);
+  const sentinelRef = useRef<HTMLDivElement>(null);
+  const composerRef = useRef<HTMLDivElement>(null);
+  const previousTopRef = useRef<number | null>(null);
+  const isDockedRef = useRef(false);
+
+  useLayoutEffect(() => {
+    isDockedRef.current = isDocked;
+    const composer = composerRef.current;
+    const previousTop = previousTopRef.current;
+    previousTopRef.current = null;
+    if (!composer || previousTop === null) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const offsetPx = previousTop - composer.getBoundingClientRect().top;
+    composer.animate(
+      [{ transform: `translateY(${offsetPx}px)` }, { transform: "translateY(0)" }],
+      { duration: DOCK_MOTION.durationMs, easing: DOCK_MOTION.easing },
+    );
+  }, [isDocked]);
+
+  useEffect(() => {
+    const sentinel = sentinelRef.current;
+    if (!sentinel) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry) return;
+        const isScrolledPast = !entry.isIntersecting && entry.boundingClientRect.top < HEADER_OFFSET_PX;
+        if (isScrolledPast) setReservedHeightPx(composerRef.current?.offsetHeight ?? 0);
+        if (isScrolledPast !== isDockedRef.current) previousTopRef.current = composerRef.current?.getBoundingClientRect().top ?? null;
+        setIsDocked(isScrolledPast);
+      },
+      { rootMargin: `-${HEADER_OFFSET_PX}px 0px 0px 0px` },
+    );
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, []);
 
   return (
-    <div className="sticky top-19 z-30 mx-auto max-w-270 px-6 pt-5 pb-4 text-center sm:pt-8 sm:pb-5">
+    <div className="relative" style={isDocked ? { height: reservedHeightPx } : undefined}>
+      <div ref={sentinelRef} aria-hidden className="pointer-events-none absolute top-0 h-px w-full" />
+    <div ref={composerRef} className={isDocked ? DOCKED_CLASS : INLINE_CLASS}>
       <div
         className={cn(
           "pointer-events-auto mx-auto text-left transition-[max-width] duration-300 ease-out",
@@ -29,6 +73,7 @@ export function PromptComposer({ onSubmit }: { onSubmit: () => void }) {
               </button>
             </div>
             <textarea
+              aria-label="Describe the app you want to build"
               value={promptText}
               onChange={(event) => setPromptText(event.target.value)}
               rows={3}
@@ -58,38 +103,30 @@ export function PromptComposer({ onSubmit }: { onSubmit: () => void }) {
                   </span>
                 ))}
               </div>
-              <a
-                href="#how"
-                className="rounded-[11px] border border-border bg-surface-2 px-4.5 py-3 text-sm font-semibold text-foreground"
-              >
-                See the run
-              </a>
-              <Button
-                variant="primary"
-                size="lg"
-                className="w-auto rounded-[11px] px-6.5 py-3.5 text-[14.5px] shadow-[0_14px_40px_-18px_rgba(227,252,24,0.6)]"
-                onClick={onSubmit}
-              >
+              <ChunkyButton href="#how">See the run</ChunkyButton>
+              <ProgressButton pendingLabel="Starting your build…" onComplete={onSubmit}>
                 Build it free
-              </Button>
+              </ProgressButton>
             </div>
           </div>
         ) : (
           <button
             type="button"
             onClick={() => setIsOpen(true)}
-            className="flex w-full cursor-text items-center gap-3.5 rounded-full border border-border bg-surface py-2.5 pr-2.5 pl-5.5 text-left shadow-[0_22px_60px_-34px_rgba(0,0,0,0.95)] hover:border-[#3a3d3f]"
+            className="flex w-full cursor-text items-center gap-2 rounded-full border border-border bg-surface py-2.5 pr-2.5 pl-3 text-left shadow-[0_22px_60px_-34px_rgba(0,0,0,0.95)] hover:border-[#3a3d3f] sm:gap-3.5 sm:pl-5.5"
           >
             <span className="size-[7px] flex-none animate-pulse-dot rounded-full bg-lime" />
             <span className="min-w-0 flex-1 truncate font-geist text-[15px] text-muted">
-              Describe the app you want to build…
+              <span className="sm:hidden">Describe your app…</span>
+              <span className="hidden sm:inline">Describe the app you want to build…</span>
             </span>
-            <span className="flex-none rounded-full bg-lime px-6 py-3 text-[14.5px] font-bold text-background-deep">
+            <span className="flex-none rounded-full bg-lime p-3 text-sm font-bold text-background-deep sm:px-6 sm:text-[14.5px]">
               Build it free
             </span>
           </button>
         )}
       </div>
+    </div>
     </div>
   );
 }

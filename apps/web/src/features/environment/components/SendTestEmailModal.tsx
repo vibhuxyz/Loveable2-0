@@ -27,7 +27,7 @@ export function SendTestEmailModal({
       const res = await sendEmail.mutateAsync({
         environment,
         to: to.trim(),
-        subject: `Appwright Test Email [${environment}]`,
+        subject: `Loveable2.0 Test Email [${environment}]`,
       });
       setResult(res);
     } catch (err) {

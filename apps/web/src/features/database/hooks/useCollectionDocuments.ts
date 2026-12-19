@@ -1,6 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { databaseApi } from "../api/databaseApi";
 
+const DOCUMENTS_POLL_MS = 10_000;
+
 export function collectionDocumentsQueryKey(
   projectId: string,
   collectionName: string,
@@ -32,5 +34,6 @@ export function useCollectionDocuments(
         signal,
       ),
     enabled: Boolean(projectId && collectionName),
+    refetchInterval: DOCUMENTS_POLL_MS,
   });
 }

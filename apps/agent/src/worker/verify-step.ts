@@ -3,10 +3,11 @@ import {
   shouldRetryVerification,
   type VerifyOutcome,
 } from "@repo/decision-engine";
-import { verifyWorkspace } from "@repo/verify";
+import { runInstall, verifyInstalledWorkspace } from "@repo/verify";
 import { attachVerification } from "./attach-verification";
 import { publishStatus } from "./persist";
 import { formatFailures } from "./verify-failure";
+import { withWorkspace } from "./locks";
 import { collectIdentity, recordCompileVerified, recordViolation, runStable, type StableRun } from "./workspace-revision";
 
 export interface VerifyStepParams {
@@ -30,12 +31,18 @@ async function recordCompileRevision(worktreeDir: string, run: StableRun<Verific
   if (run.kind === "stable" && passed) recordCompileVerified(worktreeDir, await collectIdentity(worktreeDir, run.treeHash));
 }
 
+async function verifyAfterInstall(worktreeDir: string): Promise<StableRun<VerificationResult[]>> {
+  const install = await withWorkspace(worktreeDir, () => runInstall(worktreeDir));
+  if (!install.ok) return runStable(worktreeDir, async () => [install]);
+  return runStable(worktreeDir, () => verifyInstalledWorkspace(worktreeDir));
+}
+
 export async function runVerifyStep(
   params: VerifyStepParams,
 ): Promise<VerifyStepResult> {
   const { sessionId, worktreeDir, maxAttempts, history } = params;
   publishStatus(sessionId, "RUNNING", "Verifying workspace changes…");
-  const run = await runStable(worktreeDir, () => verifyWorkspace(worktreeDir));
+  const run = await verifyAfterInstall(worktreeDir);
   const results = run.value;
   await attachVerification(sessionId, results);
 

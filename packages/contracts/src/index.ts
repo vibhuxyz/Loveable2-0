@@ -1,9 +1,34 @@
 export * from "./events";
 export * from "./project.schema";
+export * from "./site-content";
+export * from "./gallery.schema";
 export * from "./project-database.schema";
 export * from "./session.schema";
 export * from "./models.catalog";
 export * from "./billing";
+export {
+  PAGE_VIEW_WARNING_RATIO,
+  PLAN_HOSTING_LIMITS,
+  hostingLimitsFor,
+  isNearPageViewLimit,
+  isOverPageViewLimit,
+  HOSTING_MODES,
+  HOSTING_STATES,
+  ProjectHostingSchema,
+  AddDomainRequestSchema,
+  DOMAIN_STATUSES,
+  DnsRecordSchema,
+  MAX_HOSTNAME_CHARS,
+  ProjectDomainListSchema,
+  ProjectDomainSchema,
+  normalizeHostname,
+  type AddDomainRequest,
+  type DnsRecord,
+  type HostingLimits,
+  type HostnameResult,
+  type ProjectDomain,
+  type ProjectHosting,
+} from "./hosting";
 export * from "./theme";
 export * from "./user.schema";
 export * from "./blueprint.schema";
@@ -210,6 +235,16 @@ export {
   type TurnCheckpoint,
   type TurnRow,
 } from "./revert-marker";
+export {
+  buildVersionGroups,
+  isSeqInRanges,
+  latestPromptGroup,
+  supersededRanges,
+  versionRootOf,
+  withoutSupersededRows,
+  type SeqRange,
+  type VersionGroup,
+} from "./message-versions";
 export { OWNER_FIELD, OWNER_MODULE_FILE, USER_ENTITY_NAME, isOwnedEntity } from "./entity-ownership";
 export {
   FeatureProgressSchema,

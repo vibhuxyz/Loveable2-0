@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { AnnouncementBar } from "./AnnouncementBar";
 import { LandingHeader } from "./LandingHeader";
-import { PromptComposer } from "./PromptComposer";
 import { ShowcaseStrip } from "./ShowcaseStrip";
 import { ModelsSection } from "./ModelsSection";
 import { TemplatesSection } from "./TemplatesSection";
@@ -26,12 +25,11 @@ export function LandingPage({ onLoginClick, onGetStartedClick }: LandingPageProp
     <div className="fixed inset-0 overflow-x-clip overflow-y-auto bg-background font-geist text-foreground antialiased [&_a]:text-foreground [&_a:hover]:text-lime">
       {!isBarDismissed && <AnnouncementBar onDismiss={() => setIsBarDismissed(true)} />}
       <LandingHeader onLoginClick={onLoginClick} onSignupClick={onGetStartedClick} />
-      <PromptComposer onSubmit={onGetStartedClick} />
-      <ShowcaseStrip />
+      <ShowcaseStrip onSubmit={onGetStartedClick} />
       <ModelsSection />
-      <TemplatesSection />
+      <TemplatesSection onUseTemplate={onGetStartedClick} />
       <PlatformSection />
-      <WorkspacePreviewSection />
+      <WorkspacePreviewSection onSeeLive={onGetStartedClick} />
       <PricingSection onFreeClick={onGetStartedClick} onProClick={onGetStartedClick} />
       <FinalCtaSection onCtaClick={onGetStartedClick} />
       <LandingFooter />

@@ -55,6 +55,7 @@ export const IntegrationConfigurationResponseSchema = z.object({
   configuredFields: z.array(z.string()),
   lastTestedAt: z.string().nullable(),
   lastError: z.string().nullable(),
+  isUsedByApp: z.boolean().optional(),
   message: z.string().optional(),
 }).strict();
 export type IntegrationConfigurationResponse = z.infer<typeof IntegrationConfigurationResponseSchema>;

@@ -77,7 +77,7 @@ export function buildConfigureRequests(input: {
   draft: CredentialDraft;
 }): ConfigureRequestsResult {
   if (input.draft.choice === null) {
-    return { ok: false, message: "Choose the Appwright test key or your own key", fieldErrors: {} };
+    return { ok: false, message: "Choose the Loveable2.0 test key or your own key", fieldErrors: {} };
   }
   if (input.draft.choice === "YOUR_KEY") return buildOwnKeyRequests(input);
   return {

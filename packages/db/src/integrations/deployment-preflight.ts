@@ -161,7 +161,7 @@ function failConfiguration(
   message: string,
 ): void {
   result.checks.push({ name: `${provider}_configuration`, status: "failed", message });
-  result.errors.push(`${label} ${message}`);
+  result.errors.push(message);
 }
 
 function isRuntimeProvider(provider: string): provider is "razorpay" | "google-oauth" | "cloudinary" {

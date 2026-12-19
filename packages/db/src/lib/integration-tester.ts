@@ -41,7 +41,7 @@ async function testMongoIntegration(
   ]);
   const uri = chooseMongoTestUri(envVars.MONGODB_URI, platformUri);
   if (!uri && environment === "production") {
-    return { status: "configured", message: "The Appwright database is created on first deploy." };
+    return { status: "configured", message: "The Loveable2.0 database is created on first deploy." };
   }
   if (!uri) {
     return { status: "missing", message: `MongoDB is not configured for ${environment}` };

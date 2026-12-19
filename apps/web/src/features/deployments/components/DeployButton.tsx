@@ -3,18 +3,19 @@ import {
   useConnectVercel,
   useDeploy,
   useDeploymentStatus,
-  useVercelStatus,
 } from "../hooks/useDeployment";
+import { useDeployAccess } from "../hooks/useHosting";
 import { Button } from "@/shared/components/ui/Button";
 import { apiErrorCode } from "@/shared/lib/api-error";
-import type { DeployRequest } from "../schemas/deploymentSchemas";
+import { DEPLOY_PREFLIGHT_FAILED, type DeployRequest } from "../schemas/deploymentSchemas";
 import { DeploymentStatus } from "./DeploymentStatus";
 import { DeployRecovery } from "./DeployRecovery";
+import { GalleryToggle } from "./GalleryToggle";
 
 // Shipping to production is the "premium" moment in the product — it is the
 // one place outside billing where pink is the right color.
 export function DeployButton({ projectId, icon }: { projectId: string; icon?: ReactNode }) {
-  const { data: vercelStatus } = useVercelStatus();
+  const access = useDeployAccess(projectId);
   const connectVercel = useConnectVercel();
   const deploy = useDeploy(projectId);
   const [deploymentId, setDeploymentId] = useState<string>();
@@ -23,9 +24,11 @@ export function DeployButton({ projectId, icon }: { projectId: string; icon?: Re
   const runDeploy = (request: DeployRequest) =>
     deploy.mutate(request, { onSuccess: (d) => setDeploymentId(d.id) });
 
-  if (vercelStatus === undefined) return null;
+  const isPreflightFailure = deploy.isError && apiErrorCode(deploy.error) === DEPLOY_PREFLIGHT_FAILED;
 
-  if (!vercelStatus.connected) {
+  if (access === "loading") return null;
+
+  if (access === "needs-connect") {
     return (
       <div className="flex items-center gap-2">
         <Button
@@ -58,7 +61,8 @@ export function DeployButton({ projectId, icon }: { projectId: string; icon?: Re
         {deploy.isPending ? "Deploying…" : "Deploy"}
       </Button>
       {deployment && <DeploymentStatus deployment={deployment} />}
-      {deploy.isError && <span className="text-xs text-danger">{deploy.error.message}</span>}
+      {deployment?.readyState === "READY" && deployment.aliasUrl && <GalleryToggle projectId={projectId} aliasUrl={deployment.aliasUrl} />}
+      {deploy.isError && !isPreflightFailure && <span className="text-xs text-danger">{deploy.error.message}</span>}
       {deploy.isError && <DeployRecovery code={apiErrorCode(deploy.error)} isPending={deploy.isPending} onDeploy={runDeploy} />}
     </div>
   );

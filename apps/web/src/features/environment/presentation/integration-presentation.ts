@@ -50,7 +50,7 @@ export function credentialSourceLabel(provider: IntegrationProvider, source: Cre
   const isDatabase = provider === "mongodb";
   switch (source) {
     case "APPWRIGHT_TEST_KEY":
-      return isDatabase ? "Appwright database" : "Appwright test key";
+      return isDatabase ? "Loveable2.0 database" : "Loveable2.0 test key";
     case "YOUR_KEY":
       return isDatabase ? "Your MongoDB URI" : "Your key";
     case "NOT_SET":
@@ -70,7 +70,7 @@ export function databaseSourcePresentation(
 ): StatusPresentation & { detail: string | null } {
   switch (database.source) {
     case "APPWRIGHT":
-      return { label: "Appwright database", tone: "success", detail: database.databaseName };
+      return { label: "Loveable2.0 database", tone: "success", detail: database.databaseName };
     case "BYOK":
       return { label: "Your MongoDB URI", tone: "success", detail: null };
     case "NOT_PROVISIONED":

@@ -4,16 +4,18 @@ import { loadSkills } from "../src/server";
 import { detectArtDirection } from "../src/sections/direction";
 import { DEFAULT_DESIGN_BLOCK, type Page } from "@repo/contracts";
 
-const NONE: SkillSignals = { isUiTask: false, hasSections: false, hasMotion: false, hasInteraction: false, hasImages: false, isRepair: false };
+const NONE: SkillSignals = { isUiTask: false, hasSections: false, hasForm: false, hasMotion: false, hasInteraction: false, hasImages: false, isRepair: false };
 
 describe("selectSkills", () => {
   it.each([
     [NONE, []],
-    [{ ...NONE, isUiTask: true }, ["art-direction"]],
-    [{ ...NONE, isUiTask: true, hasSections: true, hasMotion: true, hasImages: true }, ["art-direction", "layout-composition", "motion-design", "visual-assets"]],
+    [{ ...NONE, isUiTask: true }, ["art-direction", "button-design"]],
+    [{ ...NONE, isUiTask: true, hasSections: true, hasMotion: true, hasImages: true }, ["art-direction", "button-design", "layout-composition", "motion-design", "visual-assets"]],
     [{ ...NONE, isUiTask: true, isRepair: true }, ["visual-quality-review"]],
-    [{ ...NONE, isUiTask: true, hasSections: true, hasMotion: true, hasInteraction: true, hasImages: true }, ["art-direction", "layout-composition", "motion-design", "creative-interactions", "visual-assets"]],
+    [{ ...NONE, isUiTask: true, hasSections: true, hasMotion: true, hasInteraction: true, hasImages: true }, ["art-direction", "button-design", "layout-composition", "motion-design", "creative-interactions", "visual-assets"]],
     [{ ...NONE, isUiTask: true, hasInteraction: true, isRepair: true }, ["visual-quality-review"]],
+    [{ ...NONE, isUiTask: true, hasForm: true }, ["art-direction", "button-design", "form-design"]],
+    [{ ...NONE, isUiTask: true, hasForm: true, isRepair: true }, ["visual-quality-review"]],
   ] as const)("loads only the skills the task signals need", (signals, expected) => {
     expect(selectSkills(signals)).toEqual([...expected]);
   });

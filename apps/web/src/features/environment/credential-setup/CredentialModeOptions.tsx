@@ -58,14 +58,14 @@ export function CredentialModeOptions({
       {isTestKeyAvailable ? (
         <CredentialOption
           label={copy.testKeyLabel}
-          hint={isTestKeyExhausted ? "The Appwright test allowance is used up for this project." : copy.testKeyHint}
+          hint={isTestKeyExhausted ? "The Loveable2.0 test allowance is used up for this project." : copy.testKeyHint}
           isSelected={choice === "APPWRIGHT_TEST_KEY"}
           isDisabled={isTestKeyExhausted}
           onSelect={() => onChoose("APPWRIGHT_TEST_KEY")}
         />
       ) : (
         <p className="rounded-xl border border-dashed border-border px-3 py-2.5 text-xs text-muted">
-          An Appwright test key isn't available for {name}. Connect your own account below.
+          A Loveable2.0 test key isn't available for {name}. Connect your own account below.
         </p>
       )}
       <CredentialOption

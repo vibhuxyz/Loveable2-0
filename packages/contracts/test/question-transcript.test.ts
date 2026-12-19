@@ -91,7 +91,7 @@ describe("reply builders", () => {
 
   it("names the connection mode, or skips when nothing connected", () => {
     const reply = integrationReply([{ provider: "razorpay", status: "CONNECTED", credentialMode: "APPWRITE_MANAGED" }]);
-    expect(reply.items[0]).toEqual({ label: "Razorpay", text: "How should I connect it?", answer: "Appwright test key" });
+    expect(reply.items[0]).toEqual({ label: "Razorpay", text: "How should I connect it?", answer: "Loveable2.0 test key" });
     expect(integrationReply([{ provider: "mongodb", status: "DISMISSED" }]).outcome).toBe("skipped");
   });
 

@@ -32,7 +32,7 @@ function sectionOf(key: string): SecretSection {
 }
 
 function emptyMessage(section: SecretSection, environment: IntegrationEnvironment): string {
-  if (section === "system") return "Appwright platform credentials stay in the server secret store and are never listed here.";
+  if (section === "system") return "Loveable2.0 platform credentials stay in the server secret store and are never listed here.";
   if (section === "integration") return `No integration credentials are saved for ${environment}. Manage them from Connectors.`;
   return `No project variables are registered for ${environment}.`;
 }

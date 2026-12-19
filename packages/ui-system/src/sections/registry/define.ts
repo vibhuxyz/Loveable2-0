@@ -11,7 +11,7 @@ const CHECKS: readonly QualityCheck[] = [
   {
     id: "license",
     status: "passed",
-    detail: "Original Appwright section. No third-party source was copied.",
+    detail: "Original Loveable2.0 section. No third-party source was copied.",
   },
   {
     id: "stack",
@@ -34,7 +34,7 @@ const PATTERN_CHECKS: readonly QualityCheck[] = [
   {
     id: "license",
     status: "passed",
-    detail: "Original Appwright layout. Motion effects it imports are vendored from Aceternity UI or React Bits and listed in SOURCE_DECISIONS.",
+    detail: "Original Loveable2.0 layout. Motion effects it imports are vendored from Aceternity UI or React Bits and listed in SOURCE_DECISIONS.",
   },
   {
     id: "stack",

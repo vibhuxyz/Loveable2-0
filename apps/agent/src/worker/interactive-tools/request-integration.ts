@@ -14,7 +14,7 @@ import { computeWaitBudgetMs } from "./wait-budget";
 
 const DESCRIPTION =
   "Ask the user to connect a provider (razorpay, cloudinary, email, google-oauth, mongodb) and wait until it is connected. " +
-  "The user picks the Appwright test key or their own key in a secure card; you never see or handle the secret. " +
+  "The user picks the Loveable2.0 test key or their own key in a secure card; you never see or handle the secret. " +
   "Call it before writing code that needs the provider. Always explain the reason in one short sentence.";
 
 async function requestIntegration(ctx: InteractiveToolContext, rawArgs: unknown, runtime: Runtime): Promise<string> {
@@ -62,7 +62,7 @@ export function createRequestIntegrationTool(ctx: InteractiveToolContext): Tool 
   return {
     name: "request_integration",
     description: DESCRIPTION,
-    capabilityHint: "Ask the user to connect a provider with an Appwright test key or their own key, then wait.",
+    capabilityHint: "Ask the user to connect a provider with a Loveable2.0 test key or their own key, then wait.",
     args: RequestIntegrationArgsSchema,
     executionMode: "sequential",
     execute: (args, toolContext) => requestIntegration(ctx, args, toolContext.runtime),

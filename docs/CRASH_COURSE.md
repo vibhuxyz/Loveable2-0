@@ -66,6 +66,8 @@ Six lines. If a card grows past that, the concept deserved a real session and be
 | [Single-route state reconciliation](#single-route-state-reconciliation)                      | 2026-09-15 | V1 (D62)                           | ✅ shipped             |
 | [Ambient trace propagation via AsyncLocalStorage](#ambient-trace-propagation-via-asynclocalstorage) | 2026-09-21 | V1 / Core                          | ✅ shipped             |
 | [LLM-as-classifier](#llm-as-classifier)                                                    | 2026-09-22 | V1.2                               | ✅ shipped             |
+| [Metering from provider logs](#metering-from-provider-logs)                                | 2026-12-19 | V6 Slice 4 (D96)                   | 🟡 taught, not shipped |
+| [Domain ownership by DNS](#domain-ownership-by-dns)                                        | 2026-12-19 | V6 Slice 4 (D97)                   | 🟡 taught, not shipped |
 
 **Mentioned but not yet taught** — these got a sentence, not a card. They are owed one when the
 version reaches them: backpressure (V1) · DAG scheduling & topological sort (V4) · warm pools & cold start (V3) · circuit breakers (V6).
@@ -489,6 +491,28 @@ version reaches them: backpressure (V1) · DAG scheduling & topological sort (V4
 **Here** — [D72](./DECISIONS.md#decision-72-intake-questions-carry-model-generated-multiple-choice-options-not-a-fixed-yesno--active-2026-10-19-target-v4-intake). `PromptQuestionSchema.options`/`defaultOptionIndex` in `packages/contracts`, threaded through `generate-questions.ts`'s model prompt, `apply-prompt-answers.ts`, and the `question-flow` UI's per-option buttons.
 **Costs** — the model now also decides *which* options to offer, which can fail in a new way (too few, duplicate, or a nonsensical default index) — handled by dropping the question or clamping the index to `0`, the same fail-closed posture as a malformed-JSON response.
 **Go deeper** — V4, once intake questions feed the planner's requirement engine directly instead of only building a prompt string.
+
+---
+
+### Metering from provider logs
+
+**What** — count each visit from the access logs the host sends us, not from code inside the site.
+**Why** — Vercel serves the site, not us, so no request ever passes through our server to be counted.
+**Like** — a toll road that bills from its camera records, not a guard at every exit.
+**Here** — [D96](./DECISIONS.md#decision-96-sites-are-hosted-on-our-vercel-team-by-default-metered-by-page-views-with-a-hard-cap--active-2026-12-19-amends-d41-user-decided). `POST /v1/hosting/usage-drain` checks the signature, skips a batch it has seen (by SHA-256), counts page loads per day, and the enforcer pauses a site over its cap.
+**Costs** — counts arrive late (batches plus a 10-minute enforcer), so a cap is soft by a few minutes; logs say nothing about sites on the user's own Vercel.
+**Go deeper** — the day billing is per request or per GB, not per page view, and late counts start costing real money.
+
+---
+
+### Domain ownership by DNS
+
+**What** — to prove you own a domain, put a value we give you into its DNS; to send its visitors to the site, point it at the host.
+**Why** — anyone can type any domain into a form; only the real owner can change that domain's DNS.
+**Like** — proving you live at an address by receiving a letter there, then setting up mail forwarding.
+**Here** — [D97](./DECISIONS.md#decision-97-custom-domains-are-attached-through-vercels-project-domain-api-and-we-store-only-their-status--active-2026-12-19-target-v6-slice-4-user-requested). Vercel returns a TXT record (ownership) and a CNAME or A record (routing); `project_domains` stores them with the status, and the user presses refresh after changing DNS.
+**Costs** — DNS changes take minutes to hours to be seen, and users get record types wrong; the UI has to show exactly what to paste.
+**Go deeper** — wildcard subdomains for every site (O24), and apex domains that cannot use CNAME.
 
 ---
 

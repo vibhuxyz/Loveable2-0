@@ -12,6 +12,7 @@ import { SessionStats } from "@/features/workspace/components/SessionStats";
 import { useBillingModalStore } from "@/features/billing/store/billingModalStore";
 import type { Session } from "@/features/agent/schemas/agentSchemas";
 import { ProfileMenu } from "./ProfileMenu";
+import { BrandMark, BrandName } from "@/shared/components/brand";
 
 function Wordmark() {
   return (
@@ -19,11 +20,9 @@ function Wordmark() {
       to="/"
       className="flex shrink-0 items-center gap-2 text-foreground transition-opacity hover:opacity-80"
     >
-      <div className="grid size-7 place-items-center rounded-lg bg-lime font-mono text-xs font-black text-background">
-        A
-      </div>
-      <span className="font-mono text-sm font-bold tracking-tight text-foreground">
-        appwright
+      <BrandMark className="size-7" />
+      <span className="text-base text-foreground">
+        <BrandName />
       </span>
     </Link>
   );

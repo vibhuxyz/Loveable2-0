@@ -6,7 +6,7 @@ export interface RouteDefinition {
 
 const ROUTE_PATTERN = /\b(\w+)\.(get|post|put|patch|delete)\(\s*(["'`])(\/[^"'`]*)\3/g;
 const RECEIVER_PREFIXES: Readonly<Record<string, string>> = { streamAuthed: "/stream" };
-const PUBLIC_RECEIVERS: ReadonlySet<string> = new Set(["vercelCallbackRouter"]);
+const PUBLIC_RECEIVERS: ReadonlySet<string> = new Set(["vercelCallbackRouter", "usageDrainRouter", "oauthRouter"]);
 
 export function parseRoutes(sourceText: string, source: string): RouteDefinition[] {
   const routes: RouteDefinition[] = [];

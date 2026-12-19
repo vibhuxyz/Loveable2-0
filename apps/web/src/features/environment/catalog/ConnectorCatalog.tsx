@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Search } from "lucide-react";
 import type { IntegrationCatalogEntry, IntegrationEnvironment } from "@repo/contracts";
-import { pendingPromptStore } from "@/features/agent/pending-prompt";
+import { useIntegrationSkillStore } from "@/features/agent/integration-skill";
 import { useWorkspaceStore } from "@/stores/workspaceStore";
 import { useIntegrationCatalog } from "../hooks";
 import { ConnectorCard } from "./ConnectorCard";
@@ -25,7 +25,11 @@ interface ConnectorCatalogProps {
 }
 
 function startIntegration(entry: IntegrationCatalogEntry) {
-  pendingPromptStore.getState().request(integrationAgentPrompt(entry));
+  useIntegrationSkillStore.getState().select({
+    provider: entry.provider,
+    name: entry.name,
+    basePrompt: integrationAgentPrompt(entry),
+  });
   useWorkspaceStore.getState().setActiveTab("preview");
 }
 
@@ -49,7 +53,7 @@ export function ConnectorCatalog({ projectId, environment, initialCategory = "al
       <header>
         <h1 id="connectors-heading" className="text-2xl font-bold text-foreground">Connectors</h1>
         <p className="mt-1 text-sm text-muted">
-          Integrate sends the agent to add this service. It will ask whether to use the Appwright test key or your own key, then build what the app needs.
+          Integrate adds this service to the chat box. Tell the agent how you want it used, then send; it will ask whether to use the Loveable2.0 test key or your own key.
         </p>
       </header>
 

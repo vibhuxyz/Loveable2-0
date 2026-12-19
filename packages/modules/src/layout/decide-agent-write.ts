@@ -38,7 +38,7 @@ function accessOf(layer: AppPathLayer, ejected: EjectedLayers): WriteAccess {
 
 function lockedReason(path: string, layer: AppPathLayer): string {
   if (layer.layer === "invalid") return `Cannot write "${path}": path ${layer.reason}`;
-  return `Cannot write "${path}": it is locked prebuilt code; Appwright updates it by version, or eject it first`;
+  return `Cannot write "${path}": it is locked prebuilt code; Loveable2.0 updates it by version, or eject it first`;
 }
 
 function deny(reason: string): AgentWriteDecision {

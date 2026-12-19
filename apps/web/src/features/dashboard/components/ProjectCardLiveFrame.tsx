@@ -1,5 +1,6 @@
 import { CheckSquare, Play, Sparkles, MessageSquare, Video } from "lucide-react";
 import type { Project } from "@/features/projects/schemas/projectSchemas";
+import { cn } from "@/shared/lib/cn";
 
 function MockupContent({ name }: { name: string }) {
   const lower = name.toLowerCase();
@@ -86,11 +87,12 @@ function MockupContent({ name }: { name: string }) {
   );
 }
 
-export function ProjectCardLiveFrame({ project }: { project: Project }) {
+export function ProjectCardLiveFrame({ project, size = "compact" }: { project: Project; size?: "compact" | "fill" }) {
+  const isFill = size === "fill";
   const domain = `${project.name.toLowerCase().replace(/[^a-z0-9]/g, "-")}.appwright.app`;
 
   return (
-    <div className="relative my-3.5 h-34 w-full overflow-hidden rounded-xl border border-border/70 bg-[#090C12] transition-colors group-hover:border-border">
+    <div className={cn("relative w-full overflow-hidden rounded-xl border border-border/70 bg-[#090C12] transition-colors group-hover:border-border", isFill ? "h-full" : "my-3.5 h-34")}>
       {/* Mini browser top address bar */}
       <div className="flex h-6 items-center justify-between border-b border-border/50 bg-[#0E121A] px-2.5">
         <div className="flex items-center gap-1">
@@ -105,8 +107,27 @@ export function ProjectCardLiveFrame({ project }: { project: Project }) {
       </div>
 
       {/* Frame content with smooth auto-scroll effect */}
-      <div className="relative h-[calc(100%-24px)] w-full overflow-hidden">
-        {project.previewUrl ? (
+      <div className={cn("relative h-[calc(100%-24px)] w-full overflow-hidden", isFill && "blur-[3px] transition duration-300 group-hover/tile:blur-0 motion-reduce:transition-none")}>
+        {isFill ? (
+          project.previewUrl ? (
+            <div className="size-full [container-type:size]">
+              <div className="h-[1800px] w-full animate-auto-scroll-fill motion-reduce:animate-none">
+                <iframe
+                  src={project.previewUrl}
+                  title={project.name}
+                  loading="lazy"
+                  tabIndex={-1}
+                  sandbox="allow-scripts allow-same-origin"
+                  className="pointer-events-none size-full border-0 bg-background"
+                />
+              </div>
+            </div>
+          ) : (
+            <div className="w-full animate-auto-scroll-card motion-reduce:animate-none">
+              <MockupContent name={project.name} />
+            </div>
+          )
+        ) : project.previewUrl ? (
           <div
             className="h-65 w-full animate-auto-scroll-frame"
             style={{ ["--scroll-viewport" as string]: "112px" }}

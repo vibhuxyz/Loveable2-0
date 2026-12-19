@@ -1,3 +1,4 @@
+import { withoutSupersededRows } from "@repo/contracts";
 import { getTurnRecord, assertFenceCurrent, prisma, StaleLeaseError, startTurnRecord, type Job, type JobFenceRef } from "@repo/db";
 import { worktreeSessionIdOf, sessionWorktreePath } from "@repo/workspace";
 import { createPersist } from "../persist";
@@ -24,8 +25,9 @@ export async function prepareJob(job: Job): Promise<PreparedJob> {
 
   const worktreeSessionId = worktreeSessionIdOf(session);
   const worktreeDir = sessionWorktreePath(job.projectId, worktreeSessionId);
-  const priorRows = await prisma.message.findMany({ where: { sessionId: session.id }, orderBy: { seq: "asc" } });
-  const seqStart = (priorRows.at(-1)?.seq ?? -1) + 1;
+  const storedRows = await prisma.message.findMany({ where: { sessionId: session.id }, orderBy: { seq: "asc" } });
+  const priorRows = withoutSupersededRows(storedRows);
+  const seqStart = (storedRows.at(-1)?.seq ?? -1) + 1;
   const persist = createPersist(session.id, seqStart, fence);
   const storedTurn = await getTurnRecord(job.id);
   const previousTurn = storedTurn ? ((await adoptCommitIfPresent({ fence, record: storedTurn, worktreeDir })) ?? storedTurn) : null;

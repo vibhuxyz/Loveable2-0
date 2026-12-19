@@ -17,7 +17,7 @@ describe("Cloudinary upload validation", () => {
 });
 
 describe("uploadFolder", () => {
-  it("keeps Appwright test-key uploads apart from platform and BYOK folders", () => {
+  it("keeps Loveable2.0 test-key uploads apart from platform and BYOK folders", () => {
     expect(uploadFolder({ projectId: "p1", environment: "development", credentialMode: "APPWRITE_MANAGED" }))
       .toBe("appwright-apps/p1/development");
     expect(uploadFolder({ projectId: "p1", environment: "development", credentialMode: "BYOK" }))

@@ -35,25 +35,31 @@ export function IntegrationModeChoice({
   onDisconnect,
 }: IntegrationModeChoiceProps) {
   const isManagedAllowedHere = isManagedCredentialAllowed(entry.provider, environment);
+  const isManagedDisabled = isQuotaExhausted || !isManagedAllowedHere;
+  const managedDimClass = isManagedDisabled ? "opacity-50" : "";
   return (
     <div className="mt-6 space-y-4">
       {entry.canUseManagedCredentials && (
-        <label className="block rounded-xl border border-border p-4 focus-within:border-lime">
+        <label
+          aria-disabled={isManagedDisabled}
+          className={`block rounded-xl border border-border p-4 focus-within:border-lime ${isManagedDisabled ? "cursor-not-allowed bg-surface/40" : ""}`}
+        >
           <input
             type="radio"
             name="credential-mode"
             checked={credentialMode === "APPWRITE_MANAGED"}
-            disabled={isQuotaExhausted || !isManagedAllowedHere}
+            disabled={isManagedDisabled}
+            className={isManagedDisabled ? "cursor-not-allowed" : ""}
             onChange={() => onSelectMode("APPWRITE_MANAGED")}
           />
-          <span className="ml-3 font-medium text-foreground">Use Appwright test credentials</span>
-          <p className="mt-2 pl-6 text-sm text-muted">
-            Use Appwright-managed credentials for supported development and testing operations. Usage is subject to your plan’s limits.
+          <span className={`ml-3 font-medium text-foreground ${managedDimClass}`}>Use Loveable2.0 test credentials</span>
+          <p className={`mt-2 pl-6 text-sm text-muted ${managedDimClass}`}>
+            Use Loveable2.0-managed credentials for supported development and testing operations. Usage is subject to your plan’s limits.
           </p>
           {!isManagedAllowedHere && (
             <p className="mt-2 pl-6 text-xs text-warning">Not available in {environment}. Switch to Development or Preview, or use your own provider account.</p>
           )}
-          <p className="mt-2 pl-6 text-xs text-muted">Supported operations: {entry.managedCapabilities.join(", ")}</p>
+          <p className={`mt-2 pl-6 text-xs text-muted ${managedDimClass}`}>Supported operations: {entry.managedCapabilities.join(", ")}</p>
           {quota && <p className="mt-2 pl-6 text-xs text-muted">
             {quota.used} of {quota.limit} Appwrite-managed {quota.operation.replaceAll("_", " ")} requests used. Failed provider attempts consume one request; retries with the same idempotency key do not consume another.
           </p>}
@@ -64,9 +70,9 @@ export function IntegrationModeChoice({
       )}
       {!entry.canUseManagedCredentials && (
         <div className="rounded-xl border border-border p-4 text-muted">
-          <p className="font-medium text-foreground">Appwright test credentials unavailable</p>
+          <p className="font-medium text-foreground">Loveable2.0 test credentials unavailable</p>
           <p className="mt-2 text-sm">
-            Appwright does not have a managed test account configured for {entry.name}. Choose your own provider credentials below.
+            Loveable2.0 does not have a managed test account configured for {entry.name}. Choose your own provider credentials below.
           </p>
         </div>
       )}
@@ -80,7 +86,7 @@ export function IntegrationModeChoice({
       </p>}
       <button
         type="button"
-        disabled={!credentialMode || (credentialMode === "APPWRITE_MANAGED" && (isQuotaExhausted || !isManagedAllowedHere))}
+        disabled={!credentialMode || (credentialMode === "APPWRITE_MANAGED" && isManagedDisabled)}
         onClick={onContinue}
         className="rounded-lg bg-lime px-4 py-2 text-sm font-semibold text-black disabled:opacity-40"
       >Continue</button>

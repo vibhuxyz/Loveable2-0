@@ -22,7 +22,7 @@ export const REUSE_REGISTRY: readonly ReuseCapability[] = [
     label: "Authentication and protected-route module",
     taskTypes: ["auth", "security"],
     action: "configure",
-    evidence: "@repo/auth is Appwright's own Express login and cannot be used inside a generated app. With APPWRITE_MODULE_BUILD=1 the V4.6 auth and rbac modules are installed and configured through update_config (D93); otherwise auth is written per project",
+    evidence: "@repo/auth is Loveable2.0's own Express login and cannot be used inside a generated app. With APPWRITE_MODULE_BUILD=1 the V4.6 auth and rbac modules are installed and configured through update_config (D93); otherwise auth is written per project",
   },
   {
     id: "ui-primitive-library",

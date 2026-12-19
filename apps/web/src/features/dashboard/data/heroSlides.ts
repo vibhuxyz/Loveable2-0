@@ -1,3 +1,5 @@
+import { BRAND_NAME } from "@/shared/components/brand";
+
 export interface HeroSlideData {
   id: number;
   tags: string[];
@@ -18,7 +20,7 @@ export const HERO_SLIDES: HeroSlideData[] = [
     titleHighlight: "real products.",
     highlightClass: "text-lime",
     description:
-      "Start from a ready-to-use app or create a project from scratch. Deploy, scale and ship faster with Appwright.",
+      `Start from a ready-to-use app or create a project from scratch. Deploy, scale and ship faster with ${BRAND_NAME}.`,
     glowColor1: "bg-rose-600/15",
     glowColor2: "bg-lime/10",
     activeStage: "SCALE",

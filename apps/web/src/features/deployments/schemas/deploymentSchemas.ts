@@ -26,6 +26,7 @@ export type DeployRequest = z.infer<typeof deployRequestSchema>;
 
 export const DEPLOY_NEEDS_ACKNOWLEDGEMENT = "UNCHECKED_NEEDS_ACKNOWLEDGEMENT";
 export const DEPLOY_NOT_VERIFIED = "NOT_VERIFIED";
+export const DEPLOY_PREFLIGHT_FAILED = "DEPLOY_PREFLIGHT_FAILED";
 
 export const TERMINAL_DEPLOYMENT_STATES = new Set([
   "READY",

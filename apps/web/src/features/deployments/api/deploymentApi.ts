@@ -2,6 +2,8 @@ import { httpClient } from "@/shared/lib/httpClient";
 import { deploymentSchema, vercelStatusSchema, type DeployRequest } from "../schemas/deploymentSchemas";
 
 export const deploymentApi = {
+  setGallery: (projectId: string, request: { isPublic: boolean; publicUrl: string | null }) =>
+    httpClient.put<{ isPublic: boolean }>(`/project/${projectId}/gallery`, request),
   // Connection status is per user, not per project — one connect covers
   // every app they ever create.
   getVercelStatus: () =>

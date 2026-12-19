@@ -86,7 +86,7 @@ cloudinaryUploadRouter.post("/v1/integrations/cloudinary/upload", async (req, re
     ...(credentialMode === "APPWRITE_MANAGED" ? { limit: managedUsageLimit("cloudinary") } : {}),
   });
   if (!reservation.ok && reservation.reason === "quota_exhausted") {
-    runtimeError(res, 429, "INTEGRATION_QUOTA_EXHAUSTED", "Your Appwright Cloudinary test allowance is exhausted. Connect your own account to continue.", {
+    runtimeError(res, 429, "INTEGRATION_QUOTA_EXHAUSTED", "Your Loveable2.0 Cloudinary test allowance is exhausted. Connect your own account to continue.", {
       integration: "cloudinary", used: reservation.used, limit: reservation.limit, nextAction: "connect_byok_or_upgrade",
     });
     return;

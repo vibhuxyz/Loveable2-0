@@ -17,6 +17,7 @@ export const CLIENT_COMPONENTS = new Set([
   "carousel.tsx",
   "testimonials.tsx",
   "modal.tsx",
+  "field.tsx",
 ]);
 
 export const COMPONENT_FILES = [
@@ -37,6 +38,9 @@ export const COMPONENT_FILES = [
   "carousel.tsx",
   "testimonials.tsx",
   "modal.tsx",
+  "field.tsx",
+  "auth-card.tsx",
+  "split-form.tsx",
 ] as const;
 
 export const GENERATED_BANNER =

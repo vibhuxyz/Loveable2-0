@@ -165,7 +165,7 @@ export function AddCreditsModal({
               <Crown className="size-3.5 text-lime" />
               <span>Ready for unlimited generations?</span>
               <span className="flex items-center gap-1 font-semibold text-lime hover:underline">
-                <Sparkles className="size-3" /> Go for Premium (Appwright Pro) →
+                <Sparkles className="size-3" /> Go for Premium (Loveable2.0 Pro) →
               </span>
             </button>
           </div>

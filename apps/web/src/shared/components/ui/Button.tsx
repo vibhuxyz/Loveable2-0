@@ -13,6 +13,7 @@ const buttonVariants = cva(
         // Pink means money/premium/promotion — deploy to production, upgrade.
         premium:
           "bg-linear-to-r from-pink to-pink-light text-white shadow-lg shadow-pink/20 hover:brightness-110",
+        brand: "bg-brand-via text-white shadow-lg shadow-brand-via/25 hover:bg-brand-from",
         secondary: "bg-surface-3 text-foreground hover:bg-surface-2",
         danger: "bg-danger text-white hover:brightness-110",
         ghost: "border border-border bg-surface text-foreground hover:bg-surface-3",

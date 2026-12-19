@@ -1,6 +1,7 @@
 import {
   AttachmentSchema,
   EffortLevelSchema,
+  ElementSelectionSchema,
   FeatureReadySchema,
   IMAGE_CHOICE_AUTO,
   QuestionReplyDataSchema,
@@ -60,6 +61,8 @@ export const msgSchema = z.object({
       stopReason: z.string().optional(),
       intake: z.boolean().optional(),
       attachments: z.array(AttachmentSchema).optional(),
+      selection: ElementSelectionSchema.optional().catch(undefined),
+      versionOf: z.number().int().optional().catch(undefined),
       questionSet: QuestionSetDataSchema.optional().catch(undefined),
       questionReply: QuestionReplyDataSchema.optional().catch(undefined),
       theme: ThemeOptionSchema.optional().catch(undefined),

@@ -1,3 +1,4 @@
+import { ChunkyButton, ProgressButton } from "@/shared/components/buttons";
 import { useState } from "react";
 import { cn } from "@/shared/lib/cn";
 import { PRICING_MONTHLY, PRICING_YEARLY } from "../data/sectionContent";
@@ -59,13 +60,9 @@ export function PricingSection({ onFreeClick, onProClick }: PricingSectionProps)
             <div className="text-sm leading-relaxed text-foreground-secondary">
               3 projects, unlimited previews, community models.
             </div>
-            <button
-              type="button"
-              onClick={onFreeClick}
-              className="mt-auto cursor-pointer rounded-[11px] border border-border bg-surface-2 py-3 text-sm font-semibold text-foreground"
-            >
+            <ChunkyButton onClick={onFreeClick} className="mt-auto">
               Start free
-            </button>
+            </ChunkyButton>
           </div>
 
           <div className="flex min-w-0 flex-col gap-4 rounded-[20px] border border-border bg-linear-to-b from-[#788c28]/20 to-white/3 p-6.5">
@@ -82,13 +79,9 @@ export function PricingSection({ onFreeClick, onProClick }: PricingSectionProps)
             <div className="text-sm leading-relaxed text-foreground-secondary">
               Unlimited projects, production deploys, frontier agent models, test autofix.
             </div>
-            <button
-              type="button"
-              onClick={onProClick}
-              className="mt-auto cursor-pointer rounded-[11px] bg-lime py-3.5 text-[14.5px] font-bold text-background-deep hover:brightness-110"
-            >
+            <ProgressButton pendingLabel="Setting up Pro…" onComplete={onProClick} className="mt-auto w-full">
               Select Pro
-            </button>
+            </ProgressButton>
           </div>
 
           <div className="flex min-w-0 flex-col gap-4 rounded-[20px] border border-border bg-linear-to-b from-[#961946]/28 to-white/3 p-6.5">
@@ -105,13 +98,9 @@ export function PricingSection({ onFreeClick, onProClick }: PricingSectionProps)
             <div className="text-sm leading-relaxed text-foreground-secondary">
               Parallel agents, private infrastructure, SOC 2 artifacts, priority build queue.
             </div>
-            <button
-              type="button"
-              onClick={onProClick}
-              className="mt-auto cursor-pointer rounded-[11px] bg-linear-to-r from-pink to-pink-light py-3.5 text-[14.5px] font-bold text-white hover:brightness-110"
-            >
+            <ProgressButton tone="pink" pendingLabel="Applying discount…" onComplete={onProClick} className="mt-auto w-full">
               Claim discount
-            </button>
+            </ProgressButton>
           </div>
 
           <div className="flex min-w-0 flex-col gap-4 rounded-[20px] border border-border bg-surface p-6.5">
@@ -120,12 +109,9 @@ export function PricingSection({ onFreeClick, onProClick }: PricingSectionProps)
             <div className="text-sm leading-relaxed text-foreground-secondary">
               Self-hosted runners, VPC deploys, audit trails, dedicated support.
             </div>
-            <a
-              href="#top"
-              className="mt-auto rounded-[11px] border border-border bg-surface-2 py-3 text-center text-sm font-semibold text-foreground"
-            >
+            <ChunkyButton href="#top" className="mt-auto">
               Contact sales
-            </a>
+            </ChunkyButton>
           </div>
         </div>
       </div>

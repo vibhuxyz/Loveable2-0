@@ -12,7 +12,9 @@ import { isVerificationFailure, stopNoticeDescription } from "../utils/stopNotic
 import { Panel } from "@/shared/components/ui/Panel";
 import { SelectionChip, selectionStore } from "@/features/preview";
 import { PaneComposer, useComposerDraft } from "../composer";
+import { composeIntegrationPrompt, IntegrationChip, useIntegrationSkillStore } from "../integration-skill";
 import { usePendingAgentPrompt } from "../pending-prompt";
+import { lastUserRequest } from "../utils/last-user-request";
 import { MessageList } from "./MessageList";
 import { StopNoticeCard } from "./StopNoticeCard";
 
@@ -31,7 +33,6 @@ export function ChatPane({
 }) {
   const sessionId = session?.id;
   const messages = useAgentStore((s) => s.messages);
-  const delta = useAgentStore((s) => s.delta);
   const running = useAgentStore((s) => s.running);
   const statusDetail = useAgentStore((s) => s.statusDetail);
   const liveStopNotice = useAgentStore((s) => s.stopNotice);
@@ -70,9 +71,18 @@ export function ChatPane({
       return;
     }
     const isBlocked = running || draft.enhancePrompt.isPending || intake.holdsComposer;
-    if (!sessionId || (!draft.trimmed && uploads.attachments.length === 0) || isBlocked) return;
-    const prompt = draft.trimmed || ATTACHMENT_ONLY_PROMPT;
+    const integration = useIntegrationSkillStore.getState().selected;
+    if (!sessionId || (!draft.trimmed && uploads.attachments.length === 0 && !integration) || isBlocked) return;
     const activeAttachments = uploads.attachments;
+    if (integration) {
+      useIntegrationSkillStore.getState().clear();
+      const integrationPrompt = composeIntegrationPrompt(integration, draft.trimmed);
+      draft.clear();
+      uploads.clearAttachments();
+      intake.sendNow(integrationPrompt, undefined, activeAttachments);
+      return;
+    }
+    const prompt = draft.trimmed || ATTACHMENT_ONLY_PROMPT;
     draft.clear();
     uploads.clearAttachments();
     const selection = selectionStore.getState().selection;
@@ -88,7 +98,6 @@ export function ChatPane({
     <Panel className="flex flex-1 flex-col overflow-hidden bg-background">
       <MessageList
         messages={messages}
-        delta={delta}
         running={running}
         statusDetail={statusDetail}
         sessionId={sessionId}
@@ -110,7 +119,7 @@ export function ChatPane({
         <StopNoticeCard
           notice={activeStopNotice}
           userCredits={userCredits}
-          onResume={() => intake.sendNow(resumePrompt(isVerificationFailure(activeStopNotice) ? stopNoticeDescription(activeStopNotice, userCredits) : undefined))}
+          onResume={() => intake.sendNow(resumePrompt(isVerificationFailure(activeStopNotice) ? stopNoticeDescription(activeStopNotice, userCredits) : undefined, lastUserRequest(messages)))}
           onAddCredits={onAddCredits}
         />
       )}
@@ -125,6 +134,7 @@ export function ChatPane({
         onSendLate={(text) => intake.sendNow(text)}
       >
         <SelectionChip />
+        <IntegrationChip />
         <PaneComposer
           input={draft.input}
           trimmed={draft.trimmed}

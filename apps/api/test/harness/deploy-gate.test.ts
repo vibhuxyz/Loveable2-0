@@ -8,7 +8,7 @@ import express from "express";
 import { requireAuth, signToken } from "@repo/auth";
 import { encryptSecret, prisma } from "@repo/db";
 import { resolveDeploySource } from "../../src/deploy";
-import { vercelRouter } from "../../src/routes/vercel";
+import { hostingRouter } from "../../src/routes/hosting";
 import { initProjectGit, projectRepoPath, workspacePath } from "../../src/workspace/manager";
 import { send } from "../tenancy/public-harness";
 import { CLEANUP_TIMEOUT_MS, SETUP_TIMEOUT_MS, SHORT_TIMEOUT_MS, runCleanup } from "./support/lifecycle";
@@ -29,7 +29,7 @@ describe("harness: deploy gate over HTTP (test Postgres, real git)", () => {
   const projects = new Map<StoredVerdict, string>();
 
   async function projectWithHead(verdict: StoredVerdict): Promise<string> {
-    const project = await prisma.project.create({ data: { name: `deploy-${verdict}`, workspacePath: `/tmp/deploy-${verdict}`, userId: ownerId } });
+    const project = await prisma.project.create({ data: { name: `deploy-${verdict}`, workspacePath: `/tmp/deploy-${verdict}`, userId: ownerId, hostingMode: "BYO" } });
     const session = await prisma.session.create({ data: { projectId: project.id } });
     const repoDir = projectRepoPath(project.id);
     await $`mkdir -p ${repoDir}`.quiet();
@@ -51,7 +51,7 @@ describe("harness: deploy gate over HTTP (test Postgres, real git)", () => {
     const app = express();
     app.use(express.json());
     app.use(requireAuth);
-    app.use(vercelRouter);
+    app.use(hostingRouter);
     server = app.listen(0);
     baseUrl = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
     ownerId = (await prisma.user.create({ data: { email: `deploy-owner-${Date.now()}@example.com`, hashPassword: "x" } })).id;

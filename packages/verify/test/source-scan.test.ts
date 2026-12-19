@@ -19,7 +19,7 @@ describe("findUnknownGatewayRoutes", () => {
   it("flags gateway paths the contract does not list and names the valid ones", () => {
     const errors = findUnknownGatewayRoutes("src/a.ts", 'fetch(`${api}/v1/integrations/auth/google`)\nfetch(`${api}/v1/integrations/email/send`)', allowed);
     expect(errors).toHaveLength(1);
-    expect(errors[0]?.message).toContain("/v1/integrations/auth/google is not an Appwright gateway route");
+    expect(errors[0]?.message).toContain("/v1/integrations/auth/google is not a Loveable2.0 gateway route");
     expect(errors[0]?.message).toContain("/v1/integrations/email/send");
   });
 

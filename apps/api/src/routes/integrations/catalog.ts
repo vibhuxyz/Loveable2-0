@@ -19,7 +19,7 @@ integrationCatalogRouter.get("/v1/projects/:id/integrations", async (req, res) =
   const [environmentRows, variables, quotas] = await Promise.all([
     prisma.projectIntegrationEnvironment.findMany({
       where: { integration: { projectId } },
-      include: { integration: { select: { provider: true } } },
+      include: { integration: { select: { provider: true, required: true } } },
     }),
     prisma.projectEnvironmentVariable.findMany({
       where: { projectId, environment: { in: ["development", "preview", "production"] } },
@@ -43,6 +43,7 @@ integrationCatalogRouter.get("/v1/projects/:id/integrations", async (req, res) =
       configuredFields: [...new Set(configuredFields)].sort(),
       lastTestedAt: row.lastTestedAt?.toISOString() ?? null,
       lastError: row.lastError,
+      isUsedByApp: row.integration.required,
     };
   });
 

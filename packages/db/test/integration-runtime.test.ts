@@ -9,7 +9,7 @@ afterEach(() => {
 });
 
 describe("managedCredentials", () => {
-  it("reuses the platform Cloudinary account as the Appwright test key", () => {
+  it("reuses the platform Cloudinary account as the Loveable2.0 test key", () => {
     process.env.CLOUDINARY_CLOUD_NAME = "appwright";
     process.env.CLOUDINARY_API_KEY = "key";
     process.env.CLOUDINARY_API_SECRET = "secret";
@@ -33,7 +33,7 @@ describe("managedCredentials", () => {
 });
 
 describe("chooseMongoTestUri", () => {
-  it("tests the user's own URI before the Appwright database", () => {
+  it("tests the user's own URI before the Loveable2.0 database", () => {
     expect(chooseMongoTestUri("mongodb://own", "mongodb://platform")).toBe("mongodb://own");
     expect(chooseMongoTestUri(undefined, "mongodb://platform")).toBe("mongodb://platform");
     expect(chooseMongoTestUri("  ", null)).toBeNull();

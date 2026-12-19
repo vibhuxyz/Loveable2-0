@@ -1,3 +1,4 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Loader2 } from "lucide-react";
 import { useDatabaseOverview } from "../hooks/useDatabaseOverview";
@@ -17,7 +18,12 @@ export function ProjectDatabaseView({
   const [selectedCollection, setSelectedCollection] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<"structure" | "records">("structure");
 
+  const queryClient = useQueryClient();
   const { data: overview, isLoading, refetch } = useDatabaseOverview(projectId);
+  const refreshAll = () => {
+    void refetch();
+    void queryClient.invalidateQueries({ queryKey: ["collection-documents", projectId] });
+  };
 
   if (templateId === "vite-react") {
     return (
@@ -45,7 +51,7 @@ export function ProjectDatabaseView({
       <DatabaseHeaderBanner
         overview={overview}
         isLoading={isLoading}
-        onRefresh={() => void refetch()}
+        onRefresh={refreshAll}
       />
 
       {overview?.status === "failed" ? (

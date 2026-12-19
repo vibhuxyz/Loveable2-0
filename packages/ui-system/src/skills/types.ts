@@ -1,6 +1,8 @@
 export type DesignSkillId =
   | "art-direction"
+  | "button-design"
   | "layout-composition"
+  | "form-design"
   | "motion-design"
   | "creative-interactions"
   | "visual-assets"
@@ -9,6 +11,7 @@ export type DesignSkillId =
 export interface SkillSignals {
   readonly isUiTask: boolean;
   readonly hasSections: boolean;
+  readonly hasForm: boolean;
   readonly hasMotion: boolean;
   readonly hasInteraction: boolean;
   readonly hasImages: boolean;

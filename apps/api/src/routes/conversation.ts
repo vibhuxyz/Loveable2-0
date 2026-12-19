@@ -13,6 +13,7 @@ import { requireAuthAllowingQueryToken } from "@repo/auth";
 import { setTraceContext } from "@repo/logger";
 import { analysisForPrompt, IntakeQuestionsError, persistChatTurn, runIntakeRound } from "../intake";
 import { log } from "../log";
+import { checkEditableVersion } from "../message-versions";
 import { RequestMetering } from "../metering";
 import { ownedBlueprintSessionId, ownedSessionProjectId } from "../ownership";
 import { attachSseClient, publishIntakeProgress, publishStatus } from "../stream/sse";
@@ -178,6 +179,12 @@ conversationRouter.post("/conversation", async (req, res) => {
     });
   }
 
+  if (body.versionOf !== undefined && (await checkEditableVersion(session.id, body.versionOf)).kind === "not-latest-message") {
+    return res.status(409).json({
+      error: { code: "NOT_LATEST_MESSAGE", message: "Only your latest message can be edited or resent." },
+    });
+  }
+
   if (!(await conversationRateLimitOk(req.userId!))) {
     return res.status(429).json({
       error: {
@@ -223,6 +230,7 @@ conversationRouter.post("/conversation", async (req, res) => {
     theme: body.theme,
     selection: body.selection,
     blueprintId: body.blueprintId,
+    ...(body.versionOf !== undefined ? { versionOf: body.versionOf } : {}),
     planFeedback: body.planFeedback,
     imageChoice: body.imageChoice,
     analysis: await analysisForPrompt(body.analysis, { prompt, hasPlanFeedback: Boolean(body.planFeedback?.length) }),

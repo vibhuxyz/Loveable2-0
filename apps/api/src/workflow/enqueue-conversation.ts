@@ -36,6 +36,7 @@ export interface EnqueueConversationOptions {
   planFeedback?: readonly string[];
   imageChoice?: ImageChoice;
   analysis?: PromptAnalysis;
+  versionOf?: number;
 }
 
 export async function recordRequirementTurns<T>(
@@ -82,6 +83,7 @@ export async function enqueueConversation(
     planFeedback,
     imageChoice,
     analysis,
+    versionOf,
   } = opts;
 
   const lastMessage = await prisma.message.findFirst({
@@ -118,6 +120,7 @@ export async function enqueueConversation(
     content: prompt,
     data: {
       ...(selection ? { selection } : {}),
+      ...(versionOf !== undefined ? { versionOf } : {}),
       ...(attachments && attachments.length > 0 ? { attachments } : {}),
     },
   });

@@ -3,6 +3,7 @@ import { LayoutGrid, List, Plus } from "lucide-react";
 import type { Project } from "@/features/projects/schemas/projectSchemas";
 import { DeleteProjectModal } from "@/features/projects/components/DeleteProjectModal";
 import { ProjectGridCard } from "./ProjectGridCard";
+import { BentoGrid } from "./bento";
 import { cn } from "@/shared/lib/cn";
 
 export function DashboardProjectsSection({
@@ -26,10 +27,10 @@ export function DashboardProjectsSection({
     <section className="space-y-4">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+          <h2 className="text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
             Your projects
           </h2>
-          <p className="mt-1 text-sm text-muted">
+          <p className="mt-2 text-base text-foreground-secondary sm:text-lg">
             All your projects in one place.
           </p>
         </div>
@@ -58,27 +59,24 @@ export function DashboardProjectsSection({
         </div>
       </div>
 
-      <div
-        className={cn(
-          viewMode === "grid"
-            ? "grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
-            : "flex flex-col gap-3",
-        )}
-      >
+      {viewMode === "grid" ? (
+        <>
+          <BentoGrid projects={filteredProjects} onOpenCreate={onOpenCreate} onDelete={setProjectToDelete} />
+          {userProjects.length > 0 && filteredProjects.length === 0 && searchQuery && (
+            <p className="py-6 text-center text-sm text-muted">No projects found matching &ldquo;{searchQuery}&rdquo;</p>
+          )}
+        </>
+      ) : (
+      <div className="flex flex-col gap-3">
         <button
           type="button"
           onClick={onOpenCreate}
-          className={cn(
-            "group flex cursor-pointer items-center justify-center rounded-2xl border-2 border-dashed border-border/80 bg-surface/40 p-5 text-center transition-all hover:border-lime hover:bg-surface/80",
-            viewMode === "grid"
-              ? "min-h-55 flex-col"
-              : "min-h-20 flex-row gap-4 justify-start px-6",
-          )}
+          className="group flex min-h-20 cursor-pointer flex-row items-center justify-start gap-4 rounded-2xl border-2 border-dashed border-border/80 bg-surface/40 px-6 py-5 transition-all hover:border-lime hover:bg-surface/80"
         >
           <div className="grid size-10 shrink-0 place-items-center rounded-xl bg-surface-2 text-foreground transition-all group-hover:bg-lime group-hover:text-black">
             <Plus className="size-5" />
           </div>
-          <div className={cn(viewMode === "list" && "text-left")}>
+          <div className="text-left">
             <span className="block text-sm font-bold text-foreground group-hover:text-lime">
               Create new project
             </span>
@@ -97,14 +95,7 @@ export function DashboardProjectsSection({
         ))}
 
         {userProjects.length === 0 && (
-          <div
-            className={cn(
-              "flex items-center justify-center text-center",
-              viewMode === "grid"
-                ? "sm:col-span-1 lg:col-span-2 xl:col-span-3 min-h-55"
-                : "py-6",
-            )}
-          >
+          <div className="flex items-center justify-center py-6 text-center">
             <p className="text-sm font-medium text-muted">No projects yet</p>
           </div>
         )}
@@ -115,6 +106,7 @@ export function DashboardProjectsSection({
           </div>
         )}
       </div>
+      )}
 
       <DeleteProjectModal
         isOpen={projectToDelete !== null}

@@ -1,5 +1,6 @@
 import { Eye, Upload } from "lucide-react";
-import { useConnectVercel, useDeploy, useVercelStatus } from "@/features/deployments/hooks/useDeployment";
+import { useConnectVercel, useDeploy } from "@/features/deployments/hooks/useDeployment";
+import { useDeployAccess } from "@/features/deployments/hooks/useHosting";
 import { useWorkspaceStore } from "@/stores/workspaceStore";
 
 export function SummaryCard({
@@ -38,17 +39,16 @@ export function SummaryCard({
 }
 
 function PublishAction({ projectId }: { projectId: string }) {
-  const { data: vercelStatus } = useVercelStatus();
+  const access = useDeployAccess(projectId);
   const connect = useConnectVercel();
   const deploy = useDeploy(projectId);
-  const isConnected = vercelStatus?.connected === true;
   const isPending = connect.isPending || deploy.isPending;
   return (
     <button
       type="button"
-      disabled={vercelStatus === undefined || isPending}
+      disabled={access === "loading" || isPending}
       onClick={() => {
-        if (!isConnected) {
+        if (access === "needs-connect") {
           connect.mutate(projectId);
           return;
         }

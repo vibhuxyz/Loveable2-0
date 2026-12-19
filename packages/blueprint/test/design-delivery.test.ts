@@ -161,7 +161,13 @@ describe("signature seed", () => {
 describe("skillSignalsFor", () => {
   test("marks motion from the delivered patterns and repair from a previous error", () => {
     const signals = skillSignalsFor(task({}), ["hero.cinematic"], "overflow at 375px");
-    expect(signals).toEqual({ isUiTask: true, hasSections: true, hasMotion: true, hasInteraction: false, hasImages: false, isRepair: true });
+    expect(signals).toEqual({ isUiTask: true, hasSections: true, hasForm: false, hasMotion: true, hasInteraction: false, hasImages: false, isRepair: true });
+  });
+
+  test("marks a form task from its title, acceptance or owned files", () => {
+    expect(skillSignalsFor(task({ title: "Build the sign-in page" }), [], undefined).hasForm).toBe(true);
+    expect(skillSignalsFor(task({ owns: ["src/app/contact/page.tsx"] }), [], undefined).hasForm).toBe(true);
+    expect(skillSignalsFor(task({ title: "Build the pricing page" }), [], undefined).hasForm).toBe(false);
   });
 
   test("marks interaction when the experience plan picks a pointer, canvas or scroll scene", () => {

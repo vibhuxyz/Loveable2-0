@@ -11,5 +11,5 @@ export function findUnknownGatewayRoutes(file: string, text: string, allowed: Re
   return [...text.matchAll(GATEWAY_PATH)]
     .map((match) => ({ path: match[0].replace(/\/+$/, ""), index: match.index }))
     .filter((found) => !allowed.has(found.path))
-    .map((found) => ({ file, line: lineOf(text, found.index), message: `${found.path} is not an Appwright gateway route. Valid routes: ${valid}. Build sign-in, sessions and data inside the app.` }));
+    .map((found) => ({ file, line: lineOf(text, found.index), message: `${found.path} is not a Loveable2.0 gateway route. Valid routes: ${valid}. Build sign-in, sessions and data inside the app.` }));
 }

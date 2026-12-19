@@ -24,6 +24,7 @@ import { useAuthStore } from "@/stores/authStore";
 import { useBalance } from "@/features/billing/hooks/useCredits";
 import { useProjects } from "@/features/projects/hooks/useProjects";
 import { formatCreditsToDollars } from "@/features/billing/schemas/billingSchemas";
+import { BrandMark, BrandName } from "@/shared/components/brand";
 
 const NAV_ITEMS = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
@@ -71,11 +72,9 @@ export function ProjectConsoleSidebar({
       {/* Brand header */}
       <div className="flex h-16 shrink-0 items-center border-b border-border/60 px-5">
         <Link to="/" className="flex items-center gap-2.5 text-foreground hover:opacity-90">
-          <div className="grid size-7 place-items-center rounded-lg bg-lime font-mono text-xs font-black text-black">
-            A
-          </div>
-          <span className="font-mono text-sm font-bold tracking-tight text-white">
-            appwright
+          <BrandMark className="size-7" />
+          <span className="text-base text-white">
+            <BrandName />
           </span>
         </Link>
       </div>

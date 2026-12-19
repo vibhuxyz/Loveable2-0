@@ -1311,6 +1311,8 @@ Declaring V4's task events at V1 means versioning a vocabulary for machinery tha
 
 ## Decision 41: Deployment targets the user's own accounts, and the connect moment is at Deploy ✅ ACTIVE _(target: V6 Slice 4)_
 
+> **Amended 2026-12-19 by [D96](#decision-96-sites-are-hosted-on-our-vercel-team-by-default-metered-by-page-views-with-a-hard-cap--active-2026-12-19-amends-d41-user-decided):** the user's own Vercel is now the `BYO` path; new projects default to platform hosting on our team. Everything below still holds for `BYO`.
+
 **Decision:** a deployed app lives in **the user's** Vercel project and **the user's** managed Postgres — never in an Appwright-owned account. Appwright holds a revocable OAuth token, not a raw provider credential. The user is asked to connect anything **only when they click Deploy**, never during generation. Code reaches Vercel through the **deploy API directly** — no GitHub repo in the path.
 
 **Decided by:** the user, 2026-08-16.
@@ -3138,6 +3140,66 @@ needs its own approval before it starts. Phase 7 needed a funded model key; it w
 
 ---
 
+## Decision 96: Sites are hosted on our Vercel team by default, metered by page views, with a hard cap ✅ ACTIVE _(2026-12-19, amends D41; user-decided)_
+
+**Context.** D41 deployed every app into the user's own Vercel. That gives us no way to charge for hosting, and it asks every user to connect an account before they see a live URL.
+
+**Decision.**
+- A project has `hostingMode`: `PLATFORM` (our Vercel team, the default for new projects) or `BYO` (the user's Vercel, the D41 path, kept). Projects already linked to a user's Vercel were migrated to `BYO`.
+- Each plan allows a number of platform sites and a monthly page-view cap per site (`packages/contracts/src/hosting/limits.ts`; the numbers are placeholders).
+- Page views are counted from a Vercel log drain (`POST /v1/hosting/usage-drain`): the signature is checked, a whole batch is skipped if its SHA-256 was seen, and only page loads count. The billing period is the UTC month.
+- Over the cap, the site is paused on Vercel (`hostingState = PAUSED_QUOTA`) by an enforcer that runs every 10 minutes, and unpaused at the next period. **No overage billing.**
+
+**Why.** The user chose predictable bills over overage revenue, and one hosting account we control over many we cannot cap.
+
+**What we gave up.** BYO sites are not metered. Counting is eventually consistent: up to about 10 minutes of visits past the cap are served free. Two concurrent first deploys can both pass the site-limit check. We now pay Vercel for every free site.
+
+**Revisit when.** Vercel's terms or pricing make reselling uneconomic; real limits are set; or a customer asks for overage instead of a pause.
+
+---
+
+## Decision 97: Custom domains are attached through Vercel's project-domain API, and we store only their status ✅ ACTIVE _(2026-12-19, target: V6 Slice 4; user-requested)_
+
+**Decision.** `project_domains` holds the hostname (globally unique), a status (`PENDING_VERIFICATION` → `PENDING_DNS` → `ACTIVE`), the DNS records Vercel asks for, the last error and the last check time. Vercel issues and renews TLS; we hold no certificates. Domains per site are capped by plan (FREE 0, PRO 5, MAX 20, placeholders).
+
+**Why.** Vercel already verifies ownership (TXT) and routes traffic (CNAME or A). Re-implementing either would be custody with no benefit.
+
+**What we gave up.** Domains work only on platform-hosted sites, and status changes only when the user presses refresh; there is no background poller yet.
+
+**Revisit when.** Users wait on "Awaiting DNS" without refreshing, or a second hosting provider appears.
+
+---
+
+## Decision 98: The product is named Loveable2.0 ✅ ACTIVE _(2026-12-19; user-decided, trademark risk accepted)_
+
+**Decision.** User-visible name, logo, favicons and copy say Loveable2.0, taken from one constant (`BRAND_NAME` in `apps/web/src/shared/components/brand/constants.ts`). Code identifiers, storage keys such as `appwright.token`, git author names and the docs keep "Appwright".
+
+**Why.** The user's choice.
+
+**What we gave up.** The name is close to an existing product, "Lovable"; the user was told and accepted the risk. Two names now coexist: the product and the codebase.
+
+**Revisit when.** Before any public launch or paid marketing: a trademark check.
+
+---
+
+## Decision 99: Google and GitHub sign-in are first-party OAuth, handed to the web app by a one-time code ✅ ACTIVE _(2026-12-19, replaces the fake social buttons from Session 05; user-approved)_
+
+**Context.** The Session 05 social buttons signed every visitor into one shared account with a hardcoded password.
+
+**Decision.**
+- The API runs the OAuth code flow itself (`apps/api/src/oauth/`). `state` is HMAC-signed with the provider and a timestamp (10-minute life) and tied to the browser by an `HttpOnly` nonce cookie.
+- Only provider accounts with a **verified** email are accepted. A new provider account with an email that already exists links to that user; otherwise a user is created with no password and the normal welcome grant.
+- The callback redirects to the web app with a one-time code in the URL fragment. The code is stored hashed, lives 60 seconds and is deleted on use; `POST /auth/oauth/exchange` swaps it for the usual session token.
+- A provider without credentials is listed as disabled, not hidden.
+
+**Why.** A session token in a redirect URL leaks into history and logs; a short, single-use code does not matter if it leaks. Verified email is the only safe basis for linking.
+
+**What we gave up.** Linking by email trusts the provider's verification. A password-less user cannot use email sign-in until a reset flow exists. The session token is still kept in `localStorage`, against the frontend rule (pre-existing).
+
+**Revisit when.** A provider without verified emails is added; or sessions move to `HttpOnly` cookies.
+
+---
+
 ## Open — not yet decided
 
 These block work when they're reached. Each needs an entry above before the relevant slice starts.
@@ -3167,6 +3229,8 @@ These block work when they're reached. Each needs an entry above before the rele
 | O21    | **How many design directions, and what is a preview before any code exists?** [D53](#decision-53-the-design-is-reviewed-before-it-is-built--active-target-v4) reviews the design first, but a preview that is not built code is either a rendered token sample or a description.                                                   | V4 (design review)               | Raised by [D53](#decision-53-the-design-is-reviewed-before-it-is-built--active-target-v4). Three directions is a guess, not a decision. Note the constraint that makes this answerable: whatever a preview is, **it must not be a generated application** — generating three to discard two costs three times the thing the decision exists to save.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | O22    | **What does visual verification cost per run?** Screenshots and DOM snapshots at four viewports across every changed route, on every change.                                                                                                                                                                                       | V4.5 Slice 7 / V5                | Raised by [D51](#decision-51-verification-checks-the-request-that-was-made-not-a-general-notion-of-good--active-target-v45-deepens-at-v5). Needs a cap and a retention policy — this is [O10](#open--not-yet-decided)'s problem with images attached, and images do not compress the way rows do. Also decide whether the baseline is the previous run (cheap, drifts) or a pinned approved run (accurate, needs approval).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | O23    | **What is the escape hatch from the token scale?** [D46](#decision-46-the-ui-system-is-a-registry-and-a-token-scale-and-the-agent-composes-from-it--active-target-v11-enforced-at-v4) rejects off-scale values, but some designs genuinely need one.                                                                               | V4 (validator)                   | Raised by [D46](#decision-46-the-ui-system-is-a-registry-and-a-token-scale-and-the-agent-composes-from-it--active-target-v11-enforced-at-v4). With no escape, the agent learns to fight the validator, which is worse than no validator. With a free escape, the scale is decorative. Lean: a raw value is allowed but **recorded** — if one appears three times it is a missing token, and the system should say so. **Evidence arrived early, 2026-08-22.** V1.1's first acceptance run: one prompt, two templates, and **both** independently wrote `tracking-[0.2em]` — because the scale had no letter-spacing at all and Tailwind's own stops at `0.1em`. The lean held. `tracking-caps` was added to the scale once and the re-run was clean. **Sharpened:** the signal is not "a raw value appeared three times", it is _the same_ raw value appearing independently. Convergence means a hole in the scale; a one-off usually means a careless value. V4's validator should **report the repeat as a feature request**, not just reject the diff. |
+| O24    | **Which domain serves platform subdomains (`<site>.<domain>`)?** Needs the user's domain and a wildcard on the Vercel team ([D96](#decision-96-sites-are-hosted-on-our-vercel-team-by-default-metered-by-page-views-with-a-hard-cap--active-2026-12-19-amends-d41-user-decided)). |
+| O25    | **What are the real hosting limits per plan?** The site counts, page-view caps and domain counts in `packages/contracts/src/hosting/limits.ts` are placeholders. |
 
 > **Note on secrets — there are two kinds, and only one is open.**
 >

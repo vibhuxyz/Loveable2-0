@@ -39,7 +39,7 @@ export type SetEmailProviderRequest = z.infer<typeof SetEmailProviderRequest>;
 export const SendTestEmailRequest = z.object({
   environment: z.enum(["development", "preview", "production"]).default("development"),
   to: z.string().email(),
-  subject: z.string().default("Appwright Test Email"),
+  subject: z.string().default("Loveable2.0 Test Email"),
   text: z.string().optional(),
   html: z.string().optional(),
 });

@@ -13,6 +13,7 @@ import {
 import { PUBLIC_API_URL } from "../env";
 import { captureInstallLogs, captureServerLogs, logSystem } from "../dev-logs";
 import { devServerEnv } from "./dev-server-env";
+import { envFingerprint } from "./env-fingerprint";
 import {
   createSessionWorktree,
   unlinkNodeModulesSymlink,
@@ -79,6 +80,7 @@ export async function deleteWorkspace(projectId: string): Promise<void> {
 
 interface DevServer {
   port: number;
+  envFingerprint: string;
   proc: ReturnType<typeof Bun.spawn>;
 }
 
@@ -178,6 +180,11 @@ export function sessionServerKey(worktreeSessionId: string): string {
   return `session:${worktreeSessionId}`;
 }
 
+async function hasCurrentEnv(server: DevServer, projectId: string): Promise<boolean> {
+  const runtimeEnv = await resolveSandboxRuntimeEnv({ projectId, environment: "development", gatewayApiUrl: PUBLIC_API_URL });
+  return envFingerprint(runtimeEnv) === server.envFingerprint;
+}
+
 async function startServerAt(
   serverKey: string,
   cwd: string,
@@ -186,7 +193,7 @@ async function startServerAt(
   const existing = servers.get(serverKey);
  
   if (existing && existing.proc.exitCode === null && !existing.proc.killed) {
-    if (await isListening(existing.port)) return existing.port;
+    if ((await isListening(existing.port)) && (await hasCurrentEnv(existing, envProjectId))) return existing.port;
     existing.proc.kill();
     servers.delete(serverKey);
   }
@@ -198,7 +205,7 @@ async function startServerAt(
       try {
         await unlinkNodeModulesSymlink(cwd);
         logSystem(serverKey, "Installing dependencies");
-        const install = Bun.spawn(["bun", "install"], {
+        const install = Bun.spawn(["bun", "install", "--no-save"], {
           cwd,
           stdout: "pipe",
           stderr: "pipe",
@@ -228,7 +235,7 @@ async function startServerAt(
         );
         logSystem(serverKey, `Starting dev server on port ${port}`);
         captureServerLogs(serverKey, proc);
-        servers.set(serverKey, { port, proc });
+        servers.set(serverKey, { port, proc, envFingerprint: envFingerprint(runtimeEnv) });
 
         const healthy = await waitForServer(port);
         if (!healthy) {

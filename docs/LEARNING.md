@@ -283,6 +283,17 @@ _(Move items here from "Currently Learning" once both conditions above are met. 
 - [ ] **A boundary vs a check** — keeping secrets out of reach beats denying paths; a proxy inside the box is not a boundary against a `sudo` process
 - [ ] **Application-level vs TCP-level reachability tests** — a completed handshake proves nothing behind a filtering proxy
 
+### For V6 Slice 4 — added 2026-12-19 (explained in chat or built by the tool; you have not yet explained or shipped these yourself)
+
+- [ ] **Metering from provider logs** — why we count visits from Vercel's log drain instead of our own server, and why a batch is deduplicated by hash (Vercel retries)
+- [ ] **Hard cap vs overage** — pausing a site is predictable for the user and cheap for us; what we give up is revenue and up to ~10 minutes of free visits
+- [ ] **DNS for custom domains** — TXT proves ownership, CNAME/A routes traffic; why the user, not us, must change their DNS
+- [ ] **OAuth code flow done safely** — signed `state` tied to the browser, verified email before linking, and a one-time code instead of a token in the URL
+
+### Repeated mistake — added 2026-12-19
+
+- **Accepting a feature without reading what it does.** The Session 05 social buttons were marked shipped, and recorded as ✅ in `SKILLS.md`, while they signed everyone into one shared account. Same pattern as the vacuous tests in Session 08: something "passes" without being checked.
+
 ## Concepts Understood (from Sessions 01–02)
 
 Understood in principle, not yet shipped:
@@ -364,3 +375,4 @@ Understood in principle, not yet shipped:
 | [06](./sessions/SESSION_06.md) | 2026-10-19 | Intake questions: model-generated multiple-choice options replace fixed yes/no (D72) |
 | [07](./sessions/SESSION_07.md) | 2026-10-25 | Environment truth, test keys, agent questions (D74–D77) |
 | [08](./sessions/SESSION_08.md) | 2026-11-08 | Audit, V3 probes, chaos and security suites; fixes for replay billing, fencing, shell secrets, package policy (D89–D92) |
+| [09](./sessions/SESSION_09.md) | 2026-12-19 | Platform hosting with page-view caps, custom domains, Loveable2.0 rebrand, sign-in redesign with real OAuth (D96–D99) |

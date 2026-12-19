@@ -43,7 +43,7 @@ export function validateStep(step: DockStep, state: DockState): Record<string, s
     case "integration-choice":
       return state.credentialDrafts[step.requirement.id]?.choice
         ? {}
-        : { [step.id]: "Choose the Appwright test key or your own key" };
+        : { [step.id]: "Choose the Loveable2.0 test key or your own key" };
     case "integration-field": {
       const draft = state.credentialDrafts[step.requirement.id] ?? EMPTY_CREDENTIAL_DRAFT;
       return prefixCredentialErrors(step.requirement.id, {

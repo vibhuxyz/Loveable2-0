@@ -7,6 +7,7 @@ import { randomUUID } from "node:crypto";
 import { runWithTrace, setTraceContext } from "@repo/logger";
 import { log } from "./log";
 import { authRouter } from "./routes/auth";
+import { oauthRouter } from "./routes/oauth";
 import { creditsRouter } from "./routes/credits";
 import { devLogsRouter } from "./routes/dev-logs";
 import { planRouter } from "./routes/plan";
@@ -15,6 +16,9 @@ import { themeRouter } from "./routes/theme";
 import { conversationRouter, streamRouter } from "./routes/conversation";
 import { filesRouter } from "./routes/files";
 import { opsRouter } from "./routes/ops";
+import { adminRouter } from "./routes/admin";
+import { siteContentRouter } from "./routes/site-content";
+import { galleryOwnerRouter, galleryPublicRouter } from "./routes/gallery";
 import { projectRouter } from "./routes/project";
 import { projectDatabaseRouter } from "./routes/project-database";
 import { environmentRouter } from "./routes/environment";
@@ -28,6 +32,9 @@ import { attachmentRouter } from "./routes/attachment-routes";
 import { promptRouter } from "./routes/prompt";
 import { sessionRouter } from "./routes/session";
 import { vercelCallbackRouter, vercelRouter } from "./routes/vercel";
+import { USAGE_DRAIN_PATH, hostingRouter, usageDrainBodyParser, usageDrainRouter } from "./routes/hosting";
+import { startQuotaEnforcer } from "./hosting";
+import { PLATFORM_CONFIG } from "./vercel";
 import { gitRouter } from "./routes/git";
 import { approvalRouter } from "./routes/approval";
 import { assetsRouter } from "./routes/assets";
@@ -45,6 +52,7 @@ const app = express();
 app.use(cors());
 app.use(["/conversation", "/conversation/questions"], express.json({ limit: UNLIMITED_BODY_BYTES }));
 app.use("/v1/integrations/cloudinary/upload", express.json({ limit: "14mb" }));
+app.use(USAGE_DRAIN_PATH, usageDrainBodyParser);
 app.use(express.json({
   verify: (req, _res, buffer) => {
     saveIntegrationRawBody(req, buffer);
@@ -96,9 +104,13 @@ app.get("/health", (_req, res) => {
 // Login/register, and the OAuth callback Vercel calls with no session of
 // ours (it is trusted via its signed `state`, not a token).
 app.use(authRouter);
+app.use(oauthRouter);
 app.use(creditsRouter);
 app.use(vercelCallbackRouter);
+app.use(usageDrainRouter);
 app.use(integrationRuntimeRouter);
+app.use(galleryPublicRouter);
+app.use(siteContentRouter);
 
 // Also public: a plain <iframe src> can't attach an Authorization header
 // either. The random previewToken (not a JWT) is what gates this one.
@@ -128,6 +140,8 @@ app.use((req, _res, next) => {
 
 // ── Authenticated ────────────────────────────────────────────────────────────
 app.use(projectRouter);
+app.use(galleryOwnerRouter);
+app.use(adminRouter);
 app.use(opsRouter);
 app.use(environmentRouter);
 app.use(environmentTestRouter);
@@ -144,6 +158,7 @@ app.use(planPreviewRouter);
 app.use(themeRouter);
 app.use(filesRouter);
 app.use(vercelRouter);
+app.use(hostingRouter);
 app.use(promptRouter);
 app.use(gitRouter);
 app.use(approvalRouter);
@@ -176,6 +191,9 @@ pruneAllWorktrees()
   .catch((err) => log.error("worktree prune failed", { err: String(err) }));
 
 const server = app.listen(PORT, () => log.info("api listening", { port: PORT }));
+
+const quotaEnforcer = PLATFORM_CONFIG ? startQuotaEnforcer() : null;
+server.on("close", () => quotaEnforcer?.stop());
 
 server.on("upgrade", (request, socket, head) => {
   handlePreviewUpgrade(request, socket, head, sessionPort)

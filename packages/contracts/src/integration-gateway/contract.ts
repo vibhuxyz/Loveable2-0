@@ -1,5 +1,5 @@
 export const GATEWAY_PATH_PREFIX = "/v1/integrations/";
-export const GATEWAY_AUTH = "Call it only from server code: `${APPWRITE_API_URL}<path>` with an `Authorization: Bearer ${APPWRITE_INTEGRATION_TOKEN}` header. Never put the token or provider secrets in client code.";
+export const GATEWAY_AUTH = "Call it only from server code: `${APPWRITE_API_URL}<path>` with an `Authorization: Bearer ${APPWRITE_INTEGRATION_TOKEN}` header. Never put the token or provider secrets in client code. Every gateway request must also send an `Idempotency-Key` header (8-128 characters from A-Z a-z 0-9 . _ : -, for example `crypto.randomUUID()`) and a JSON body; reuse the same key only when retrying the same request.";
 
 export interface GatewayRoute {
   readonly method: "POST";

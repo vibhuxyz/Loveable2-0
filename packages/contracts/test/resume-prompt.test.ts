@@ -13,6 +13,13 @@ describe("resume prompt", () => {
     expect(prompt).toContain("The last run stopped because: Verification failed. Failing: lint (3 errors) in blur-text.tsx:245.");
   });
 
+  it("repeats the unfinished request so a bug report is not forgotten", () => {
+    const prompt = resumePrompt("Provider out of capacity", "Build Error\n\n the name `canRotate` is defined multiple times");
+    expect(prompt).toContain("My last request, which that run did not finish: Build Error the name `canRotate` is defined multiple times");
+    expect(prompt).toContain("The last run stopped because: Provider out of capacity");
+    expect(isResumePrompt(prompt)).toBe(true);
+  });
+
   it("is recognised with or without the extra context, and not for ordinary prompts", () => {
     expect(isResumePrompt(RESUME_PROMPT)).toBe(true);
     expect(isResumePrompt(resumePrompt("lint failed"))).toBe(true);

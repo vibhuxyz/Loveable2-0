@@ -128,6 +128,7 @@ export const SendMessageRequest = z.object({
   planFeedback: z.array(z.string().trim().min(1).max(1000)).max(5).optional(),
   imageChoice: z.enum(IMAGE_CHOICES).optional(),
   analysis: PromptAnalysisSchema.optional(),
+  versionOf: z.number().int().min(0).optional(),
 });
 
 export const PromptQuestionsRequest = z.object({

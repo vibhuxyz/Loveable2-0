@@ -18,6 +18,7 @@ const BODY_BY_ROUTE: Readonly<Record<string, unknown>> = {
   "POST /session/:id/merge/resolve": { resolutions: [{ path: "probe.txt", side: "main" }] },
   "PUT /session/:id": { effort: "low" },
   "POST /asset-requests/:id/slots/:slotId/unsplash": { photo: UNSPLASH_PHOTO },
+  "POST /v1/projects/:id/domains": { hostname: "shop.example.com" },
 };
 
 export function bodyFor(method: string, path: string): unknown {

@@ -1,4 +1,10 @@
+import { ChunkyButton } from "@/shared/components/buttons";
 import { PLATFORM_FEATURES } from "../data/sectionContent";
+import { cn } from "@/shared/lib/cn";
+import { AGENT_TILE_STYLE, AgentWorkspaceVisual, FEATURE_TILE_STYLES, PlatformVisual } from "./platform-visuals";
+
+
+const TILE_CLASS = "flex min-w-0 flex-col gap-2 rounded-2xl border border-border p-3.5 transition duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-black/50 motion-reduce:transform-none";
 
 export function PlatformSection() {
   return (
@@ -11,49 +17,38 @@ export function PlatformSection() {
               Backend included, not bolted on.
             </p>
           </div>
-          <a
-            href="#top"
-            className="flex-none rounded-[11px] bg-lime px-6 py-3.5 text-[14.5px] font-bold text-background-deep hover:brightness-110"
-          >
+          <ChunkyButton href="#top" tone="solid" className="flex-none">
             Try for free
-          </a>
+          </ChunkyButton>
         </div>
 
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-3.5">
-          <div className="col-span-2 flex min-h-70 min-w-0 flex-col gap-4.5 rounded-[18px] border border-border bg-linear-to-b from-lime/7 to-white/2 p-6.5">
-            <span className="font-geist-mono text-[11.5px] text-lime">AGENT WORKSPACE</span>
-            <p className="m-0 max-w-105 text-[22px] leading-[1.12] font-bold tracking-tight sm:text-[30px]">
+        <div className="grid auto-rows-[minmax(160px,auto)] grid-cols-1 gap-3 md:grid-cols-4">
+          <div className={cn(TILE_CLASS, AGENT_TILE_STYLE.className, AGENT_TILE_STYLE.hoverBorder, "bg-linear-to-b", AGENT_TILE_STYLE.tint)}>
+            <span className="font-geist-mono text-[10.5px] text-lime">AGENT WORKSPACE</span>
+            <p className="m-0 max-w-120 text-[17px] leading-[1.15] font-bold tracking-tight sm:text-[21px]">
               Chat on the left, your running app on the right.
             </p>
-            <p className="m-0 max-w-110 text-[14.5px] leading-relaxed text-foreground-secondary">
-              Code, database, logs, analytics and a live preview in one workspace. Ask for a
-              change; watch it rebuild in seconds.
-            </p>
-            <div className="mt-auto flex flex-wrap gap-2.5">
+            <AgentWorkspaceVisual />
+            <div className="flex flex-wrap gap-2">
               {["Hot reload", "Diff review", "Rollback"].map((chip) => (
-                <span
-                  key={chip}
-                  className="rounded-full border border-border bg-surface-2 px-3 py-1.5 text-xs text-foreground-secondary"
-                >
+                <span key={chip} className="rounded-full border border-border bg-surface-2 px-2.5 py-1 text-[11px] text-foreground-secondary">
                   {chip}
                 </span>
               ))}
             </div>
           </div>
 
-          {PLATFORM_FEATURES.map((feature) => (
-            <div
-              key={feature.tag}
-              className="flex min-h-50 min-w-0 flex-col gap-3 rounded-[18px] border border-border bg-surface p-5.5 hover:bg-surface-3"
-            >
-              <span className="font-geist-mono text-[11.5px] text-muted">{feature.tag}</span>
-              <div className="text-[19px] font-bold tracking-tight">{feature.name}</div>
-              <div className="text-sm leading-relaxed text-pretty text-foreground-secondary">
-                {feature.copy}
+          {PLATFORM_FEATURES.map((feature, index) => {
+            const style = FEATURE_TILE_STYLES[index];
+            return (
+              <div key={feature.tag} className={cn(TILE_CLASS, style?.className, style?.hoverBorder, "bg-linear-to-b", style?.tint)}>
+                <span className="font-geist-mono text-[10.5px] text-muted">{feature.tag}</span>
+                <div className="text-[15px] font-bold tracking-tight">{feature.name}</div>
+                <PlatformVisual tag={feature.tag} />
+                <div className="font-geist-mono text-[11.5px] text-blue">{feature.meta}</div>
               </div>
-              <div className="mt-auto font-geist-mono text-[12.5px] text-blue">{feature.meta}</div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </section>

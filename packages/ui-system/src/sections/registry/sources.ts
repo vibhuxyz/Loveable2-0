@@ -82,14 +82,14 @@ export const SOURCE_DECISIONS: readonly SourceDecision[] = [
   {
     id: "appwright-original",
     repository: "packages/ui-system/src/sections",
-    author: "Appwright",
+    author: "Loveable2.0",
     license: "internal original",
     revision: "authored 2026-10-23 in this repository",
     commercialUse: true,
     modification: true,
     redistribution: true,
     decision: "adopt",
-    reason: "Written for Appwright tokens. No third-party section source was copied.",
+    reason: "Written for Loveable2.0 tokens. No third-party section source was copied.",
   },
   {
     id: "aceternity-ui",

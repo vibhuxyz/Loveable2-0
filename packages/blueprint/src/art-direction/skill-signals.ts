@@ -7,6 +7,8 @@ export function isUiTaskType(type: string): boolean {
   return UI_TASK_TYPES.has(type.toLowerCase());
 }
 
+const FORM_TASK = /\b(forms?|sign[- ]?in|sign[- ]?up|log[- ]?in|login|register|contact|checkout|survey|onboarding|apply|application|subscribe|newsletter|settings)\b/i;
+
 const INTERACTIVE_CATEGORIES: ReadonlySet<string> = new Set(["pointer", "canvas"]);
 
 function isInteractiveEffect(id: string): boolean {
@@ -24,6 +26,7 @@ export function skillSignalsFor(
   return {
     isUiTask: isUiTaskType(type),
     hasSections: type === "page",
+    hasForm: [task.title, ...task.acceptance, ...task.owns].some((text) => FORM_TASK.test(text)),
     hasMotion: patternIds.some((id) => (patternById(id)?.motion ?? "none") !== "none") || effectIds.length > 0,
     hasInteraction: effectIds.some(isInteractiveEffect),
     hasImages: task.assetHints.length > 0,

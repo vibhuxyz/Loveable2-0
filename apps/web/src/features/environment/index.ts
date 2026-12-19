@@ -1,5 +1,6 @@
 export { ProjectEnvironmentView } from "./components/ProjectEnvironmentView";
 export { ConnectorCatalog } from "./catalog";
+export { IntegrationSetupDialog } from "./catalog/IntegrationSetupDialog";
 export { EmailServiceCard } from "./components/EmailServiceCard";
 export { SendTestEmailModal } from "./components/SendTestEmailModal";
 export { environmentApi } from "./api/environmentApi";

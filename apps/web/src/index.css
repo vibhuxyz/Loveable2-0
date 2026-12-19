@@ -34,6 +34,13 @@
 
   /* Brand — the single primary action color */
   --color-lime: #e3fc18;
+  --color-brand-from: #6e8bff;
+  --color-brand-via: #3f5fe6;
+  --color-brand-to: #2a3bb8;
+
+  /* Bento tile tones */
+  --color-cream: #efeae2;
+  --color-forest: #1f4d3f;
 
   /* Premium / promotion only: discounts, upgrades, deploy-to-production */
   --color-pink: #f80058;
@@ -56,12 +63,27 @@
 
   /* Auto-scroll animations */
   --animate-auto-scroll-frame: auto-scroll-frame 14s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  --animate-auto-scroll-fill: auto-scroll-fill 24s linear infinite;
   --animate-auto-scroll-card: auto-scroll-card 9s cubic-bezier(0.45, 0, 0.55, 1) infinite;
   --animate-text-shimmer: text-shimmer 2.5s ease-in-out infinite;
 
   /* Landing page: status dot pulse + terminal-line sweep */
   --animate-pulse-dot: pulse-dot 2s ease-in-out infinite;
+  --animate-progress-fill: progress-fill var(--progress-duration, 800ms) linear forwards;
+  --animate-aurora-drift: aurora-drift 4.5s ease-in-out infinite alternate;
+  --animate-loop-reveal: loop-reveal 6s ease-out infinite;
+  --animate-loop-fill: loop-fill 6s ease-in-out infinite;
+  --animate-loop-draw: loop-draw 6s ease-in-out infinite;
+  --animate-loop-ping: loop-ping 2.4s ease-out infinite;
+  --animate-loop-travel: loop-travel 3s ease-in-out infinite;
+  --animate-loop-pop: loop-pop 6s ease-out infinite;
+  --animate-carousel-in: carousel-in 0.5s ease-out;
+  --animate-progress-fill-y: progress-fill-y var(--progress-duration, 800ms) linear forwards;
+  --animate-sparkle: sparkle 2.4s ease-in-out infinite;
+  --animate-button-bob: button-bob 3s ease-in-out infinite;
   --animate-sweep: sweep 3.2s linear infinite;
+  --animate-marquee-up: marquee-up 48s linear infinite;
+  --animate-marquee-down: marquee-down 48s linear infinite;
 }
 
 html,
@@ -124,6 +146,110 @@ body[data-resizing="true"] iframe {
   }
 }
 
+@keyframes auto-scroll-fill {
+  0%, 6% {
+    transform: translateY(0);
+  }
+  90%, 100% {
+    transform: translateY(calc(-100% + 100cqh));
+  }
+}
+
+@keyframes progress-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes progress-fill-y {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes sparkle {
+  0%, 100% {
+    transform: scale(1) rotate(0deg);
+  }
+  50% {
+    transform: scale(1.25) rotate(20deg);
+  }
+}
+
+@keyframes button-bob {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes aurora-drift {
+  0% {
+    transform: translate3d(-5%, 15%, 0) scale(0.95) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(45%, -20%, 0) scale(1.25) rotate(60deg);
+  }
+  100% {
+    transform: translate3d(95%, 20%, 0) scale(1) rotate(120deg);
+  }
+}
+
+@keyframes loop-reveal {
+  0% { opacity: 0; transform: translateY(8px); }
+  12%, 80% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(0); }
+}
+
+@keyframes loop-fill {
+  0% { transform: scaleX(0); opacity: 1; }
+  60%, 90% { transform: scaleX(1); opacity: 1; }
+  100% { transform: scaleX(1); opacity: 0; }
+}
+
+@keyframes loop-draw {
+  0% { stroke-dashoffset: 1; opacity: 1; }
+  60%, 90% { stroke-dashoffset: 0; opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 0; }
+}
+
+@keyframes loop-ping {
+  0% { transform: scale(0.6); opacity: 0.8; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+
+@keyframes loop-travel {
+  0% { transform: translateX(0); opacity: 0; }
+  15%, 85% { opacity: 1; }
+  100% { transform: translateX(var(--travel, 6rem)); opacity: 0; }
+}
+
+@keyframes loop-pop {
+  0%, 45% { transform: scale(0); }
+  55% { transform: scale(1.25); }
+  65%, 90% { transform: scale(1); }
+  100% { transform: scale(0); }
+}
+
+@keyframes carousel-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 @keyframes auto-scroll-card {
   0%, 20% {
     transform: translateY(0);
@@ -174,4 +300,21 @@ body[data-resizing="true"] iframe {
   100% {
     transform: translateX(300%);
   }
+}
+
+@keyframes marquee-up {
+  from { transform: translateY(0); }
+  to { transform: translateY(-50%); }
+}
+
+@keyframes marquee-down {
+  from { transform: translateY(-50%); }
+  to { transform: translateY(0); }
+}
+
+@utility bg-grid-soft {
+  background-image:
+    linear-gradient(to right, var(--color-border-soft) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--color-border-soft) 1px, transparent 1px);
+  background-size: 22px 22px;
 }

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useProjects } from "@/features/projects/hooks/useProjects";
-import type { TemplateItem } from "../data/templatesData";
+import type { TemplateItem } from "@/shared/templates";
 import { DashboardHero } from "./DashboardHero";
 import { TemplateShowcase } from "./TemplateShowcase";
 import { DashboardProjectsSection } from "./DashboardProjectsSection";

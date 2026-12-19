@@ -1,6 +1,8 @@
+import { ChunkyButton, ProgressButton } from "@/shared/components/buttons";
 import { Badge } from "@/shared/components/ui/Badge";
 import { Button } from "@/shared/components/ui/Button";
 import { NAV_LINKS } from "../data/content";
+import { BrandMark, BrandName } from "@/shared/components/brand";
 
 interface LandingHeaderProps {
   onLoginClick: () => void;
@@ -12,10 +14,8 @@ export function LandingHeader({ onLoginClick, onSignupClick }: LandingHeaderProp
     <header className="sticky top-0 z-40 border-b border-border-soft bg-background/82 backdrop-blur-md">
       <div className="mx-auto flex max-w-350 flex-wrap items-center gap-x-7 gap-y-3 px-6 py-3">
         <a href="#top" className="flex flex-none items-center gap-2.5">
-          <span className="grid size-[26px] place-items-center rounded-[7px] bg-lime text-[15px] font-black text-background-deep">
-            A
-          </span>
-          <span className="text-[17px] font-bold tracking-tight">appwright</span>
+          <BrandMark className="size-[26px]" />
+          <BrandName className="text-[19px]" />
         </a>
 
         <nav className="flex min-w-0 flex-1 flex-wrap items-center gap-x-5 gap-y-2.5 text-sm text-foreground-secondary">
@@ -40,18 +40,15 @@ export function LandingHeader({ onLoginClick, onSignupClick }: LandingHeaderProp
         </nav>
 
         <div className="flex flex-none items-center gap-2.5">
-          <a
-            href="#platform"
-            className="rounded-[9px] border border-border px-3.5 py-2 text-[13px] font-semibold text-foreground"
-          >
+          <ChunkyButton href="#platform" className="rounded-[9px] px-3.5 py-1.5 text-[11px]">
             Docs
-          </a>
+          </ChunkyButton>
           <Button variant="link" size="sm" className="px-2.5 py-2 text-[13px] no-underline" onClick={onLoginClick}>
             Log in
           </Button>
-          <Button variant="primary" size="sm" className="rounded-[9px] px-4.5 py-2 text-[13px]" onClick={onSignupClick}>
+          <ProgressButton size="sm" pendingLabel="Opening…" onComplete={onSignupClick}>
             Start building
-          </Button>
+          </ProgressButton>
         </div>
       </div>
     </header>

@@ -11,6 +11,10 @@ const API_BASE = (import.meta.env.VITE_API_URL ?? "http://localhost:3001").repla
 
 const TOKEN_STORAGE_KEY = "appwright.token";
 
+export function apiUrl(path: string): string {
+  return `${API_BASE}${path}`;
+}
+
 export function getToken(): string | null {
   return localStorage.getItem(TOKEN_STORAGE_KEY);
 }

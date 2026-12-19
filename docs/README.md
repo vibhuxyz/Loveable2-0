@@ -16,6 +16,22 @@ what must always hold: [INVARIANTS.md](./INVARIANTS.md).
 
 ## Status
 
+**Now (2026-12-20, [Session 09](./sessions/SESSION_09.md)):** platform hosting, rebrand and sign-in, all **uncommitted** (through D99).
+**✅ Completed** (built by the agent and checked locally, not live):
+- Platform hosting on our Vercel team with BYO kept, page-view metering by log drain, and a hard cap that pauses the site ([D96](./DECISIONS.md)).
+- Custom domain API ([D97](./DECISIONS.md)).
+- Rebrand to Loveable2.0 ([D98](./DECISIONS.md)).
+- Sign-in page redesign with real Google and GitHub OAuth, replacing the fake shared-account social buttons ([D99](./DECISIONS.md)).
+**🚧 Current task:** commit the earlier uncommitted work, then this session's work in separate commits; then a first live platform deploy plus a real log-drain batch.
+**📌 Next up:** hosting dashboard UI (usage meter, domains card with DNS table); platform subdomains; versions list with Live and Restore; Web Score (Lighthouse plus AI review); Terms and Privacy pages.
+**🚫 Blocked:**
+- Live hosting test: needs `VERCEL_PLATFORM_TOKEN`, `VERCEL_PLATFORM_TEAM_ID`, `VERCEL_DRAIN_SECRET` and a check of Vercel's terms.
+- Live OAuth: needs the Google and GitHub OAuth apps.
+- Subdomains: needs a domain ([O24](./DECISIONS.md#open--not-yet-decided)).
+- Real plan limits ([O25](./DECISIONS.md#open--not-yet-decided)).
+- Older blockers below still stand.
+**Not run this session:** the full test suite, the build, any live Vercel call.
+
 **Now (2026-11-08, [Session 08](./sessions/SESSION_08.md)):** V4 app builder is live and mostly
 built (through D92). **🚧 Current task:** V3 acceptance, **not complete**. After four authorised
 fixes ([D90–D92](./DECISIONS.md)): replay and double billing, lease fencing and shell access to

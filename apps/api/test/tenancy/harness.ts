@@ -23,6 +23,7 @@ import { promptRouter } from "../../src/routes/prompt";
 import { sessionRouter } from "../../src/routes/session";
 import { themeRouter } from "../../src/routes/theme";
 import { unsplashRouter } from "../../src/routes/unsplash";
+import { hostingRouter } from "../../src/routes/hosting";
 import { vercelRouter } from "../../src/routes/vercel";
 import { bodyFor } from "./bodies";
 import type { RouteDefinition } from "./route-table";
@@ -40,7 +41,7 @@ export function buildAuthenticatedApp(): express.Express {
   const routers = [
     projectRouter, opsRouter, environmentRouter, environmentTestRouter, emailRouter, integrationCardRouter,
     integrationManagementRouter, interactionsRouter, projectDatabaseRouter, sessionRouter, conversationRouter,
-    planRouter, devLogsRouter, planPreviewRouter, themeRouter, filesRouter, vercelRouter,
+    planRouter, devLogsRouter, planPreviewRouter, themeRouter, filesRouter, vercelRouter, hostingRouter,
     promptRouter, gitRouter, approvalRouter, assetsRouter, attachmentRouter, browserScreenshotsRouter, unsplashRouter,
   ];
   for (const router of routers) app.use(router);

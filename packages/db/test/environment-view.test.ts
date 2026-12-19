@@ -48,7 +48,7 @@ describe("selectVariablesForEnvironment", () => {
 });
 
 describe("deriveDatabaseSource", () => {
-  it("reports the user's own URI before the Appwright database", () => {
+  it("reports the user's own URI before the Loveable2.0 database", () => {
     expect(deriveDatabaseSource({
       needsDatabase: true,
       projectDatabase: { status: "READY", databaseName: "app_dev" },

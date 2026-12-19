@@ -61,7 +61,7 @@ export function UpgradeModal({
       setPlan(result.plan);
       setBalance(queryClient, result.credits);
       upgradeKey.current = null;
-      setSuccessMessage(`🎉 Upgraded to Appwright ${result.plan}! +$${creditsUsd}.00 building balance added.`);
+      setSuccessMessage(`🎉 Upgraded to Loveable2.0 ${result.plan}! +$${creditsUsd}.00 building balance added.`);
       setTimeout(handleClose, 1400);
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : "Upgrade failed. Try again.");

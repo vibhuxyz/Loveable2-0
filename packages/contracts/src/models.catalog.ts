@@ -6,7 +6,7 @@ export const AUTO_MODEL_ID = "auto";
 export const AUTO_MODEL: AvailableModel = {
   id: AUTO_MODEL_ID,
   name: "Auto",
-  provider: "Appwright",
+  provider: "Loveable2.0",
   description: "Always selects the best model",
 };
 

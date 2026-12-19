@@ -1,3 +1,5 @@
+import { AuroraButton, GlowButton } from "@/shared/components/buttons";
+import { BRAND_NAME } from "@/shared/components/brand";
 export function FinalCtaSection({ onCtaClick }: { onCtaClick: () => void }) {
   return (
     <section className="px-6 py-16 sm:py-26">
@@ -18,22 +20,11 @@ export function FinalCtaSection({ onCtaClick }: { onCtaClick: () => void }) {
             one sentence away.
           </p>
           <p className="mx-auto mt-4.5 max-w-130 text-base leading-relaxed text-foreground-secondary">
-            Type the idea. Appwright plans it, builds it, tests it and puts it online.
+            Type the idea. {BRAND_NAME} plans it, builds it, tests it and puts it online.
           </p>
           <div className="mt-7.5 flex flex-wrap justify-center gap-3">
-            <button
-              type="button"
-              onClick={onCtaClick}
-              className="cursor-pointer rounded-xl bg-lime px-7.5 py-4 text-[15px] font-bold text-background-deep hover:brightness-110"
-            >
-              Start building free
-            </button>
-            <a
-              href="#workspace"
-              className="rounded-xl border border-border bg-surface-2 px-6.5 py-4 text-[15px] font-semibold text-foreground"
-            >
-              Watch a build
-            </a>
+            <GlowButton onClick={onCtaClick}>Start building free</GlowButton>
+            <AuroraButton href="#workspace">Watch a build</AuroraButton>
           </div>
         </div>
       </div>

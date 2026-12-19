@@ -11,12 +11,20 @@ interface ConnectorCardProps {
   onConfigure: () => void;
 }
 
-function connectionStatus(configuration: IntegrationConfigurationResponse | undefined): {
+const CONFIGURED_COUNTS_AS_CONNECTED: ReadonlySet<string> = new Set(["google-oauth"]);
+
+function connectionStatus(
+  provider: string,
+  configuration: IntegrationConfigurationResponse | undefined,
+): {
   label: string;
   isConnected: boolean;
   isFailed: boolean;
 } {
-  const isConnected = configuration?.status === "connected" || configuration?.status === "verified";
+  const isConnected =
+    configuration?.status === "connected" ||
+    configuration?.status === "verified" ||
+    (configuration?.status === "configured" && CONFIGURED_COUNTS_AS_CONNECTED.has(provider));
   const isFailed = configuration?.status === "test_failed" || configuration?.status === "invalid";
   if (isConnected) return { label: "Connected", isConnected, isFailed };
   if (isFailed) return { label: "Test failed", isConnected, isFailed };
@@ -29,7 +37,7 @@ function connectionStatus(configuration: IntegrationConfigurationResponse | unde
 }
 
 export function ConnectorCard({ entry, configuration, onIntegrate, onConfigure }: ConnectorCardProps) {
-  const status = connectionStatus(configuration);
+  const status = connectionStatus(entry.provider, configuration);
   const badgeClass = status.isConnected
     ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
     : status.isFailed
@@ -50,13 +58,15 @@ export function ConnectorCard({ entry, configuration, onIntegrate, onConfigure }
         <p className="mt-3 text-xs text-muted">{entry.capabilities.join(" · ")}</p>
       </div>
       <div className="mt-5 flex flex-wrap gap-2">
-        <button
-          type="button"
-          onClick={onIntegrate}
-          className="rounded-lg border border-lime bg-lime/10 px-3 py-2 text-xs font-semibold text-lime hover:bg-lime/20 focus-visible:outline-2 focus-visible:outline-lime"
-        >
-          Integrate
-        </button>
+        {configuration?.isUsedByApp ? null : (
+          <button
+            type="button"
+            onClick={onIntegrate}
+            className="rounded-lg border border-lime bg-lime/10 px-3 py-2 text-xs font-semibold text-lime hover:bg-lime/20 focus-visible:outline-2 focus-visible:outline-lime"
+          >
+            Integrate
+          </button>
+        )}
         <button
           type="button"
           onClick={onConfigure}

@@ -1,5 +1,7 @@
+import { OrbButton } from "@/shared/components/buttons";
 import { Badge } from "@/shared/components/ui/Badge";
 import { MODELS } from "../data/sectionContent";
+import { BRAND_NAME } from "@/shared/components/brand";
 
 export function ModelsSection() {
   return (
@@ -17,16 +19,13 @@ export function ModelsSection() {
               <span>✓ Bring your own keys, or use platform credits</span>
               <span>✓ Parallel agents on Pro and above</span>
             </div>
-            <a
-              href="#pricing"
-              className="self-start rounded-[11px] bg-lime px-6 py-3.5 text-[14.5px] font-bold text-background-deep shadow-[0_14px_40px_-18px_rgba(227,252,24,0.6)] hover:brightness-110"
-            >
+            <OrbButton href="#pricing" className="self-start">
               Start with free credits
-            </a>
+            </OrbButton>
           </div>
           <div className="relative min-h-50 min-w-45 flex-1 basis-45 border-l border-border-soft bg-linear-to-br from-surface-2 to-surface">
             <div className="flex size-full items-center justify-center p-6 text-center font-geist-mono text-xs text-muted">
-              App built on Appwright
+              App built on {BRAND_NAME}
             </div>
           </div>
         </div>

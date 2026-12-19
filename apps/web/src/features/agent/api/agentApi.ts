@@ -35,6 +35,7 @@ export interface SendMessagePayload {
   imageChoice?: ImageChoice;
   attachments?: readonly Attachment[];
   analysis?: PromptAnalysis;
+  versionOf?: number;
 }
 
 export const agentApi = {

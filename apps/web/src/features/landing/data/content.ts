@@ -1,4 +1,4 @@
-import type { NavLink, QuickPrompt, ShowcaseItem } from "../types";
+import type { NavLink, QuickPrompt } from "../types";
 
 export const NAV_LINKS: NavLink[] = [
   { label: "Product", href: "#how" },
@@ -36,46 +36,3 @@ export const QUICK_PROMPTS: QuickPrompt[] = [
 ];
 
 export const STACK_BADGES = ["Next.js", "MongoDB", "Stripe"] as const;
-
-export const SHOWCASE_ITEMS: ShowcaseItem[] = [
-  {
-    id: "aw-showcase-hero",
-    name: "Appwright agent run",
-    copy: "One prompt to a deployed ecommerce app in 4m 12s.",
-    kind: "FULL RUN",
-    tint: "text-lime",
-    placeholder: "Agent build run",
-  },
-  {
-    id: "aw-showcase-1",
-    name: "Loopkit CRM",
-    copy: "Internal CRM with pipeline, roles and CSV import.",
-    kind: "VIDEO",
-    tint: "text-lime",
-    placeholder: "CRM app demo",
-  },
-  {
-    id: "aw-showcase-2",
-    name: "Helpline AI",
-    copy: "Support desk with retrieval and escalation rules.",
-    kind: "VIDEO",
-    tint: "text-blue-bright",
-    placeholder: "Support desk app demo",
-  },
-  {
-    id: "aw-showcase-3",
-    name: "Sidecar Market",
-    copy: "Two-sided marketplace with Stripe Connect payouts.",
-    kind: "LIVE",
-    tint: "text-pink-light",
-    placeholder: "Marketplace app demo",
-  },
-  {
-    id: "aw-showcase-4",
-    name: "Nimbus Analytics",
-    copy: "Realtime dashboard built and deployed in one run.",
-    kind: "LIVE",
-    tint: "text-blue",
-    placeholder: "Analytics dashboard demo",
-  },
-];

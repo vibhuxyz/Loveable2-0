@@ -19,6 +19,7 @@ const SESSION_SEGMENTS: ReadonlySet<string> = new Set(["session", "sessions", "c
 const ENVIRONMENT_NAME = "development";
 const COLLECTION_NAME = "items";
 const DEPLOYMENT_PLACEHOLDER = "dpl_not_seedable_remote_vercel_id";
+const HOSTNAME_PLACEHOLDER = "shop.example.com";
 
 function resolveParameter(name: string, previousSegment: string, ids: OwnerIds): string | undefined {
   const secondary: Readonly<Record<string, string>> = {
@@ -30,6 +31,7 @@ function resolveParameter(name: string, previousSegment: string, ids: OwnerIds):
     environment: ENVIRONMENT_NAME,
     name: COLLECTION_NAME,
     deploymentId: DEPLOYMENT_PLACEHOLDER,
+    hostname: HOSTNAME_PLACEHOLDER,
   };
   const secondaryValue = secondary[name];
   if (secondaryValue !== undefined) return secondaryValue;

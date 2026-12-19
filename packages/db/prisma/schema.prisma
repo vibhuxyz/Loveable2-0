@@ -10,7 +10,7 @@ datasource db {
 model User {
   id                     String                  @id @default(cuid()) @db.VarChar(30)
   email                  String                  @unique
-  hashPassword           String
+  hashPassword           String?
   // Always 0 at creation; every grant, including the signup grant, is a BillingEntry row.
   credits                BigInt                  @default(0)
   plan                   Plan                    @default(FREE)
@@ -18,6 +18,8 @@ model User {
   // One Vercel account link per user, not per project. Connecting is a
   // property of the person, deploying is a property of the app.
   vercelConnection       VercelConnection?
+  oauthAccounts          OAuthAccount[]
+  oauthLoginCodes        OAuthLoginCode[]
   integrationAuditEvents IntegrationAuditEvent[]
   deployAudits           DeployAudit[]
   createdAt              DateTime                @default(now())
@@ -59,6 +61,12 @@ model Project {
   // Which Vercel project this app deploys to. The connection half lives on
   // the User; this is the link half, and it dies with the project.
   vercelProjectId          String?
+  hostingMode              HostingMode                     @default(PLATFORM) @map("hosting_mode")
+  hostingState             HostingState                    @default(ACTIVE) @map("hosting_state")
+  usageDays                ProjectUsageDaily[]
+  domains                  ProjectDomain[]
+  isPublic                 Boolean                         @default(false) @map("is_public")
+  publicUrl                String?                         @map("public_url")
   sessions                 Session[]
   secret                   Secret[]
   assets                   ProjectAsset[]
@@ -81,6 +89,8 @@ model Project {
   updatedAt                DateTime                        @default(now()) @updatedAt
 
   @@index([userId])
+  @@index([isPublic, createdAt], map: "idx_projects__is_public_created_at")
+  @@index([vercelProjectId], map: "idx_projects__vercel_project_id")
 }
 
 model Session {
@@ -207,6 +217,60 @@ enum Plan {
   FREE
   PRO
   MAX
+}
+
+enum HostingMode {
+  PLATFORM
+  BYO
+}
+
+enum HostingState {
+  ACTIVE
+  PAUSED_QUOTA
+}
+
+enum DomainStatus {
+  PENDING_VERIFICATION
+  PENDING_DNS
+  ACTIVE
+}
+
+model ProjectDomain {
+  id            String       @id @default(cuid()) @db.VarChar(30)
+  projectId     String       @map("project_id") @db.VarChar(30)
+  project       Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  hostname      String       @unique(map: "uq_project_domains__hostname")
+  status        DomainStatus @default(PENDING_VERIFICATION)
+  dnsRecords    Json         @default("[]") @map("dns_records")
+  lastError     String?      @map("last_error")
+  lastCheckedAt DateTime?    @map("last_checked_at") @db.Timestamptz(3)
+  createdAt     DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime     @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([projectId], map: "idx_project_domains__project_id")
+  @@map("project_domains")
+}
+
+model ProjectUsageDaily {
+  id        String   @id @default(cuid()) @db.VarChar(30)
+  projectId String   @map("project_id") @db.VarChar(30)
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  day       DateTime @db.Date
+  pageViews BigInt   @default(0) @map("page_views")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@unique([projectId, day], map: "uq_project_usage_daily__project_id_day")
+  @@map("project_usage_daily")
+}
+
+model UsageIngestBatch {
+  id         String   @id @default(cuid()) @db.VarChar(30)
+  bodySha256 String   @unique(map: "uq_usage_ingest_batches__body_sha256") @map("body_sha256")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([createdAt], map: "idx_usage_ingest_batches__created_at")
+  @@map("usage_ingest_batches")
 }
 
 enum AssetRequestStatus {
@@ -910,4 +974,70 @@ model ProjectEnvironmentVariable {
   @@unique([projectId, environment, key], map: "uq_project_env_vars__project_environment_key")
   @@index([projectId], map: "idx_project_env_vars__project_id")
   @@index([projectId, environment], map: "idx_project_env_vars__project_id_environment")
+}
+
+model SiteTemplate {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  slug        String   @unique(map: "uq_site_templates__slug")
+  name        String
+  description String
+  tags        String[]
+  features    String[]
+  videoUrl    String?  @map("video_url")
+  skills      String   @default("") @db.Text
+  color       String   @default("from-lime/15 via-lime/5 to-transparent")
+  accent      String   @default("text-lime")
+  sortOrder   Int      @default(0) @map("sort_order")
+  isPublished Boolean  @default(true) @map("is_published")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([isPublished, sortOrder], map: "idx_site_templates__is_published_sort_order")
+  @@map("site_templates")
+}
+
+model ShowcaseItem {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  name        String
+  copy        String
+  kind        String   @default("VIDEO")
+  videoUrl    String?  @map("video_url")
+  sortOrder   Int      @default(0) @map("sort_order")
+  isPublished Boolean  @default(true) @map("is_published")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([isPublished, sortOrder], map: "idx_showcase_items__is_published_sort_order")
+  @@map("showcase_items")
+}
+
+enum OAuthProvider {
+  GOOGLE
+  GITHUB
+}
+
+model OAuthAccount {
+  id                String        @id @default(cuid()) @db.VarChar(30)
+  userId            String        @map("user_id") @db.VarChar(30)
+  user              User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  provider          OAuthProvider
+  providerAccountId String        @map("provider_account_id")
+  createdAt         DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@unique([provider, providerAccountId], map: "uq_oauth_accounts__provider_provider_account_id")
+  @@index([userId], map: "idx_oauth_accounts__user_id")
+  @@map("oauth_accounts")
+}
+
+model OAuthLoginCode {
+  id         String   @id @default(cuid()) @db.VarChar(30)
+  codeSha256 String   @unique(map: "uq_oauth_login_codes__code_sha256") @map("code_sha256")
+  userId     String   @map("user_id") @db.VarChar(30)
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt  DateTime @map("expires_at") @db.Timestamptz(3)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([userId], map: "idx_oauth_login_codes__user_id")
+  @@index([expiresAt], map: "idx_oauth_login_codes__expires_at")
+  @@map("oauth_login_codes")
 }

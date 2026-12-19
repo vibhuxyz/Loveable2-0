@@ -142,11 +142,11 @@ export const INTEGRATION_CATALOG = [
   {
     provider: "mongodb",
     name: "MongoDB",
-    description: "Store application data in the Appwright database or your own cluster.",
+    description: "Store application data in the Loveable2.0 database or your own cluster.",
     category: "database",
     capabilities: ["Collections", "Per-environment database"],
-    managedCapabilities: ["Appwright-provisioned database per environment"],
-    setupInstructions: ["Appwright provisions an isolated database for each environment. Bring your own connection string to use your cluster instead."],
+    managedCapabilities: ["Loveable2.0-provisioned database per environment"],
+    setupInstructions: ["Loveable2.0 provisions an isolated database for each environment. Bring your own connection string to use your cluster instead."],
     canUseManagedCredentials: false,
     fields: [
       {

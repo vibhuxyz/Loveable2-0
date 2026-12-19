@@ -1,7 +1,7 @@
 import { describe, expect, it, afterAll } from "bun:test";
 import { AddCreditsRequest, UserCreditsResponse } from "@repo/contracts";
 import { prisma } from "@repo/db";
-import { INITIAL_USER_CREDITS } from "../src/routes/auth";
+import { INITIAL_USER_CREDITS } from "../src/accounts";
 
 describe("User Credit System", () => {
   const testEmail = `test-credit-${Date.now()}@example.com`;

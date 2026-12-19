@@ -1,4 +1,5 @@
-import type { DeployCheck, ModelCard, PlatformFeature, TemplateCard } from "../types";
+import type { ModelCard, PlatformFeature } from "../types";
+import { BRAND_NAME } from "@/shared/components/brand";
 
 export const MODELS: ModelCard[] = [
   {
@@ -29,7 +30,7 @@ export const MODELS: ModelCard[] = [
     tint: "text-blue",
   },
   {
-    name: "Appwright Schema",
+    name: `${BRAND_NAME} Schema`,
     copy: "Data modelling, migrations and policies.",
     task: "Database",
     pill: "NATIVE",
@@ -38,7 +39,7 @@ export const MODELS: ModelCard[] = [
     tint: "text-lime",
   },
   {
-    name: "Appwright Vision",
+    name: `${BRAND_NAME} Vision`,
     copy: "Turns screenshots and Figma frames into UI.",
     task: "Design",
     pill: "BETA",
@@ -95,67 +96,6 @@ export const PLATFORM_FEATURES: PlatformFeature[] = [
     meta: "alerts · uptime",
   },
 ];
-
-export const TEMPLATES: TemplateCard[] = [
-  {
-    name: "SaaS Starter",
-    copy: "Auth, billing, teams and a dashboard shell.",
-    stack: "Next.js · Stripe",
-    chrome: "Analytics",
-    stat: "+34%",
-    accent: "#e3fc18",
-    wash: "rgba(227,252,24,.08)",
-  },
-  {
-    name: "AI Chat App",
-    copy: "Streaming chat with accounts and usage tracking.",
-    stack: "Next.js · OpenAI",
-    chrome: "Assistant",
-    stat: "live",
-    accent: "#4aa8ff",
-    wash: "rgba(74,168,255,.10)",
-  },
-  {
-    name: "Ecommerce Store",
-    copy: "Catalog, cart, payments and admin panel.",
-    stack: "Next.js · Stripe",
-    chrome: "Store",
-    stat: "$120",
-    accent: "#f80058",
-    wash: "rgba(248,0,88,.10)",
-  },
-  {
-    name: "Blog / CMS",
-    copy: "MDX content model with SEO defaults.",
-    stack: "Next.js · MDX",
-    chrome: "Editorial",
-    stat: "12 posts",
-    accent: "#3b8fac",
-    wash: "rgba(59,143,172,.10)",
-  },
-  {
-    name: "Project Management",
-    copy: "Boards, sprints and realtime updates.",
-    stack: "Next.js · Realtime",
-    chrome: "Sprint Board",
-    stat: "8 open",
-    accent: "#f43abc",
-    wash: "rgba(244,58,188,.10)",
-  },
-];
-
-export const DEPLOY_CHECKS: DeployCheck[] = [
-  { label: "auth/login flow", time: "0.9s" },
-  { label: "cart → checkout session", time: "1.4s" },
-  { label: "stripe webhook · order.paid", time: "0.6s" },
-  { label: "admin dashboard access control", time: "1.1s" },
-];
-
-export const WORKSPACE_STATS = [
-  { value: "99.98%", label: "API uptime", accent: false },
-  { value: "4m 12s", label: "First deploy", accent: true },
-  { value: "1,204", label: "Functions/day", accent: false },
-] as const;
 
 export const PRICING_MONTHLY = { pro: "$29", max: "$99" } as const;
 export const PRICING_YEARLY = { pro: "$23", max: "$79" } as const;

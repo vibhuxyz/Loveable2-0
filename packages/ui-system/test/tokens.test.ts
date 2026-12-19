@@ -81,12 +81,12 @@ describe("the registry", () => {
     }
   });
 
-  test("sixteen primitives, not forty — every entry has a page that needs it", () => {
-    expect(allowedPrimitives()).toHaveLength(16);
+  test("nineteen primitives, not forty — every entry has a page that needs it", () => {
+    expect(allowedPrimitives()).toHaveLength(19);
   });
 
   test("covers the feedback and content components every site needs", () => {
-    for (const name of ["Modal", "Toast", "Carousel", "Testimonials", "Skeleton", "PageSkeleton", "Spinner"]) {
+    for (const name of ["Modal", "Toast", "Carousel", "Testimonials", "Skeleton", "PageSkeleton", "Spinner", "Field", "AuthCard", "SplitForm"]) {
       expect(allowedPrimitives()).toContain(name as never);
     }
   });
@@ -122,7 +122,7 @@ describe("the prompt section", () => {
   test("stays small enough to sit beside everything else in the context budget", () => {
     // Names and variants, not descriptions (V1.1 trap table). If this
     // fails, something started explaining components in prose.
-    expect(uiSystemPromptSection().length).toBeLessThan(3000);
+    expect(uiSystemPromptSection().length).toBeLessThan(3500);
   });
 });
 

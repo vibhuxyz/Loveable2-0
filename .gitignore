@@ -31,6 +31,10 @@ __pycache__/
 /workspaces/
 apps/api/.workspaces/
 
+# ─── Generated video outputs ───
+/brag-output/
+/brag-output-*/
+
 # ─── Testing ───
 coverage
 

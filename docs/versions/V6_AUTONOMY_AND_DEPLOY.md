@@ -111,6 +111,10 @@ Self-healing on top of an unreliable planner just automates the wrong thing fast
 ### Slice 4 — Deployment
 
 **One target, in the user's own account** ([D41](../DECISIONS.md#decision-41-deployment-targets-the-users-own-accounts-and-the-connect-moment-is-at-deploy--active-target-v6-slice-4)).
+
+> **Amended 2026-12-19 ([D96](../DECISIONS.md)):** new projects deploy to **our** Vercel team
+> (`PLATFORM`), with page-view caps per plan; the user's own account is kept as `BYO`. Built and
+> unit-tested, never deployed live. No checkbox below is ticked by this.
 A generated app is Next.js with API routes inside it, so there is no separate backend to ship —
 the Railway/Fly row that used to be here is gone.
 
@@ -137,6 +141,9 @@ db   →  the user's managed Postgres                connected at Deploy, never 
 - [ ] Rollback: Vercel keeps deployment history — promote an earlier one. Without Git integration
       there is no rollback-by-revert, so this is the mechanism, not a fallback.
 - [ ] Custom domains + TLS.
+      _Progress 2026-12-19 ([D97](../DECISIONS.md)): API built (add, list, refresh, remove; DNS
+      records stored; TLS left to Vercel), tested with a fake Vercel only. Not ticked: no UI panel
+      yet and never run against a real domain._
 - [ ] **Export project** — a downloadable `git bundle` or archive of the repo. **Not optional.**
       D41 puts git inside the sandbox and snapshots to our bucket, with no GitHub anywhere; without
       an export, Appwright disappearing takes the user's application with it. See Definition of done.

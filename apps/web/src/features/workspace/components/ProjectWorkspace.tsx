@@ -94,9 +94,17 @@ export function ProjectWorkspace({
           />
         );
       case "connectors":
-        return <ProjectEnvironmentView projectId={projectId} projectName={project?.name ?? projectId} section="connectors" />;
+        return (
+          <div className="min-h-0 flex-1 overflow-y-auto">
+            <ProjectEnvironmentView projectId={projectId} projectName={project?.name ?? projectId} section="connectors" />
+          </div>
+        );
       case "secrets":
-        return <ProjectEnvironmentView projectId={projectId} projectName={project?.name ?? projectId} section="secrets" />;
+        return (
+          <div className="min-h-0 flex-1 overflow-y-auto">
+            <ProjectEnvironmentView projectId={projectId} projectName={project?.name ?? projectId} section="secrets" />
+          </div>
+        );
     }
   };
 

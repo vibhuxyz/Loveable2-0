@@ -63,7 +63,7 @@ export function IntegrationConfigurationForm({
       </p>
       {credentialMode === "APPWRITE_MANAGED" ? (
         <p className="rounded-lg border border-border bg-surface-2 p-4 text-sm text-muted">
-          Appwright test keys are for development and preview. Provider credentials stay in Appwright’s server-side secret configuration.
+          Loveable2.0 test keys are for development and preview. Provider credentials stay in Loveable2.0’s server-side secret configuration.
         </p>
       ) : entry.fields.map((field) => (
         <label key={field.key} className="block text-sm text-muted">

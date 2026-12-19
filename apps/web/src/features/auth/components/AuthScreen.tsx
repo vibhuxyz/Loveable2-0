@@ -1,24 +1,30 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { LandingPage } from "@/features/landing/components/LandingPage";
-import { AuthModal, type AuthViewMode } from "./AuthModal";
+import type { CredentialsMode } from "../hooks/useCredentialsAuth";
+import { useOAuthReturn } from "../hooks/useOAuthReturn";
+import { AuthPage } from "./AuthPage";
 
-type AuthModalState = { open: false } | { open: true; view: AuthViewMode };
+type AuthPageState = { isOpen: false } | { isOpen: true; mode: CredentialsMode };
 
 export function AuthScreen() {
-  const [authModal, setAuthModal] = useState<AuthModalState>({ open: false });
+  const oauthStatus = useOAuthReturn();
+  const [authPage, setAuthPage] = useState<AuthPageState>(() =>
+    oauthStatus.kind === "idle" ? { isOpen: false } : { isOpen: true, mode: "login" },
+  );
+  const close = useCallback(() => setAuthPage({ isOpen: false }), []);
 
   return (
     <>
       <LandingPage
-        onLoginClick={() => setAuthModal({ open: true, view: "email-login" })}
-        onGetStartedClick={() => setAuthModal({ open: true, view: "welcome" })}
+        onLoginClick={() => setAuthPage({ isOpen: true, mode: "login" })}
+        onGetStartedClick={() => setAuthPage({ isOpen: true, mode: "register" })}
       />
-      {authModal.open && (
-        <AuthModal
-          key={authModal.view}
-          isOpen
-          initialView={authModal.view}
-          onClose={() => setAuthModal({ open: false })}
+      {authPage.isOpen && (
+        <AuthPage
+          key={authPage.mode}
+          initialMode={authPage.mode}
+          oauthStatus={authPage.mode === "login" ? oauthStatus : { kind: "idle" }}
+          onClose={close}
         />
       )}
     </>

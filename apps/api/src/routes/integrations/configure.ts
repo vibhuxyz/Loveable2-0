@@ -29,7 +29,7 @@ function managedModeRejection(input: IntegrationConfigurationRequest): { code: s
     return { code: "PRODUCTION_CONFIGURATION_REQUIRED", message: "Use your own provider credentials in production" };
   }
   if (Object.keys(input.values).length > 0 || !canUseManagedCredentials(input.provider)) {
-    return { code: "MANAGED_MODE_UNAVAILABLE", message: "Appwright test keys are not available for this integration" };
+    return { code: "MANAGED_MODE_UNAVAILABLE", message: "Loveable2.0 test keys are not available for this integration" };
   }
   return null;
 }
@@ -90,7 +90,7 @@ integrationConfigurationRouter.post("/v1/projects/:id/integrations/configure", a
     });
   } catch (error) {
     if (error instanceof ProjectDatabaseError) {
-      return integrationError(res, 422, "DATABASE_PROVISION_FAILED", `Could not provision the Appwright ${input.environment} database`, {
+      return integrationError(res, 422, "DATABASE_PROVISION_FAILED", `Could not provision the Loveable2.0 ${input.environment} database`, {
         reason: error.code,
       });
     }

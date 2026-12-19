@@ -8,8 +8,8 @@ const MANAGED_MODE = "APPWRITE_MANAGED";
 const CONNECTED_STATUS = "CONNECTED";
 export const INTEGRATION_QUESTION_TEXT = "How should I connect it?";
 const OPTIONS = {
-  default: { managed: "Appwright test key", own: "My own key" },
-  mongodb: { managed: "Appwright database", own: "My own MongoDB URI" },
+  default: { managed: "Loveable2.0 test key", own: "My own key" },
+  mongodb: { managed: "Loveable2.0 database", own: "My own MongoDB URI" },
 } as const;
 
 export interface IntegrationConnectionOutcome {

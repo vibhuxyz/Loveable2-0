@@ -40,5 +40,5 @@ export async function ejectTool(args: EjectInput, runtime: Runtime): Promise<str
       : { moduleIds, sectionIds: withEjected(sectionIds, id) };
   const next = AppConfigSchema.parse({ ...state.config, ejected });
   await runtime.writeFile(APP_CONFIG_PATH, formatConfigFile({ ...state.parts, value: next }));
-  return wrapUntrusted(`eject:${id}`, `ejected ${kind} ${id}: its code is now editable and Appwright will no longer update it`);
+  return wrapUntrusted(`eject:${id}`, `ejected ${kind} ${id}: its code is now editable and Loveable2.0 will no longer update it`);
 }

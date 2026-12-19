@@ -16,6 +16,7 @@ import {
   isHtmlResponse,
 } from "../preview";
 import { startSessionDevServer } from "../workspace/manager";
+import { getIntegrationRawBody } from "./integrations/runtime/raw-body";
 
 export const previewRouter = Router();
 
@@ -133,7 +134,9 @@ function proxyToDevServer(
       error: { code: "BAD_GATEWAY", message: "preview server unreachable" },
     });
   });
-  req.pipe(upstream);
+  const parsedBody = getIntegrationRawBody(req);
+  if (parsedBody) upstream.end(parsedBody);
+  else req.pipe(upstream);
 }
 
 interface PreviewSession {

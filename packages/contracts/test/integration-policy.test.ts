@@ -28,7 +28,7 @@ describe("integration credential keys", () => {
 });
 
 describe("managed credential policy", () => {
-  it("allows Appwright test keys only outside production, except the database", () => {
+  it("allows Loveable2.0 test keys only outside production, except the database", () => {
     expect(isManagedCredentialAllowed("razorpay", "development")).toBe(true);
     expect(isManagedCredentialAllowed("razorpay", "production")).toBe(false);
     expect(isManagedCredentialAllowed("mongodb", "production")).toBe(true);

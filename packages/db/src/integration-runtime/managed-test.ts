@@ -31,10 +31,10 @@ function basicAuth(user: string, password: string): Record<string, string> {
 }
 
 function probeResult(isOk: boolean | null, label: string): ManagedTestResult {
-  if (isOk === null) return { status: "invalid", message: `Appwright ${label} test connection could not reach the provider.` };
+  if (isOk === null) return { status: "invalid", message: `Loveable2.0 ${label} test connection could not reach the provider.` };
   return isOk
-    ? { status: "verified", message: `Appwright ${label} test connection verified.` }
-    : { status: "invalid", message: `Appwright ${label} test credentials were rejected.` };
+    ? { status: "verified", message: `Loveable2.0 ${label} test connection verified.` }
+    : { status: "invalid", message: `Loveable2.0 ${label} test credentials were rejected.` };
 }
 
 async function testManagedMongo(projectId: string, environment: IntegrationEnvironment): Promise<ManagedTestResult> {
@@ -45,8 +45,8 @@ async function testManagedMongo(projectId: string, environment: IntegrationEnvir
   } catch (error) {
     if (!(error instanceof ProjectDatabaseError && error.code === "NOT_READY")) throw error;
     return environment === "production"
-      ? { status: "configured", message: "The Appwright database is created on first deploy." }
-      : { status: "missing", message: `The Appwright ${environment} database is not provisioned yet.` };
+      ? { status: "configured", message: "The Loveable2.0 database is created on first deploy." }
+      : { status: "missing", message: `The Loveable2.0 ${environment} database is not provisioned yet.` };
   }
 }
 
@@ -65,7 +65,7 @@ async function testCredentials(credentials: ManagedCredentials): Promise<Managed
         "Cloudinary",
       );
     case "mongodb":
-      return { status: "missing", message: "The Appwright database is tested per project." };
+      return { status: "missing", message: "The Loveable2.0 database is tested per project." };
     default: {
       const unhandled: never = credentials;
       return unhandled;
@@ -81,12 +81,12 @@ export async function testManagedIntegration(input: {
   if (!isManagedCredentialAllowed(input.provider, input.environment)) {
     return {
       status: "production_configuration_required",
-      message: "Appwright test keys are limited to development and preview. Production needs your own provider account.",
+      message: "Loveable2.0 test keys are limited to development and preview. Production needs your own provider account.",
     };
   }
   const credentials = managedCredentials(input.provider);
   if (!credentials) {
-    return { status: "missing", message: "Appwright test keys are not enabled for this integration." };
+    return { status: "missing", message: "Loveable2.0 test keys are not enabled for this integration." };
   }
   if (credentials.provider === "mongodb") return testManagedMongo(input.projectId, input.environment);
   return testCredentials(credentials);

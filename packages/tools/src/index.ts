@@ -115,7 +115,7 @@ export const updateConfig: Tool = {
 export const eject: Tool = {
   name: "eject",
   description:
-    'Unlock one prebuilt section group (for example "hero") or module for normal code edits when no setting covers the change. Records it in src/app.config.ts. Appwright stops updating what you eject, so prefer update_config.',
+    'Unlock one prebuilt section group (for example "hero") or module for normal code edits when no setting covers the change. Records it in src/app.config.ts. Loveable2.0 stops updating what you eject, so prefer update_config.',
   capabilityHint: "Escape hatch for changes that prebuilt sections cannot express through settings.",
   args: ejectArgs,
   executionMode: "sequential",

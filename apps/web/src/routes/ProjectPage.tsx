@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useNavigate } from "@tanstack/react-router";
 import { usePendingPromptStore } from "@/features/agent/pending-prompt";
 import { useProject, useProjects } from "@/features/projects/hooks/useProjects";
 import { ProjectWorkspace } from "@/features/workspace";
 import { ProjectConsoleView } from "@/features/project-console";
+import { DeployPreflightHost } from "@/features/deployments";
 
 export function ProjectPage({
   projectId,
@@ -11,12 +12,11 @@ export function ProjectPage({
   projectId: string;
   initialView?: "editor" | "console";
 }) {
-  const [internalView, setInternalView] = useState<"console" | "editor" | null>(null);
+  const navigate = useNavigate();
   const pendingPrompt = usePendingPromptStore((state) => state.pending);
-  if (pendingPrompt && internalView !== "editor") {
-    setInternalView("editor");
-  }
-  const viewMode = internalView ?? (initialView === "console" ? "console" : "editor");
+  const viewMode = pendingPrompt || initialView !== "console" ? "editor" : "console";
+  const openView = (view: "editor" | "console") =>
+    navigate({ to: "/p/$projectId", params: { projectId }, search: { view } });
 
   const { data: singleProject } = useProject(projectId);
   const { data: projects } = useProjects();
@@ -24,20 +24,21 @@ export function ProjectPage({
   const currentProject = singleProject ?? projects?.find((p) => p.id === projectId);
   const projectName = currentProject?.name ?? projectId;
 
-  if (viewMode === "editor") {
-    return (
-      <ProjectWorkspace
-        projectId={projectId}
-        onOpenConsole={() => setInternalView("console")}
-      />
-    );
-  }
-
   return (
-    <ProjectConsoleView
-      projectName={projectName}
-      project={currentProject}
-      onOpenSandbox={() => setInternalView("editor")}
-    />
+    <>
+      {viewMode === "editor" ? (
+        <ProjectWorkspace
+          projectId={projectId}
+          onOpenConsole={() => void openView("console")}
+        />
+      ) : (
+        <ProjectConsoleView
+          projectName={projectName}
+          project={currentProject}
+          onOpenSandbox={() => void openView("editor")}
+        />
+      )}
+      <DeployPreflightHost />
+    </>
   );
 }
