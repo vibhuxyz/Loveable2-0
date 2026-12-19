@@ -11,7 +11,9 @@ export function failedProviders(
   checks: readonly PreflightCheckItem[],
   catalog: readonly IntegrationCatalogEntry[],
 ): FailedProvider[] {
-  const entriesByProvider = new Map(catalog.map((entry) => [entry.provider, entry]));
+  const entriesByProvider = new Map<string, IntegrationCatalogEntry>(
+    catalog.map((entry) => [entry.provider, entry]),
+  );
   const failures = new Map<string, FailedProvider>();
   for (const check of checks) {
     if (check.status !== "failed") continue;
