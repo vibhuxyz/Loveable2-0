@@ -1,13 +1,13 @@
-.dashboard-home {
+[data-dashboard-home] {
   background: #f8fafb;
   color: var(--color-zinc-900);
   color-scheme: light;
 }
-.dashboard-home button:enabled { cursor: pointer; }
-.dashboard-sky {
+[data-dashboard-home] button:enabled { cursor: pointer; }
+[data-dashboard-sky] {
   background: url("../../../assets/dashboard-sky.webp") center top / 100% 100% no-repeat;
 }
-.dashboard-home .idea::before {
+[data-dashboard-home] [data-idea]::before {
   content: "";
   width: 1rem;
   height: 1rem;
@@ -15,28 +15,28 @@
   border-radius: 100%;
   background: conic-gradient(from 130deg, #c49bdb, #8effdd, #c49bdb);
 }
-.dashboard-home .idea:nth-child(2n)::before {
+[data-dashboard-home] [data-idea]:nth-child(2n)::before {
   background: conic-gradient(from 190deg, #ffb5a9, #82fca9, #ffb5a9);
 }
-.dashboard-home .idea:nth-child(3n)::before {
+[data-dashboard-home] [data-idea]:nth-child(3n)::before {
   background: linear-gradient(125deg, #ffa78c, #ffc5b7, #99c6fc);
 }
-.dashboard-home .idea:last-child::before {
+[data-dashboard-home] [data-idea]:last-child::before {
   background: linear-gradient(140deg, #a4eaff, #74ffce);
 }
-.dashboard-sky header {
+[data-dashboard-sky] header {
   height: 3rem;
   background: rgb(255 255 255 / 42%);
   backdrop-filter: blur(16px);
   border: 0;
   z-index: 20;
 }
-.dashboard-sky header button[aria-label="User menu"] {
+[data-dashboard-sky] header button[aria-label="User menu"] {
   padding: 0;
   border: 0;
 }
-.dashboard-sky header button[aria-label="User menu"] > :not(:first-child) { display: none; }
-.dashboard-sky header button[aria-label="User menu"] > :first-child { background: #ffde64; }
+[data-dashboard-sky] header button[aria-label="User menu"] > :not(:first-child) { display: none; }
+[data-dashboard-sky] header button[aria-label="User menu"] > :first-child { background: #ffde64; }
 @media (max-width: 640px) {
-  .dashboard-sky { background-size: 165% 100%; }
+  [data-dashboard-sky] { background-size: 165% 100%; }
 }

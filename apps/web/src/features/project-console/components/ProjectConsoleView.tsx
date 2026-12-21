@@ -64,14 +64,13 @@ export function ProjectConsoleView({
   return (
     <div className="flex h-screen w-full overflow-hidden bg-[#0A0D14] text-foreground">
       <div className="hidden shrink-0 lg:flex">
-      <ProjectConsoleSidebar
-        projectName={projectName}
-        activeTab={activeTab}
-        onSelectTab={setActiveTab}
-        onOpenUpgrade={openUpgrade}
-        onOpenAddCredits={openAddCredits}
-      />
-
+        <ProjectConsoleSidebar
+          projectName={projectName}
+          activeTab={activeTab}
+          onSelectTab={setActiveTab}
+          onOpenUpgrade={openUpgrade}
+          onOpenAddCredits={openAddCredits}
+        />
       </div>
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <nav className="flex items-center justify-between border-b border-border p-4 text-sm lg:hidden">
@@ -79,12 +78,11 @@ export function ProjectConsoleView({
           <button onClick={() => setActiveTab("settings")}>Project settings</button>
         </nav>
         <div className="hidden lg:block">
-        <ProjectConsoleHeader
-          searchQuery={searchQuery}
-          onSearchChange={setSearchQuery}
-          onOpenAddCredits={openAddCredits}
-        />
-
+          <ProjectConsoleHeader
+            searchQuery={searchQuery}
+            onSearchChange={setSearchQuery}
+            onOpenAddCredits={openAddCredits}
+          />
         </div>
         <div className="flex-1 overflow-y-auto">
           <ProjectConsoleProjectHeader

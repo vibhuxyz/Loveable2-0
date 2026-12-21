@@ -16,7 +16,7 @@ export function ProjectConsoleHeader({
       <div className="hidden w-24 sm:block" />
 
       {/* Dead-center Search Input */}
-      <div className="absolute left-1/2 hidden h-9.5 w-full max-w-xs min-[1500px]:flex -translate-x-1/2 items-center justify-between rounded-xl border border-border/80 bg-[#121622] px-3.5 text-xs text-muted shadow-xs transition-colors focus-within:border-border sm:max-w-md">
+      <div className="absolute left-1/2 hidden h-9.5 w-full max-w-xs -translate-x-1/2 items-center justify-between rounded-xl border border-border/80 bg-[#121622] px-3.5 text-xs text-muted shadow-xs transition-colors focus-within:border-border min-[1500px]:flex sm:max-w-md">
         <div className="flex flex-1 items-center gap-2">
           <Search className="size-3.5 shrink-0 text-muted" />
           <input

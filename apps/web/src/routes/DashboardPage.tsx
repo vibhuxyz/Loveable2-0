@@ -15,21 +15,25 @@ function HomeTabs() {
         <LayoutGrid size={14} /> Home
       </Link>
       {recent && <Link to="/p/$projectId" params={{ projectId: recent.id }} search={{ view: "settings" }}
-        className="mb-2 max-w-[32vw] truncate text-slate-800 hover:underline sm:max-w-64">•　{recent.name}</Link>}
+        className="mb-2 max-w-[32vw] truncate text-slate-800 hover:underline sm:max-w-64"><span aria-hidden="true" className="mr-2">•</span>{recent.name}</Link>}
     </nav>
   );
 }
 
 export function DashboardPage() {
-  const [isOpen, setOpen] = useState(false);
+  const [setupPrompt, setSetupPrompt] = useState<string | null>(null);
   return (
-    <div className="dashboard-home h-full overflow-y-auto">
-      <div className="dashboard-sky">
+    <div data-dashboard-home className="h-full overflow-y-auto">
+      <div data-dashboard-sky>
         <AppHeader homeTabs={<HomeTabs />} />
-        <Composer openTools={() => setOpen(true)} />
+        <Composer openTools={setSetupPrompt} />
       </div>
       <Library />
-      {isOpen && <Suspense><CreateModal isOpen onClose={() => setOpen(false)} /></Suspense>}
+      {setupPrompt !== null && (
+        <Suspense fallback={<p role="status">Loading project setup…</p>}>
+          <CreateModal isOpen prompt={setupPrompt} onClose={() => setSetupPrompt(null)} />
+        </Suspense>
+      )}
     </div>
   );
 }

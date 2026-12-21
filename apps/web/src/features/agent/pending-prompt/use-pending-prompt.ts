@@ -18,13 +18,13 @@ export function usePendingAgentPrompt(options: {
   }, [options.send, options.fillDraft]);
 
   useEffect(() => {
-    if (!pending || pending.projectId !== options.projectId || !options.sessionId) return;
-    if (pendingPromptStore.getState().pending !== pending) return;
-    pendingPromptStore.getState().clear();
+    if (!pending || !options.projectId || !options.sessionId) return;
+    const prompt = pendingPromptStore.getState().take(options.projectId, pending);
+    if (!prompt) return;
     if (options.isBlocked) {
-      fillRef.current(pending.prompt);
+      fillRef.current(prompt);
       return;
     }
-    sendRef.current(pending.prompt);
+    sendRef.current(prompt);
   }, [pending, options.projectId, options.sessionId, options.isBlocked]);
 }

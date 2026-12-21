@@ -20,7 +20,7 @@ export function ProjectConsoleProjectHeader({
   onOpenSandbox: () => void;
   onOpenDeploy?: () => void;
 }) {
-  const [copied, setCopied] = useState(false);
+  const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
 
   const status = project?.status ?? "READY";
   const preview = project?.previewUrl && /^https?:\/\//i.test(project.previewUrl) ? project.previewUrl : null;
@@ -28,9 +28,14 @@ export function ProjectConsoleProjectHeader({
 
   const handleCopy = async () => {
     if (!preview) return;
-    await navigator.clipboard.writeText(preview);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    if (!navigator.clipboard) return setCopyState("failed");
+    try {
+      await navigator.clipboard.writeText(preview);
+      setCopyState("copied");
+    } catch (error) {
+      if (!(error instanceof DOMException)) throw error;
+      setCopyState("failed");
+    }
   };
 
   const subtitle =
@@ -46,7 +51,7 @@ export function ProjectConsoleProjectHeader({
           <div className="grid size-14 shrink-0 place-items-center rounded-2xl bg-linear-to-br from-indigo-500 to-purple-600 font-mono text-xl font-black text-white shadow-lg shadow-purple-900/20">
             {projectName.charAt(0).toUpperCase()}
           </div>
-          <div className="min-w-0 break-words">
+          <div className="min-w-0 wrap-break-word">
             <div className="flex flex-wrap items-center gap-2.5">
               <h1 className="text-xl font-extrabold tracking-tight text-white sm:text-2xl">
                 {projectName}
@@ -73,8 +78,9 @@ export function ProjectConsoleProjectHeader({
                 className="cursor-pointer text-muted transition-colors hover:text-foreground"
                 aria-label="Copy URL"
               >
-                {copied ? <Check className="size-3 text-lime" /> : <Copy className="size-3" />}
+                {copyState === "copied" ? <Check className="size-3 text-lime" /> : <Copy className="size-3" />}
               </button>
+              {copyState === "failed" && <span role="alert">Copy unavailable. Select the link instead.</span>}
             </div>}
 
             <p className="mt-1 text-xs text-muted">{subtitle}</p>

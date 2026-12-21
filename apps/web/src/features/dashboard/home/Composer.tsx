@@ -18,7 +18,7 @@ function Suggestions({ choose }: { choose: (idea: string) => void }) {
       <div className="mt-3 flex flex-wrap justify-center gap-2 sm:gap-3">
         {(IDEAS[group] ?? IDEAS[0]).map((idea) => (
           <button type="button" key={idea} onClick={() => choose(idea)}
-            className="idea inline-flex items-center gap-1.5 rounded-full bg-white/85 px-3 py-1.5 text-xs shadow-xs hover:bg-white">
+            data-idea className="inline-flex items-center gap-1.5 rounded-full bg-white/85 px-3 py-1.5 text-xs shadow-xs hover:bg-white">
             {idea}
           </button>
         ))}
@@ -33,7 +33,7 @@ function useStartProject() {
   const [failure, setFailure] = useState("");
   function start(description: string, prefix: string) {
     const prompt = description.trim();
-    if (!prompt || create.isPending) return;
+    if (!prompt || create.isPending || prompt.length + prefix.length > MAX_PROMPT_LENGTH) return;
     setFailure("");
     create.mutate({ name: projectName(prompt), templateId: "nextjs-fullstack", starterId: null, integrations: [] }, {
       onSuccess(project) {
@@ -46,14 +46,15 @@ function useStartProject() {
   return { start, isPending: create.isPending, error: create.error?.message ?? failure };
 }
 
-export function Composer({ openTools }: { openTools: () => void }) {
+export function Composer({ openTools }: { openTools: (prompt: string) => void }) {
   const [mode, setMode] = useState<typeof MODES[number]>(MODES[0]);
   const [description, setDescription] = useState("");
   const field = useRef<HTMLTextAreaElement>(null);
   const { start, isPending, error } = useStartProject();
+  const configure = () => openTools(description.trim() ? mode.prefix + description.trim() : "");
   return (
     <section className="mx-auto w-full max-w-4xl px-4 pb-9 text-center">
-      <button type="button" onClick={openTools}
+      <button type="button" disabled={isPending} onClick={configure}
         className="mt-3 inline-flex items-center gap-2 rounded-full bg-white py-1 pr-1.5 pl-3 text-[11px] font-medium shadow-sm sm:text-xs">
         <span className="flex -space-x-1" aria-hidden="true">
           {["mongodb", "google-oauth", "cloudinary"].map((provider) => (
@@ -70,11 +71,11 @@ export function Composer({ openTools }: { openTools: () => void }) {
         event.preventDefault();
         start(description, mode.prefix);
       }}>
-        <div className="ml-3 flex gap-1.5 sm:ml-6">
+        <div className="ml-1 flex gap-1 sm:ml-6 sm:gap-1.5">
           {MODES.map((item) => (
             <button key={item.label} type="button" aria-pressed={mode === item} disabled={isPending || description.length + item.prefix.length > MAX_PROMPT_LENGTH} onClick={() => setMode(item)}
-              className="flex h-10 items-center justify-center gap-1.5 rounded-t-xl bg-white/40 px-2 text-xs font-semibold text-sky-950 hover:bg-white/65 aria-pressed:bg-sky-50 sm:w-36 sm:text-sm">
-              <item.icon size={17} />{item.label}
+              className="flex h-10 items-center justify-center gap-1.5 rounded-t-xl bg-white/40 px-2 text-xs font-semibold whitespace-nowrap text-sky-950 hover:bg-white/65 aria-pressed:bg-sky-50 sm:w-36 sm:text-sm">
+              <item.icon className="hidden min-[380px]:block" size={17} />{item.label}
             </button>
           ))}
         </div>
@@ -90,10 +91,10 @@ export function Composer({ openTools }: { openTools: () => void }) {
             placeholder="Describe your idea and we’ll bring it to life…"
             className="block h-24 w-full resize-none p-1 text-base outline-none placeholder:text-zinc-400" />
           <div className="flex items-center justify-between">
-            <button type="button" aria-label="Choose a starter or connect tools" onClick={openTools} className="grid size-9 place-items-center rounded-full hover:bg-zinc-100">
+            <button type="button" aria-label="Choose a starter or connect tools" disabled={isPending} onClick={configure} className="grid size-9 place-items-center rounded-full hover:bg-zinc-100">
               <Plus size={19} />
             </button>
-            <div className="ml-auto mr-1 flex items-center gap-2">
+            <div className="mr-1 ml-auto flex items-center gap-2">
               {!isPending && <Dictation append={(words) => setDescription((text) => [text, words].filter(Boolean).join(" ").slice(0, MAX_PROMPT_LENGTH - mode.prefix.length))} />}
             </div>
             <button type="submit" aria-label="Build app" disabled={isPending || !description.trim() || description.length + mode.prefix.length > MAX_PROMPT_LENGTH}

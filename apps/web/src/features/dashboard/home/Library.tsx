@@ -17,11 +17,11 @@ const PAGE_SIZE = 20;
 function Thumbnail({ project }: { project: Project }) {
   const url = project.previewUrl;
   return (
-    <span aria-hidden="true" className="pointer-events-none grid aspect-[8/5] w-24 shrink-0 place-items-center overflow-hidden rounded-xl border border-black/5 bg-white shadow-xs sm:w-36">
+    <span aria-hidden="true" className="pointer-events-none grid aspect-8/5 w-24 shrink-0 place-items-center overflow-hidden rounded-xl border border-black/5 bg-white shadow-xs sm:w-36">
       {url && /^https?:\/\//i.test(url) ? (
         <span className="relative size-full overflow-hidden">
           <iframe src={url} title={project.name} loading="lazy" sandbox="allow-scripts" tabIndex={-1}
-            className="absolute top-0 left-0 h-[1000%] w-[1000%] origin-top-left scale-10 border-0" />
+            className="absolute top-0 left-0 size-[1000%] origin-top-left scale-10 border-0" />
         </span>
       ) : (
         <span className="grid size-full place-items-center bg-linear-to-br from-sky-100 via-white to-indigo-100 text-sky-800">
@@ -36,7 +36,7 @@ function ProjectRow({ project, remove }: { project: Project; remove: () => void 
   const params = { projectId: project.id };
   const created = Date.parse(project.createdAt);
   return (
-    <li className="relative flex items-center gap-2 rounded-2xl p-2 hover:bg-white focus-within:bg-white">
+    <li className="relative flex items-center gap-2 rounded-2xl p-2 focus-within:bg-white hover:bg-white">
       <Link to="/p/$projectId" params={params} search={{ view: "settings" }}
         className="flex min-w-0 flex-1 items-center gap-3 rounded-xl sm:gap-4">
         <Thumbnail project={project} />
@@ -95,7 +95,7 @@ export function Library() {
       <div className="mx-auto mb-5 flex w-fit max-w-full rounded-full border border-black/5 bg-zinc-100 p-1">
         {FILTERS.map((item) => (
           <button key={item.label} aria-pressed={item === filter} onClick={() => setFilter(item)}
-            className="flex items-center gap-1 rounded-full px-2 py-2 text-xs text-zinc-600 aria-pressed:bg-white aria-pressed:text-zinc-950 aria-pressed:shadow-sm sm:px-4">
+            className="flex items-center gap-1 rounded-full p-2 text-xs text-zinc-600 aria-pressed:bg-white aria-pressed:text-zinc-950 aria-pressed:shadow-sm sm:px-4">
             <item.icon className="hidden size-4 min-[390px]:block" />{item.label}{item.label === "All" && ` (${data.length})`}
           </button>
         ))}

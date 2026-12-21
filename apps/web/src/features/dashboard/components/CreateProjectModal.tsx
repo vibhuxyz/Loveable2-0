@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { Sparkles, X } from "lucide-react";
 import type { IntegrationProvider } from "@repo/contracts";
+import { pendingPromptStore } from "@/features/agent/pending-prompt";
 import { useCreateProject } from "@/features/projects/hooks/useProjects";
 import { ModalConfetti } from "./ModalConfetti";
 import { StarterGrid } from "./StarterGrid";
@@ -15,9 +16,11 @@ import { OptionalConnectors, ProjectCreateBubbles, TemplatePreview } from "./pro
 
 export function CreateProjectModal({
   isOpen,
+  prompt,
   onClose,
 }: {
   isOpen: boolean;
+  prompt?: string;
   onClose: () => void;
 }) {
   const navigate = useNavigate();
@@ -71,6 +74,7 @@ export function CreateProjectModal({
         starterId: selectedTemplate,
         integrations,
       });
+      if (prompt) pendingPromptStore.getState().request({ projectId: project.id, prompt });
       try {
         await navigate({ to: "/p/$projectId", params: { projectId: project.id }, search: { view: "editor" } });
       } catch {
@@ -96,7 +100,7 @@ export function CreateProjectModal({
                 <Sparkles className="size-5 text-lime" />
               </div>
               <h2 className="text-2xl font-black tracking-tight text-white">Create New Project</h2>
-              <p className="mt-1 text-sm leading-relaxed text-muted">Choose a starter and optional connectors for your app.</p>
+              <p className="mt-1 text-sm leading-relaxed text-muted">{prompt ? "Your prompt will start the build with these options." : "Choose a starter and optional connectors for your app."}</p>
             </div>
             <div>
               <label htmlFor="new-project-name" className="text-xs font-bold tracking-wide text-muted uppercase">Project name</label>
