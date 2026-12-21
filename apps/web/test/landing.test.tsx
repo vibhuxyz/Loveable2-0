@@ -66,6 +66,10 @@ test("the project wall shows six examples and links only to public projects", ()
   const html = renderLanding(1, <WorkspacePreviewSection />);
   expect(html).toContain('id="workspace"');
   expect(html).toContain("Pause project gallery");
+  expect(html.match(/ hover:\[animation-play-state:paused\]/g)).toHaveLength(3);
+  expect(html).not.toContain("group-hover:[animation-play-state:paused]");
+  expect(new Set(html.match(/animation-duration:[\d.]+s/g)).size).toBe(3);
+  expect(html.match(/animation-delay:-[\d.e-]+s/g)).toHaveLength(3);
   expect(html).toContain("animate-marquee-up");
   expect(html).toContain("animate-marquee-down");
   expect(new Set(html.match(/\/showcase\/[\w-]+\.webp/g)).size).toBe(6);

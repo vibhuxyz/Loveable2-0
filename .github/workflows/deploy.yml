@@ -59,18 +59,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Diagnose OIDC token
-        continue-on-error: true
-        env:
-          DIAGNOSE_ROLE_ARN: arn:aws:iam::515154282048:role/appwright-github-deploy
-          DIAGNOSE_REGION: ${{ vars.AWS_REGION }}
-        run: |
-          TOKEN=$(curl -sS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=sts.amazonaws.com" | jq -r .value)
-          echo "::add-mask::$TOKEN"
-          PAYLOAD=$(printf '%s' "$TOKEN" | cut -d. -f2 | tr '_-' '/+')
-          printf '%s==' "$PAYLOAD" | base64 -d 2>/dev/null | jq '{iss, aud, sub, iat, exp}'
-          aws sts assume-role-with-web-identity --no-sign-request --region "$DIAGNOSE_REGION" --role-arn "$DIAGNOSE_ROLE_ARN" --role-session-name oidc-diagnose --web-identity-token "$TOKEN" --query 'AssumedRoleUser.Arn' --output text 2>&1
-
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v6
         with:
