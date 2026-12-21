@@ -1,12 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
-import { galleryApi } from "../api/galleryApi";
+import { galleryApi } from "../api";
 
 const GALLERY_STALE_MS = 60_000;
 
 export function useGallery() {
   return useQuery({
     queryKey: ["gallery"],
-    queryFn: galleryApi.list,
+    queryFn: ({ signal }) => galleryApi.list(signal),
     staleTime: GALLERY_STALE_MS,
   });
 }

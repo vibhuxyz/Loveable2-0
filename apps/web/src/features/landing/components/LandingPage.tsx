@@ -1,5 +1,4 @@
-import { useState } from "react";
-import { AnnouncementBar } from "./AnnouncementBar";
+import { Capabilities } from "../capabilities";
 import { LandingHeader } from "./LandingHeader";
 import { ShowcaseStrip } from "./ShowcaseStrip";
 import { ModelsSection } from "./ModelsSection";
@@ -16,23 +15,20 @@ interface LandingPageProps {
 }
 
 export function LandingPage({ onLoginClick, onGetStartedClick }: LandingPageProps) {
-  const [isBarDismissed, setIsBarDismissed] = useState(false);
-
   return (
-    // The app shell sets `overflow: hidden` on html/body/#root for its fixed
-    // 3-pane workspace UI, so a normal scrolling marketing page needs its own
-    // scroll container rather than relying on document/body scroll.
-    <div className="fixed inset-0 overflow-x-clip overflow-y-auto bg-background font-geist text-foreground antialiased [&_a]:text-foreground [&_a:hover]:text-lime">
-      {!isBarDismissed && <AnnouncementBar onDismiss={() => setIsBarDismissed(true)} />}
+    <div className="fixed inset-0 overflow-x-clip overflow-y-auto bg-white font-geist text-zinc-950 antialiased">
       <LandingHeader onLoginClick={onLoginClick} onSignupClick={onGetStartedClick} />
       <ShowcaseStrip onSubmit={onGetStartedClick} />
-      <ModelsSection />
-      <TemplatesSection onUseTemplate={onGetStartedClick} />
-      <PlatformSection />
-      <WorkspacePreviewSection onSeeLive={onGetStartedClick} />
-      <PricingSection onFreeClick={onGetStartedClick} onProClick={onGetStartedClick} />
-      <FinalCtaSection onCtaClick={onGetStartedClick} />
-      <LandingFooter />
+      <Capabilities />
+      <div className="bg-background text-foreground [&_a]:text-foreground [&_a:hover]:text-lime">
+        <WorkspacePreviewSection onSeeLive={onGetStartedClick} />
+        <ModelsSection />
+        <TemplatesSection onUseTemplate={onGetStartedClick} />
+        <PlatformSection />
+        <PricingSection onFreeClick={onGetStartedClick} onProClick={onGetStartedClick} />
+        <FinalCtaSection onCtaClick={onGetStartedClick} />
+        <LandingFooter />
+      </div>
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import { TemplateCarousel } from "@/shared/templates";
-import { useGallery } from "../hooks/useGallery";
+import { useGallery } from "../hooks";
 
 export function WorkspacePreviewSection({ onSeeLive }: { readonly onSeeLive: () => void }) {
   const { data: communityApps } = useGallery();
