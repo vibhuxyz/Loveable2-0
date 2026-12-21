@@ -1,4 +1,4 @@
-import type { Page } from "@repo/contracts";
+import type { BusinessProfile, Page } from "@repo/contracts";
 import { PRIVATE_ROUTE_PATTERN } from "./constants";
 
 const HOME_COMPONENTS = ["Testimonials", "Carousel"] as const;
@@ -37,13 +37,18 @@ function withoutTestimonials(components: readonly string[]): string[] {
   return components.filter((name) => name !== "Testimonials");
 }
 
-export function withRequiredUiComponents(pages: readonly Page[], prompt = ""): Page[] {
+export function withRequiredUiComponents(pages: readonly Page[], prompt = "", profile?: BusinessProfile): Page[] {
+  const format = profile?.presentation?.format;
+  const compact = format === "event" || format === "personal" || format === "card";
+  const wantsCarousel = !compact || /\b(?:carousel|slideshow)\b/i.test(prompt);
+  const wantsModal = !compact || /\b(?:modal|dialog)\b/i.test(prompt);
   const reviews = wantsReviewBlock(prompt);
   return pages.map((page) => {
     const base = isPublicHome(page) && !reviews ? withoutTestimonials(page.components) : page.components;
     const extra: string[] = [];
-    if (isPublicHome(page)) extra.push(...(reviews ? HOME_COMPONENTS : ["Carousel"]));
-    if (isPublicForm(page)) extra.push(...FORM_COMPONENTS);
+    if (isPublicHome(page) && wantsCarousel) extra.push(...(reviews ? HOME_COMPONENTS : ["Carousel"]));
+    if (isPublicHome(page) && !wantsCarousel && reviews) extra.push("Testimonials");
+    if (wantsModal && isPublicForm(page)) extra.push(...FORM_COMPONENTS);
     if (extra.length === 0 && base === page.components) return page;
     return { ...page, components: uniqueComponents(base, extra) };
   });

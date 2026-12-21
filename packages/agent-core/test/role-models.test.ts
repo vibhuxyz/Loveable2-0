@@ -1,29 +1,42 @@
 import { describe, expect, it } from "bun:test";
-import { bestAvailableModel } from "../src/providers/best-available-model";
-import { DEFAULT_VISION_MODEL, lightTaskModel, visionModel } from "../src/model-router";
+import { DEFAULT_VISION_MODEL, MODEL_LINEUPS, lightTaskModel, plannerModel, visionModel } from "../src/model-router";
 
-const CHEAP = "openrouter/deepseek/deepseek-v4-flash";
-const HAIKU = "openrouter/anthropic/claude-haiku-5.5";
+const KEYS = { OPENROUTER_API_KEY: "or-test", GEMINI_API_KEY: "gem-test" };
+const PIN = "openrouter/particle-ai/particle-1";
 
-describe("lightTaskModel", () => {
-  it("uses LIGHT_TASK_MODEL when set", () => {
-    expect(lightTaskModel(undefined, { LIGHT_TASK_MODEL: CHEAP })).toBe(CHEAP);
-    expect(lightTaskModel("FREE", { LIGHT_TASK_MODEL: ` ${CHEAP} ` })).toBe(CHEAP);
+describe("plannerModel", () => {
+  it("gives each plan the planner of its own mode", () => {
+    expect(plannerModel({ plan: "FREE", env: KEYS })).toBe(MODEL_LINEUPS.auto.planner);
+    expect(plannerModel({ plan: "GO", env: KEYS })).toBe(MODEL_LINEUPS.standard.planner);
+    expect(plannerModel({ plan: "PRO", env: KEYS })).toBe(MODEL_LINEUPS.best.planner);
+    expect(plannerModel({ plan: "MAX", env: KEYS })).toBe(MODEL_LINEUPS.best.planner);
   });
 
-  it("falls back to the best available model when unset or blank", () => {
-    const env = { GEMINI_API_KEY: "gem-test", LIGHT_TASK_MODEL: "  " };
-    expect(lightTaskModel(undefined, env)).toBe(bestAvailableModel(env));
+  it("follows a cheaper mode the session picked", () => {
+    expect(plannerModel({ plan: "MAX", sessionModel: "auto", env: KEYS })).toBe(MODEL_LINEUPS.auto.planner);
+  });
+
+  it("ignores a mode the plan does not include", () => {
+    expect(plannerModel({ plan: "FREE", sessionModel: "best", env: KEYS })).toBe(MODEL_LINEUPS.auto.planner);
+  });
+
+  it("ignores PLANNER_MODEL unless pins are on", () => {
+    expect(plannerModel({ plan: "FREE", env: { ...KEYS, PLANNER_MODEL: PIN } })).toBe(MODEL_LINEUPS.auto.planner);
+    expect(plannerModel({ plan: "FREE", env: { ...KEYS, PLANNER_MODEL: ` ${PIN} `, MODEL_PINS: "on" } })).toBe(PIN);
+  });
+
+  it("stays inside the plan without an OpenRouter key", () => {
+    expect(plannerModel({ plan: "FREE", env: { GEMINI_API_KEY: "gem-test" } })).toBe("gemini-3.7-flash");
   });
 });
 
-describe("visionModel", () => {
-  it("uses VISION_MODEL when set", () => {
-    expect(visionModel({ VISION_MODEL: HAIKU })).toBe(HAIKU);
+describe("lightTaskModel and visionModel", () => {
+  it("default to the free lineup when no plan is known", () => {
+    expect(lightTaskModel({ env: KEYS })).toBe(MODEL_LINEUPS.auto.light);
+    expect(visionModel({ env: KEYS })).toBe(MODEL_LINEUPS.auto.vision);
   });
 
-  it("keeps the previous default when unset", () => {
-    expect(visionModel({})).toBe(DEFAULT_VISION_MODEL);
-    expect(DEFAULT_VISION_MODEL).toBe("gemini-3.7-flash");
+  it("keeps an image-capable default without an OpenRouter key", () => {
+    expect(visionModel({ env: {} })).toBe(DEFAULT_VISION_MODEL);
   });
 });

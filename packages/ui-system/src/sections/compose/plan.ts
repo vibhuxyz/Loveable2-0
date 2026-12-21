@@ -1,4 +1,4 @@
-import type { DesignBlock, Page } from "@repo/contracts";
+import { creativeDirectionFor, type CreativeDirection, type DesignBlock, type Page } from "@repo/contracts";
 import { sectionById } from "../catalog";
 import { detectPagePlaybook } from "../playbook";
 import type { SectionEntry } from "../registry";
@@ -19,17 +19,27 @@ function roleFor(entry: SectionEntry, index: number, hasHero: boolean): VisualRo
   return CONVERSION_PURPOSES.has(entry.purpose) ? "conversion" : "support";
 }
 
+function treatments(brief: CreativeDirection): Record<VisualRole, string> {
+  return { anchor: brief.opening, support: brief.rhythm, conversion: brief.conversion };
+}
+
 export function planComposition(page: Page, design: DesignBlock): PageCompositionPlan | null {
   const entries = (page.sections ?? []).flatMap((section) => sectionById(section.sectionId) ?? []);
   if (entries.length === 0) return null;
   const hasHero = entries.some((entry) => entry.purpose === "hero");
-  const sections: ComposedSection[] = entries.map((entry, index) => ({
-    sectionId: entry.id,
-    patternId: entry.patternId ?? null,
-    purpose: entry.purpose,
-    visualRole: roleFor(entry, index, hasHero),
-    density: densityOfLayout(entry.layoutPattern),
-  }));
+  const brief = creativeDirectionFor(design);
+  const storyboard = brief ? treatments(brief) : undefined;
+  const sections: ComposedSection[] = entries.map((entry, index) => {
+    const visualRole = roleFor(entry, index, hasHero);
+    return {
+      sectionId: entry.id,
+      patternId: entry.patternId ?? null,
+      purpose: entry.purpose,
+      visualRole,
+      density: densityOfLayout(entry.layoutPattern),
+      ...(storyboard ? { treatment: brief?.sections?.[entry.purpose] ?? storyboard[visualRole] } : {}),
+    };
+  });
   const motions = entries.map(motionOf);
   const artDirection = page.artDirection ?? directionOfSections(entries, page.purpose);
   const playbook = detectPagePlaybook(page);

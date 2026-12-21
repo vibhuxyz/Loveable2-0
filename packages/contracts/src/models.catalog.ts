@@ -1,19 +1,6 @@
 import { OPENROUTER_MODELS } from "./openrouter-models";
 import type { AvailableModel, ModelCategory } from "./session.schema";
 
-export const AUTO_MODEL_ID = "auto";
-
-export const AUTO_MODEL: AvailableModel = {
-  id: AUTO_MODEL_ID,
-  name: "Auto",
-  provider: "Loveable2.0",
-  description: "Always selects the best model",
-};
-
-export function isAutoModel(id: string): boolean {
-  return id === AUTO_MODEL_ID;
-}
-
 export const MODEL_CATEGORIES = ["frontier", "standard", "efficient"] as const;
 export const MODEL_CATEGORY_LABEL: Record<ModelCategory, string> = {
   efficient: "Efficient",
@@ -32,6 +19,7 @@ export function inferModelCategory(id: string): ModelCategory {
     hasToken(n, "flash") ||
     hasToken(n, "mini") ||
     hasToken(n, "haiku") ||
+    hasToken(n, "luna") ||
     hasToken(n, "instant") ||
     hasToken(n, "8b") ||
     hasToken(n, "20b")
@@ -40,6 +28,10 @@ export function inferModelCategory(id: string): ModelCategory {
   }
   if (
     hasToken(n, "opus") ||
+    hasToken(n, "fable") ||
+    hasToken(n, "mythos") ||
+    hasToken(n, "astra") ||
+    hasToken(n, "sol") ||
     hasToken(n, "reasoner") ||
     hasToken(n, "grok") ||
     hasToken(n, "120b") ||

@@ -1,11 +1,12 @@
 import { describe, expect, it } from "bun:test";
+import { MODEL_LINEUPS } from "@repo/agent-core";
 import { codingModelFor, codingProfileFor, delegatedStatus, withCodingBrief } from "../src/coding-agent";
 
 describe("codingProfileFor", () => {
   it("routes pages and auth to different agents and leaves scaffold general", () => {
     expect(codingProfileFor("PAGE").label).toBe("UI Agent");
     expect(codingProfileFor("app_shell").id).toBe("ui");
-    expect(codingProfileFor("auth").envKey).toBe("AUTH_AGENT_MODEL");
+    expect(codingProfileFor("auth").id).toBe("auth");
     expect(codingProfileFor("payment").id).toBe("integration");
     expect(codingProfileFor("schema").id).toBe("data");
     expect(codingProfileFor("scaffold").brief).toBe("");
@@ -13,17 +14,18 @@ describe("codingProfileFor", () => {
 });
 
 describe("codingModelFor", () => {
-  it("uses the specialist model when configured and the session model otherwise", () => {
-    const page = codingProfileFor("page");
-    expect(codingModelFor(page, "session-model", { UI_AGENT_MODEL: "fast-ui" })).toBe("fast-ui");
-    expect(codingModelFor(page, "session-model", {})).toBe("session-model");
+  const env = { OPENROUTER_API_KEY: "x" };
+
+  it("gives each agent the model its mode assigns to that step", () => {
+    const options = { plan: "PRO" } as const;
+    expect(codingModelFor(codingProfileFor("page"), "best", options, env)).toBe(MODEL_LINEUPS.best.ui);
+    expect(codingModelFor(codingProfileFor("payment"), "best", options, env)).toBe(MODEL_LINEUPS.best.integration);
+    expect(codingModelFor(codingProfileFor("schema"), "auto", options, env)).toBe(MODEL_LINEUPS.auto.data);
+    expect(codingModelFor(codingProfileFor("scaffold"), "standard", options, env)).toBe(MODEL_LINEUPS.standard.coding);
   });
 
-  it("routes Auto to a UI-tier model when the override is unset", () => {
-    const page = codingProfileFor("page");
-    const env = { GEMINI_API_KEY: "x", OPENAI_API_KEY: "x" };
-    expect(codingModelFor(page, "auto", env, { plan: "MAX" })).toBe("gemini-3.1-pro-preview");
-    expect(codingModelFor(page, "auto", { ...env, UI_AGENT_MODEL: "fast-ui" }, { plan: "MAX" })).toBe("fast-ui");
+  it("keeps a concrete session model", () => {
+    expect(codingModelFor(codingProfileFor("page"), "claude-haiku-5-5", { plan: "FREE" }, env)).toBe("claude-haiku-5-5");
   });
 });
 

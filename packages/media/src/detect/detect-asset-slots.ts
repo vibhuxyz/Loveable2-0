@@ -1,4 +1,5 @@
-import { AssetPurpose, type AssetSlot, type Blueprint, type Page, type Theme } from "@repo/contracts";
+import { AssetPurpose, creativeDirectionFor, type AssetSlot, type Blueprint, type Page, type Theme } from "@repo/contracts";
+import { directPhoto } from "./art-direction";
 import { buildAltText, buildSuggestedPrompt } from "./build-suggested-prompt";
 import {
   ASPECT_RATIO_BY_PURPOSE,
@@ -221,7 +222,7 @@ function withSiteLogo(
 }
 
 export function detectAssetSlots(blueprint: Blueprint): readonly AssetSlot[] {
-  const domain = blueprint.intent.domain;
+  const domain = blueprint.design.business?.industry ?? blueprint.intent.domain;
   const claimedSiteWide = new Set<AssetPurpose>();
   const slots = withSiteLogo(
     blueprint.pages.flatMap((page) =>
@@ -233,5 +234,7 @@ export function detectAssetSlots(blueprint: Blueprint): readonly AssetSlot[] {
   );
   const social = isSeoRequired(blueprint) ? socialPreviewSlot(blueprint, domain) : undefined;
   const withSocial = social && slots.length > 0 ? [...slots, social] : slots;
-  return withSocial.slice(0, MAX_DETECTED_SLOTS);
+  const selected = withSocial.slice(0, MAX_DETECTED_SLOTS);
+  const imagery = creativeDirectionFor(blueprint.design)?.imagery ?? blueprint.design.business?.imagery;
+  return imagery ? selected.map((slot) => directPhoto(slot, imagery)) : selected;
 }

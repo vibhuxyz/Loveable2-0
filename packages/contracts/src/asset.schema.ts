@@ -15,6 +15,13 @@ export const AssetPurpose = z.enum([
 ]);
 export type AssetPurpose = z.infer<typeof AssetPurpose>;
 
+export const AUTO_PHOTO_TIMEOUT_MS = 120_000;
+const PHOTO_PURPOSES = new Set<AssetPurpose>(["hero", "gallery", "photo", "banner", "background"]);
+
+export function isPhotoSlot(slot: Pick<AssetSlot, "purpose">): boolean {
+  return PHOTO_PURPOSES.has(slot.purpose);
+}
+
 export const AssetSlotStatus = z.enum([
   "PENDING",
   "UPLOADING",
@@ -33,6 +40,7 @@ export const AssetSlotSchema = z.object({
   altText: z.string().min(1).max(160),
   suggestedPrompt: z.string().min(1).max(500),
   status: AssetSlotStatus,
+  autoFill: z.literal(true).optional(),
   assetId: z.string().nullable().optional(),
   required: z.boolean().default(false),
   aspectRatio: z.string().min(1).optional(),

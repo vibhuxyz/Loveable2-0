@@ -1,28 +1,28 @@
 import type { EffortLevel, PlanId } from "@repo/contracts";
 
 export type AutoProfile = "ui" | "auth" | "integration" | "data" | "coding" | "testing" | "handoff";
+export type ModelStep = AutoProfile | "planner" | "hard" | "light" | "vision";
 
-export interface SelectModelInput {
-  readonly mode: "auto" | "manual";
-  readonly manualModel?: string;
-  readonly profile: AutoProfile;
-  readonly complexity?: number;
-  readonly intent?: string;
-  readonly confidence?: number;
-  readonly effort?: EffortLevel;
-  readonly plan: PlanId;
-  readonly env?: NodeJS.Dict<string>;
+type Env = NodeJS.Dict<string>;
+
+export interface StepOptions {
+  readonly plan?: PlanId;
+  readonly sessionModel?: string;
+  readonly env?: Env;
 }
 
-export interface ResolveRunModelInput {
-  readonly sessionModel: string;
-  readonly plan: PlanId;
+export interface RouteInput {
   readonly profile: AutoProfile;
   readonly complexity?: number;
   readonly intent?: string;
   readonly confidence?: number;
   readonly effort?: EffortLevel;
-  readonly env?: NodeJS.Dict<string>;
+}
+
+export interface ResolveRunModelInput extends RouteInput {
+  readonly sessionModel: string;
+  readonly plan: PlanId;
+  readonly env?: Env;
 }
 
 export interface BudgetScale {

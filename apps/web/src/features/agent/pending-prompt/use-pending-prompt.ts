@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { pendingPromptStore } from "./store";
 
 export function usePendingAgentPrompt(options: {
+  projectId: string | undefined;
   sessionId: string | undefined;
   isBlocked: boolean;
   send: (prompt: string) => void;
@@ -17,12 +18,13 @@ export function usePendingAgentPrompt(options: {
   }, [options.send, options.fillDraft]);
 
   useEffect(() => {
-    if (!pending || !options.sessionId) return;
+    if (!pending || pending.projectId !== options.projectId || !options.sessionId) return;
+    if (pendingPromptStore.getState().pending !== pending) return;
     pendingPromptStore.getState().clear();
     if (options.isBlocked) {
       fillRef.current(pending.prompt);
       return;
     }
     sendRef.current(pending.prompt);
-  }, [pending, options.sessionId, options.isBlocked]);
+  }, [pending, options.projectId, options.sessionId, options.isBlocked]);
 }

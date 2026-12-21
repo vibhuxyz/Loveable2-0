@@ -1,5 +1,6 @@
-import type { AssetSlot, Blueprint } from "@repo/contracts";
+import { isPhotoSlot, type AssetSlot, type Blueprint } from "@repo/contracts";
 import { formatSectionBrief, formatShellBrief } from "@repo/ui-system";
+import { creativeBrief } from "../art-direction";
 import { describeAssetSlot } from "../asset-hints";
 import { shellSectionIdsFor, type PatternDeliveryResult } from "../patterns";
 import { PAGE_UI_ACCEPTANCE, PLANNED_PAGE_ACCEPTANCE } from "../build-task-prompt";
@@ -93,12 +94,19 @@ export function buildSinglePassBrief(input: {
   delivery: PatternDeliveryResult;
 }): SinglePassBrief {
   const { blueprint, slots, projectId, delivery } = input;
+  const pages = blueprint.pages.flatMap((page) => pageLines(page, blueprint.design, projectId));
+  const direction = creativeBrief(blueprint.design, {
+    type: "page",
+    hasPhotos: slots.some(isPhotoSlot),
+    pages: blueprint.pages,
+  });
   const lines: PrioritizedLine[] = [
     { priority: 3, text: `The plan is approved and the theme is applied. Build the site now from this brief.` },
     ...SINGLE_PASS_RULES.map((rule) => ({ priority: 3, text: `- ${rule}` })),
+    ...direction.map((text) => ({ priority: 2, text })),
     ...shellLines(blueprint, delivery),
     { priority: 3, text: `Pages to build (link only to these routes):` },
-    ...blueprint.pages.flatMap((page) => pageLines(page, blueprint.design, projectId)),
+    ...pages,
     ...slotLines(slots),
     ...acceptanceLines(blueprint),
   ];

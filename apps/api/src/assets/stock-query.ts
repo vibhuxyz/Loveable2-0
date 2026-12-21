@@ -2,6 +2,8 @@ import type { AssetPurpose, AssetSlot } from "@repo/contracts";
 
 const MAX_QUERY_CHARS = 120;
 const MAX_QUERY_WORDS = 8;
+const IMAGERY = /<imagery>([^<>]+)<\/imagery>$/;
+const PHOTO_STYLES = ["macro", "studio", "documentary", "aerial", "panoramic", "minimalist", "portrait", "monochrome"];
 const DOMAIN_PATTERN = /\bfor an? (.+?) for the /i;
 const PAGE_SUBJECT_PATTERN = /The page is: (.*?)(?:\. \S+ style, primary|$)/is;
 
@@ -44,6 +46,9 @@ export function stockSearchWords(slot: Pick<AssetSlot, "suggestedPrompt">): stri
 export function stockSearchQuery(slot: Pick<AssetSlot, "purpose" | "suggestedPrompt">): string {
   const words = stockSearchWords(slot);
   if (words.length === 0) return "";
+  const reference = IMAGERY.exec(slot.suggestedPrompt)?.[1]?.toLowerCase().split(/[^a-z]+/) ?? [];
+  const style = PHOTO_STYLES.find((word) => reference.includes(word));
+  if (style && !words.includes(style)) words.push(style);
   const suffix = PURPOSE_SUFFIX[slot.purpose];
   return [...words, ...(suffix ? [suffix] : [])].join(" ").slice(0, MAX_QUERY_CHARS);
 }

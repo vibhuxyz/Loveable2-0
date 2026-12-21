@@ -1,0 +1,26 @@
+# Run on ubuntu-perp from the repository root:
+# docker compose -f docker-compose.yml -f docker-compose.shared-kafka.yml --profile events up -d worker-indexing worker-evaluation
+
+services:
+  kafka:
+    profiles: !override ["local-kafka"]
+
+  worker-indexing:
+    environment:
+      KAFKA_BROKERS: shared-kafka:9092
+    depends_on: !reset []
+    networks:
+      - default
+      - shared-services
+
+  worker-evaluation:
+    environment:
+      KAFKA_BROKERS: shared-kafka:9092
+    depends_on: !reset []
+    networks:
+      - default
+      - shared-services
+
+networks:
+  shared-services:
+    external: true

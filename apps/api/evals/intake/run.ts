@@ -58,7 +58,7 @@ function report(results: readonly CaseResult[], model: string): string {
 }
 
 const plan: PlanId = PlanIdSchema.parse(process.env.EVAL_PLAN ?? "FREE");
-const model = process.env.EVAL_MODEL ?? plannerModel(plan);
+const model = process.env.EVAL_MODEL ?? plannerModel({ plan });
 const results = await runAll(INTAKE_EVAL_CASES, model);
 process.stdout.write(`${report(results, model)}\n`);
 if (results.some((result) => result.failures.length > 0)) process.exitCode = 1;

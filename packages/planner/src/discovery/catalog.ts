@@ -182,6 +182,7 @@ function isBusinessApp(facts: ExtractedFacts): boolean {
 }
 
 function sellsGoods(facts: ExtractedFacts): boolean {
+  if (facts.business?.presentation?.format === "venue" && !facts.signals.bakery) return facts.signals.ordering;
   return (
     facts.signals.bakery ||
     facts.signals.commerce ||
@@ -225,6 +226,12 @@ export function materialTopics(facts: ExtractedFacts): MaterialTopic[] {
     topics.push(TODO_SHARING, TODO_DUE_DATES, TODO_COLLABORATION);
   }
 
+  const format = facts.business?.presentation?.format;
+  if (format === "event" || format === "personal") return [];
+  if (format === "venue" || format === "card") {
+    if (!facts.signals.ordering && !facts.signals.bakery) return [BUSINESS_NAME, contactsTopic(facts)]
+      .filter((item) => !isAnswered(facts, item.id) && !isExcluded(facts, item.id));
+  }
   if (isBusinessApp(facts)) {
     topics.push(BUSINESS_NAME, contactsTopic(facts));
     topics.push(...(sellsGoods(facts) ? goodsTopics(facts) : serviceBusinessTopics()));

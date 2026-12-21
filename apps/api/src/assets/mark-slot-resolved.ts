@@ -37,7 +37,9 @@ export async function markSlotResolved(input: MarkSlotInput) {
   return prisma.$transaction(async (tx) => {
     await tx.$queryRaw`SELECT id FROM "AssetRequest" WHERE id = ${input.assetRequestId} FOR UPDATE`;
     const row = await tx.assetRequest.findUniqueOrThrow({ where: { id: input.assetRequestId } });
-    const updatedSlots = applySlotOutcome(SlotsSchema.parse(row.slots), input);
+    const slots = SlotsSchema.parse(row.slots);
+    if (slots.some((slot) => slot.id === input.slotId && slot.autoFill && slot.status === "SKIPPED")) return row;
+    const updatedSlots = applySlotOutcome(slots, input);
     const allDone = updatedSlots.every(isDone);
 
     return tx.assetRequest.update({

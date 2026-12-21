@@ -1,6 +1,6 @@
-import { renderGatewayRouteList } from "@repo/contracts";
+import { isPhotoSlot, renderGatewayRouteList } from "@repo/contracts";
 import { formatEvidenceBrief, formatSectionBrief } from "@repo/ui-system";
-import { formatArtDirection } from "./art-direction";
+import { creativeBrief, formatArtDirection } from "./art-direction";
 import { pageRouteOf } from "./asset-hints";
 import type { TaskDetail } from "./load-task-detail";
 import {
@@ -75,11 +75,11 @@ function productLines(task: TaskDetail): string[] {
   const listed = shown.map((page) => `- ${page.route}: ${clipText(page.purpose, MAX_PURPOSE_CHARS)}`);
   const more = hidden > 0 ? [`(+${hidden} more)`] : [];
   return [
-    ...productNameLines(task.productName),
+    ...(task.design.business?.name ? ["Use the business profile name in the header and footer."] : productNameLines(task.productName)),
     "Product pages:",
     ...(listed.length > 0 ? listed : ["- none listed"]),
     ...more,
-    "Take the business name from the product name when one is given, otherwise from these purposes, and the facts from these purposes. Link only to these routes. Do not invent a shop, cart, catalog, sample brand, prices, reviews, or any link that is not a page here.",
+    "Prefer the business profile name, then the product name, then the name in these purposes, and the facts from these purposes. Link only to these routes. Do not invent a shop, cart, catalog, sample brand, prices, reviews, or any link that is not a page here.",
   ];
 }
 
@@ -172,6 +172,11 @@ export function buildTaskPrompt(
     lines.push(...acceptance.map((criterion) => `- ${criterion}`));
   }
   const composition = compositionLines(task);
+  lines.push(...creativeBrief(task.design, {
+    type: task.type,
+    hasPhotos: task.assetSlots.some(isPhotoSlot),
+    pages: task.pages.filter((page) => page.route === pageRouteOf(task.title)),
+  }));
   if (composition.length > 0) lines.push(``, ...composition);
   if (task.assetHints.length > 0) {
     lines.push(``, `Images this page needs:`);

@@ -3,7 +3,7 @@ import { DEFAULT_MODEL, ENDPOINTS, providerFor } from "./openai";
 
 type Env = NodeJS.Dict<string>;
 
-function hasKeyFor(modelId: string, env: Env): boolean {
+export function hasKeyFor(modelId: string, env: Env): boolean {
   const value = env[ENDPOINTS[providerFor(modelId)].envKey];
   return typeof value === "string" && value.length > 0;
 }

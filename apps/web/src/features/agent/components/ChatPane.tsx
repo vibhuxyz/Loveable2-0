@@ -45,6 +45,7 @@ export function ChatPane({
   const draft = useComposerDraft(running);
   const uploads = useAttachmentUpload(projectId, sessionId);
   usePendingAgentPrompt({
+    projectId: session?.projectId,
     sessionId,
     isBlocked: running || intake.holdsComposer || intake.isWorking || intake.isSubmitting,
     send: (prompt) => intake.sendNow(prompt),

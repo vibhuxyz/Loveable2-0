@@ -25,6 +25,13 @@ export const OPENROUTER_MODELS: readonly AvailableModel[] = [
     category: "efficient",
   },
   {
+    id: "openrouter/openai/gpt-6-luna",
+    name: "GPT-6 Luna",
+    provider: PROVIDER,
+    description: "Low-cost OpenAI model for everyday code",
+    category: "efficient",
+  },
+  {
     id: "openrouter/particle-ai/particle-1",
     name: "Particle-1",
     provider: PROVIDER,
@@ -44,5 +51,26 @@ export const OPENROUTER_MODELS: readonly AvailableModel[] = [
     provider: PROVIDER,
     description: "Careful planning and high-quality code",
     category: "standard",
+  },
+  {
+    id: "openrouter/minimax/minimax-m4",
+    name: "MiniMax M4",
+    provider: PROVIDER,
+    description: "Mid-priced coder for page and component work",
+    category: "standard",
+  },
+  {
+    id: "openrouter/anthropic/claude-opus-5.5",
+    name: "Claude Opus 5.5",
+    provider: PROVIDER,
+    description: "Highest-capability Claude for hard reasoning",
+    category: "frontier",
+  },
+  {
+    id: "openrouter/openai/gpt-6.2-sol",
+    name: "GPT-6.2 Sol",
+    provider: PROVIDER,
+    description: "OpenAI frontier model for integrations and code",
+    category: "frontier",
   },
 ];

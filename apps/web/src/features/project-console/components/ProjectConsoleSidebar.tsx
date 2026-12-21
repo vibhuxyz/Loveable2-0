@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/shared/lib/cn";
 import { useAuthStore } from "@/stores/authStore";
+import { canUpgradePlan } from "@repo/contracts";
 import { useBalance } from "@/features/billing/hooks/useCredits";
 import { useProjects } from "@/features/projects/hooks/useProjects";
 import { formatCreditsToDollars } from "@/features/billing/schemas/billingSchemas";
@@ -205,10 +206,10 @@ export function ProjectConsoleSidebar({
           <p className="mt-1.5 text-[10px] text-muted">Available AI balance</p>
           <button
             type="button"
-            onClick={plan === "FREE" ? onOpenUpgrade : (onOpenAddCredits ?? onOpenUpgrade)}
+            onClick={canUpgradePlan(plan) ? onOpenUpgrade : (onOpenAddCredits ?? onOpenUpgrade)}
             className="mt-3 w-full rounded-xl border border-border/90 bg-surface-2 py-1.5 text-xs font-bold text-foreground transition-colors hover:bg-surface-3"
           >
-            {plan === "FREE" ? "Upgrade to Pro" : "+ Add Credits"}
+            {canUpgradePlan(plan) ? "Upgrade to Pro" : "+ Add Credits"}
           </button>
         </div>
       </div>

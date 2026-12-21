@@ -9,7 +9,7 @@ build
 out/
 .next/
 .vite
-
+.prod.env
 # ─── Python ───
 .venv
 venv/

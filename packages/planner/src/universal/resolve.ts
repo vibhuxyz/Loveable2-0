@@ -1,5 +1,6 @@
 import type { Blueprint, Requirement, Stack } from "@repo/contracts";
 import { appNeedsDatabase } from "../architecture/needs-database";
+import { servicePages } from "../business";
 import { advanceDiscovery, workflowAdditions } from "../discovery";
 import { adminAdditions } from "./admin-additions";
 import { baseRequirements } from "./base-requirements";
@@ -60,7 +61,11 @@ export function resolveRequirements(input: ResolveInput): ResolvedRequirements {
   const projectType = normalizeProjectType(input.blueprint.intent, input.prompt);
   const scope = detectScope([input.prompt, ...Object.values(input.answers ?? {})].join("\n"));
   const discovery = advanceDiscovery(input.prompt, input.answers);
-  const constrained = applyScopeConstraints(input.blueprint, scope);
+  const profile = discovery.facts.business;
+  const draft = profile && (projectType === "business-site" || (profile.presentation && ["portfolio", "other"].includes(projectType)))
+    ? { ...input.blueprint, design: { ...input.blueprint.design, business: profile } }
+    : input.blueprint;
+  const constrained = applyScopeConstraints(draft, scope);
   const template = templateFor(projectType)(constrained.blueprint, scope);
   const templated = mergeAdditions(constrained.blueprint, template);
   const withWorkflows = mergeAdditions(templated.blueprint, workflowAdditions(discovery.workflows));
@@ -100,7 +105,7 @@ export function resolveRequirements(input: ResolveInput): ResolvedRequirements {
   return {
     blueprint: {
       ...shaped.blueprint,
-      pages: withRequiredUiComponents(shaped.blueprint.pages, input.prompt),
+      pages: withRequiredUiComponents(servicePages(shaped.blueprint), input.prompt, shaped.blueprint.design.business),
       projectType,
       requirements,
       workflows: discovery.workflows.map((workflow) => ({

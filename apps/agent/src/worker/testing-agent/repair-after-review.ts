@@ -1,6 +1,6 @@
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { OpenAiProvider, type VisualIssue } from "@repo/agent-core";
+import { OpenAiProvider, resolveRunModel, type VisualIssue } from "@repo/agent-core";
 import type { BrowserCheckResult } from "@repo/browser";
 import { createLogger } from "@repo/logger";
 import { execViaRuntime } from "@repo/tools";
@@ -34,10 +34,19 @@ export interface RepairResult {
   readonly blockedBy?: RepairBlock;
 }
 
+function repairModel(input: ReviewInput): string {
+  return resolveRunModel({
+    sessionModel: input.sessionModel,
+    plan: input.plan ?? "FREE",
+    profile: "coding",
+    ...(input.effort !== undefined ? { effort: input.effort } : {}),
+  });
+}
+
 function repairTurnFor(input: ReviewInput): RepairTurn {
   return input.repairTurn ?? createRepairTurn({
     messages: input.messages,
-    provider: input.provider ?? new OpenAiProvider({ model: input.sessionModel }),
+    provider: input.provider ?? new OpenAiProvider({ model: repairModel(input) }),
     runtime: input.runtime,
     emit: input.emit,
     signal: input.signal,

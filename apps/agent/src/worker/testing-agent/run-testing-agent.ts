@@ -2,7 +2,6 @@ import {
   OpenAiProvider,
   runAgentLoop,
   specialistModel,
-  TESTING_ENV_KEY,
   type AgentEventSink,
   type Message,
   type Provider,
@@ -33,10 +32,9 @@ const log = createLogger("testing-agent");
 function reviewProvider(input: Pick<ReviewInput, "provider" | "sessionModel" | "plan" | "effort">): Provider {
   if (input.provider) return input.provider;
   const model = specialistModel({
-    envKey: TESTING_ENV_KEY,
     sessionModel: input.sessionModel,
     profile: "testing",
-    plan: input.plan ?? "MAX",
+    plan: input.plan ?? "FREE",
     ...(input.effort !== undefined ? { effort: input.effort } : {}),
   });
   log.info("testing agent model", { model, sessionModel: input.sessionModel });
@@ -57,7 +55,7 @@ function captureFinalText(forward: AgentEventSink): { emit: AgentEventSink; fina
 
 export async function runTestingAgent(input: {
   readonly evidence: TestingEvidence;
-  readonly review: Pick<ReviewInput, "provider" | "sessionModel" | "runtime" | "emit" | "signal" | "sessionId">;
+  readonly review: Pick<ReviewInput, "provider" | "sessionModel" | "plan" | "effort" | "runtime" | "emit" | "signal" | "sessionId">;
   readonly nowMs: number;
   readonly extraTools?: readonly Tool[];
   readonly budget?: TestingBudget;

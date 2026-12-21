@@ -173,7 +173,7 @@ export function createRunTaskGenerator(options: RunTaskGeneratorOptions): TaskGe
     async generate(input: FencedAttemptInput): Promise<GeneratedAttempt> {
       const task = await loadDetail(input.task.id);
       const profile = codingProfileFor(task.type);
-      const chosenModel = codingModelFor(profile, model, process.env, codingRoute(options));
+      const chosenModel = codingModelFor(profile, model, codingRoute(options));
       log.info("coding agent", {
         sessionId,
         taskId: input.task.id,

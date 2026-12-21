@@ -1,48 +1,21 @@
-import { isAutoModel } from "@repo/contracts";
+import { isModelMode } from "@repo/contracts";
 import { resolveModelForPlan } from "../providers/model-for-plan";
-import { modelForTier } from "./model-for-tier";
-import { tierFor } from "./tier";
-import type { ResolveRunModelInput, SelectModelInput } from "./types";
+import { modeForEffort, stepFor } from "./route";
+import { modeFor, modelForStep, pinnedModel } from "./step-model";
+import type { ResolveRunModelInput } from "./types";
 
-export function selectModel(input: SelectModelInput): string {
-  if (input.mode === "manual" && input.manualModel && !isAutoModel(input.manualModel)) {
-    return resolveModelForPlan(input.plan, input.manualModel);
-  }
-  return modelForTier(tierFor(input), input.plan, input.env);
+function modelInMode(input: ResolveRunModelInput): string {
+  const mode = modeForEffort(modeFor(input.plan, input.sessionModel), input.effort);
+  return modelForStep(stepFor(input), mode, input.plan, input.env);
 }
 
 export function resolveRunModel(input: ResolveRunModelInput): string {
-  if (!isAutoModel(input.sessionModel)) {
-    return resolveModelForPlan(input.plan, input.sessionModel);
-  }
-  return selectModel({
-    mode: "auto",
-    profile: input.profile,
-    plan: input.plan,
-    ...(input.complexity !== undefined ? { complexity: input.complexity } : {}),
-    ...(input.intent !== undefined ? { intent: input.intent } : {}),
-    ...(input.confidence !== undefined ? { confidence: input.confidence } : {}),
-    ...(input.effort !== undefined ? { effort: input.effort } : {}),
-    ...(input.env !== undefined ? { env: input.env } : {}),
-  });
+  const pinned = pinnedModel(input.profile, input.env ?? process.env);
+  if (pinned) return pinned;
+  if (!isModelMode(input.sessionModel)) return resolveModelForPlan(input.plan, input.sessionModel);
+  return modelInMode(input);
 }
 
-export function specialistModel(input: {
-  readonly envKey: string;
-  readonly sessionModel: string;
-  readonly profile: "testing" | "handoff";
-  readonly plan: ResolveRunModelInput["plan"];
-  readonly effort?: ResolveRunModelInput["effort"];
-  readonly env?: NodeJS.Dict<string>;
-}): string {
-  const env = input.env ?? process.env;
-  const configured = env[input.envKey]?.trim();
-  if (configured && configured.length > 0) return configured;
-  return resolveRunModel({
-    sessionModel: input.sessionModel,
-    plan: input.plan,
-    profile: input.profile,
-    ...(input.effort !== undefined ? { effort: input.effort } : {}),
-    env,
-  });
+export function specialistModel(input: ResolveRunModelInput & { readonly profile: "testing" | "handoff" }): string {
+  return modelInMode(input);
 }

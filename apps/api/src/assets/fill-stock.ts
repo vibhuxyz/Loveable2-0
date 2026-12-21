@@ -13,6 +13,7 @@ export interface FillStockInput {
   readonly sessionId: string;
   readonly assetRequestId: string;
   readonly slot: AssetSlot;
+  readonly signal?: AbortSignal;
 }
 
 export type FillStockFailure = {
@@ -52,6 +53,7 @@ export async function fillStockSlot(input: FillStockInput): Promise<FillStockSuc
       sessionId: input.sessionId,
       assetRequestId: input.assetRequestId,
       slot: claimed.slot,
+      signal: input.signal,
     });
     const assetRequest = serializeAssetRequest(filled.assetRequest);
     publishAssetRequest(input.sessionId, assetRequest);
@@ -75,7 +77,7 @@ async function failOrReuseSocial(
   const failed = await markSlotResolved({
     assetRequestId: input.assetRequestId,
     slotId: input.slot.id,
-    status: "FAILED",
+    status: input.slot.autoFill ? "SKIPPED" : "FAILED",
   });
   publishAssetRequest(input.sessionId, serializeAssetRequest(failed));
   return failure;
@@ -87,10 +89,12 @@ export async function fillRemainingStockSlots(
   let last: FillStockSuccess | undefined;
   let firstFailure: FillStockFailure | undefined;
   for (const slot of input.slots) {
+    if (input.signal?.aborted) break;
     if (slot.status === "RESOLVED" || slot.status === "SKIPPED" || slot.status === "UPLOADING" || slot.status === "GENERATING") {
       continue;
     }
     const result = await fillStockSlot({ ...input, slot });
+    if (!result.ok && result.code === "IN_PROGRESS" && slot.autoFill) return result;
     if (!result.ok) firstFailure ??= result;
     else last = result;
   }

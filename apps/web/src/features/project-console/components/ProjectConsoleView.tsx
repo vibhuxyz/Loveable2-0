@@ -1,5 +1,7 @@
 import { useState } from "react";
+import { Link } from "@tanstack/react-router";
 import type { Project } from "@/features/projects/schemas/projectSchemas";
+import { SettingsPanel } from "../settings";
 import { ProjectConsoleSidebar } from "./ProjectConsoleSidebar";
 import { ProjectConsoleHeader } from "./ProjectConsoleHeader";
 import { ProjectConsoleProjectHeader } from "./ProjectConsoleProjectHeader";
@@ -21,15 +23,17 @@ import { ProjectDatabaseView } from "@/features/database";
 import { ProjectEnvironmentView } from "@/features/environment";
 
 export function ProjectConsoleView({
+  initialTab = "overview",
   projectName,
   project,
   onOpenSandbox,
 }: {
+  initialTab?: "overview" | "settings";
   projectName: string;
   project?: Project;
   onOpenSandbox: () => void;
 }) {
-  const [activeTab, setActiveTab] = useState("overview");
+  const [activeTab, setActiveTab] = useState<string>(initialTab);
   const [searchQuery, setSearchQuery] = useState("");
 
   const credits = useBalance();
@@ -59,6 +63,7 @@ export function ProjectConsoleView({
 
   return (
     <div className="flex h-screen w-full overflow-hidden bg-[#0A0D14] text-foreground">
+      <div className="hidden shrink-0 lg:flex">
       <ProjectConsoleSidebar
         projectName={projectName}
         activeTab={activeTab}
@@ -67,13 +72,20 @@ export function ProjectConsoleView({
         onOpenAddCredits={openAddCredits}
       />
 
-      <div className="flex flex-1 flex-col overflow-hidden">
+      </div>
+      <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
+        <nav className="flex items-center justify-between border-b border-border p-4 text-sm lg:hidden">
+          <Link to="/">← All apps</Link>
+          <button onClick={() => setActiveTab("settings")}>Project settings</button>
+        </nav>
+        <div className="hidden lg:block">
         <ProjectConsoleHeader
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
           onOpenAddCredits={openAddCredits}
         />
 
+        </div>
         <div className="flex-1 overflow-y-auto">
           <ProjectConsoleProjectHeader
             projectName={projectName}
@@ -81,6 +93,10 @@ export function ProjectConsoleView({
             onOpenSandbox={onOpenSandbox}
             onOpenDeploy={handleDeploy}
           />
+
+          {activeTab === "settings" && (
+            <SettingsPanel project={project} onSelect={setActiveTab} />
+          )}
 
           {activeTab === "overview" && (
             <div className="space-y-6 px-8 py-6">

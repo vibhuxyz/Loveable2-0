@@ -1,0 +1,16 @@
+DATABASE_URL=postgresql://USER:PASSWORD@ep-example-pooler.REGION.aws.neon.tech/appwright?sslmode=require
+DIRECT_URL=postgresql://USER:PASSWORD@ep-example.REGION.aws.neon.tech/appwright?sslmode=require
+REDIS_URL=rediss://default:PASSWORD@ENDPOINT:6379
+MONGO_DB_PROJECT_DATABASE=mongodb+srv://USER:PASSWORD@CLUSTER.mongodb.net/appwright
+AUTH_SECRET=
+SECRETS_ENCRYPTION_KEY=
+OPENAI_API_KEY=
+GEMINI_API_KEY=
+E2B_API_KEY=
+VERCEL_CLIENT_ID=
+VERCEL_CLIENT_SECRET=
+VERCEL_INTEGRATION_SLUG=
+PUBLIC_API_URL=https://api.example.com
+WEB_APP_URL=https://app.example.com
+DOCKERHUB_USERNAME=
+DOCKERHUB_TOKEN=

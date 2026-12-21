@@ -1,4 +1,4 @@
-import type { ProjectType } from "@repo/contracts";
+import type { BusinessProfile, ProjectType } from "@repo/contracts";
 
 export const QUESTION_INPUT_TYPES = [
   "single",
@@ -45,6 +45,7 @@ export interface DomainSignals {
 }
 
 export interface ExtractedFacts {
+  readonly business?: BusinessProfile;
   readonly prompt: string;
   readonly projectType: ProjectType;
   readonly goals: readonly string[];

@@ -1,5 +1,4 @@
 import {
-  IMAGE_CHOICE_AUTO,
   IMAGE_CHOICE_KEY,
   resolveImageChoice,
   type Attachment,
@@ -114,11 +113,13 @@ export async function enqueueConversation(
     return row;
   };
 
+  const photos = resolveImageChoice({ imageChoice, answers });
   await persistTurn({
     role: "user",
     type: "text",
     content: prompt,
     data: {
+      ...(!theme && !blueprintId ? { [IMAGE_CHOICE_KEY]: photos } : {}),
       ...(selection ? { selection } : {}),
       ...(versionOf !== undefined ? { versionOf } : {}),
       ...(attachments && attachments.length > 0 ? { attachments } : {}),
@@ -128,7 +129,7 @@ export async function enqueueConversation(
   const planChoice = {
     ...(blueprintId ? { blueprintId } : {}),
     ...(planFeedback && planFeedback.length > 0 ? { planFeedback } : {}),
-    ...(resolveImageChoice({ imageChoice, answers }) === IMAGE_CHOICE_AUTO ? { [IMAGE_CHOICE_KEY]: IMAGE_CHOICE_AUTO } : {}),
+    [IMAGE_CHOICE_KEY]: photos,
   };
   if (theme) {
     const turn = themeTurn(theme);

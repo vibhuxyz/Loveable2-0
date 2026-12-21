@@ -77,7 +77,7 @@ export interface RunBlueprintPathOptions {
 
 type FreshPlanOptions = Pick<
   RunBlueprintPathOptions,
-  "sessionId" | "prompt" | "theme" | "userPlan" | "attachments" | "persist" | "answers" | "emit"
+  "sessionId" | "prompt" | "model" | "theme" | "userPlan" | "attachments" | "persist" | "answers" | "emit"
 >;
 
 async function approvedPlan(blueprintId: string, theme: ThemeOption | undefined): Promise<ApprovedBlueprint> {
@@ -88,6 +88,7 @@ async function approvedPlan(blueprintId: string, theme: ThemeOption | undefined)
 
 async function freshPlan(options: FreshPlanOptions): Promise<ApprovedBlueprint> {
   const { sessionId, prompt, theme, userPlan, attachments, persist, emit } = options;
+  const planningModel = plannerModel({ plan: userPlan, sessionModel: options.model });
   const plannerMeter = createJobMeter({ emit, sessionId, purpose: "planner" });
   let specification: ProjectSpecification | undefined;
   if (attachments && attachments.length > 0) {
@@ -95,7 +96,7 @@ async function freshPlan(options: FreshPlanOptions): Promise<ApprovedBlueprint> 
     const analysis = await analyzeMultimodalPrompt({
       prompt,
       attachments,
-      model: plannerModel(userPlan),
+      model: planningModel,
       meter: plannerMeter,
     });
     if (analysis.ok) {
@@ -114,7 +115,7 @@ async function freshPlan(options: FreshPlanOptions): Promise<ApprovedBlueprint> 
     theme,
     specification,
     answers: options.answers,
-    provider: createMeteredProvider(new OpenAiProvider({ model: plannerModel(userPlan) }), plannerMeter),
+    provider: createMeteredProvider(new OpenAiProvider({ model: planningModel }), plannerMeter),
   });
   return { plan, persisted: await persistBlueprint(sessionId, plan, { specification }) };
 }
@@ -182,7 +183,10 @@ export async function runBlueprintPath(options: RunBlueprintPathOptions): Promis
   if (preparation === "cancelled") return { kind: "ran", stopReason: "cancelled" };
 
   const isSinglePass = isSinglePassBlueprint(plan.blueprint);
-  const assetRequest = await createAssetRequest(sessionId, projectId, persisted.blueprintId, plan.blueprint);
+  const assetRequest = await createAssetRequest({
+    sessionId, projectId, blueprintId: persisted.blueprintId, blueprint: plan.blueprint,
+    isAutoChoice: options.isAutoImageChoice,
+  });
   if (assetRequest) {
     const frame: SseAssetRequestFrame = { kind: "assetRequest", assetRequest };
     await publishChannel(sessionChannel(sessionId), frame);

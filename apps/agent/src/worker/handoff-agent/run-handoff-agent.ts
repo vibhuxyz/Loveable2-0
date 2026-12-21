@@ -1,5 +1,4 @@
 import {
-  HANDOFF_ENV_KEY,
   OpenAiProvider,
   runAgentLoop,
   specialistModel,
@@ -47,10 +46,9 @@ const log = createLogger("handoff-agent");
 function handoffProvider(input: Pick<HandoffInput, "provider" | "sessionModel" | "plan" | "effort">): Provider {
   if (input.provider) return input.provider;
   const model = specialistModel({
-    envKey: HANDOFF_ENV_KEY,
     sessionModel: input.sessionModel,
     profile: "handoff",
-    plan: input.plan ?? "MAX",
+    plan: input.plan ?? "FREE",
     ...(input.effort !== undefined ? { effort: input.effort } : {}),
   });
   log.info("handoff agent model", { model, sessionModel: input.sessionModel });

@@ -1,7 +1,9 @@
+import { businessProfile } from "../business";
 import { normalizeProjectType } from "../universal/project-type";
 import { detectScope } from "../universal/scope";
 import { extractIdentityFromPrompt } from "./extract-identity";
 import type { DomainSignals, ExtractedFacts } from "./types";
+import { contactPrefillFrom, contactsAreComplete, encodeContactAnswer } from "./contact-fields";
 import { MAX_EXCLUSIONS, MAX_GOALS } from "./constants";
 
 const EXCLUSION_PATTERNS: readonly (readonly [RegExp, string])[] = [
@@ -100,6 +102,7 @@ function collectGoals(prompt: string, signals: DomainSignals): string[] {
 
 function detectSignals(text: string): DomainSignals {
   const scope = detectScope(text);
+  const commercialText = text.replace(/\bbarber shop\b/gi, "barber");
   const browseOnly = scope.isBrowseOnly;
   const pickup = /\bpickup\b/i.test(text);
   const delivery = ORDER_DELIVERY.test(text);
@@ -108,7 +111,7 @@ function detectSignals(text: string): DomainSignals {
   return {
     bakery: /\bbakery|bakeries|patisserie|cake shop\b/i.test(text),
     todoApp: /\b(todo|to-do|task list|task manager)\b/i.test(text),
-    commerce: /\b(shop|store|catalog|menu|checkout|cart|orders?)\b/i.test(text),
+    commerce: /\b(shop|store|catalog|menu|checkout|cart|orders?)\b/i.test(commercialText),
     browseOnly,
     ordering,
     pickup: ordering && pickup,
@@ -116,8 +119,8 @@ function detectSignals(text: string): DomainSignals {
     customOrders: ordering && customOrders,
     popups: /\bpop-?ups?\b/i.test(text),
     storefront: /\b(storefront|shopfront|retail (shop|store)|physical (shop|store))\b/i.test(text),
-    paymentsMentioned: /\b(pay|payment|checkout|stripe|card)\b/i.test(text),
-    accountsMentioned: /\b(account|log ?in|sign ?up|guest)\b/i.test(text),
+    paymentsMentioned: /\b(pay|payments?|checkout|stripe|(?:credit|debit) cards?|card payments?)\b/i.test(text),
+    accountsMentioned: /\b(accounts?|log ?in|sign ?up|guest checkout)\b/i.test(text),
     adminMentioned: /\b(admin|staff dashboard|back office)\b/i.test(text),
     singlePage: scope.isSinglePage,
     existingAdmin: /\b(existing|already have|current) (an )?admin\b/i.test(text),
@@ -133,12 +136,17 @@ export function extractFacts(
   const signals = detectSignals(text);
   const exclusions = collectExclusions(text);
   const answered = collectAnswered(prompt, answers);
+  const business = businessProfile(prompt, answered);
+  const contacts = contactPrefillFrom(answered);
+  if (business && contactsAreComplete(contacts)) answered["business-contacts"] ??= encodeContactAnswer(contacts);
+  if (business?.action) answered["primary-action"] ??= business.action;
   if (exclusions.includes("ordering")) {
     answered["ordering-mode"] = answered["ordering-mode"] ?? "Browse only";
   }
   return {
     prompt,
     projectType: normalizeProjectType({ type: "app", domain: prompt, complexity: "medium" }, prompt),
+    ...(business ? { business } : {}),
     goals: collectGoals(prompt, signals),
     exclusions,
     answered,

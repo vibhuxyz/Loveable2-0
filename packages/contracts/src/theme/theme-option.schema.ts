@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { PlanSummarySchema } from "../plan-summary";
+import { CreativeDirectionSchema } from "./creative-direction";
 import { THEME_FONT_NAMES } from "./fonts";
 
 export const HexColorSchema = z.string().regex(/^#[0-9a-fA-F]{6}$/);
@@ -28,6 +29,7 @@ export const ThemeRuleSchema = z.string().min(1).max(180);
 export const ThemeOptionSchema = z.object({
   id: z.string().regex(/^[a-z0-9-]{1,40}$/),
   name: z.string().min(1).max(40),
+  creativeDirection: CreativeDirectionSchema.optional(),
   tagline: z.string().min(1).max(140),
   mood: z.enum(["light", "dark"]),
   palette: ThemePaletteSchema,

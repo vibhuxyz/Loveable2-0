@@ -6,6 +6,7 @@ import { log } from "../log";
 import { RequestMetering } from "../metering";
 import { ownedSessionProjectId } from "../ownership";
 import { createPlanPreview, planFailure } from "../plan-preview";
+import { sessionModelOf } from "../session-model";
 import { publishIntakeProgress } from "../stream/sse";
 import { conversationRateLimitOk } from "../workflow/rate-limit";
 
@@ -39,7 +40,8 @@ planPreviewRouter.post("/v1/sessions/:sessionId/plan-previews", async (req, res)
   try {
     const sessionId = req.params.sessionId;
     const metering = new RequestMetering({ userId: req.userId!, sessionId });
-    const provider = metering.providerFor("plan_preview", plannerModel(user.plan));
+    const model = plannerModel({ plan: user.plan, sessionModel: await sessionModelOf(sessionId, req.userId!) });
+    const provider = metering.providerFor("plan_preview", model);
     res.status(201).json(await createPlanPreview({
       sessionId,
       request: parsed.data,

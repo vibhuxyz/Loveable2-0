@@ -1,5 +1,7 @@
 import { z } from "zod";
-import type { Entity, Page, Theme } from "@repo/contracts";
+import { CreativeDirectionSchema, MAX_DIRECTION_CHARS, type CreativeDirection, type Entity, type Page, type Theme } from "@repo/contracts";
+import { businessGuidance } from "../business";
+import { DIRECTION_FIELDS, SECTION_GUIDE } from "../creative-direction";
 import { extractJsonObject } from "../shared";
 
 const MAX_PROMPT_CHARS = 4000;
@@ -18,10 +20,13 @@ Return ONLY JSON:
   "entities": [{"name":"Order","fields":[{"name":"status","type":"String","required":true,"unique":false}],"relations":["Restaurant"]}],
   "pages": [{"route":"/orders","purpose":"List a customer's orders","components":["OrderList"]},{"route":"/orders/[id]","purpose":"A single order's detail","components":["OrderDetail"]}],
   "features": ["auth"],
-  "theme": {"preset":"default","primary":"#111827"}
+  "theme": {"preset":"default","primary":"#111827"},
+  "creativeDirection": ${JSON.stringify(DIRECTION_FIELDS)}
 }
 
 Rules:
+- Choose a visual concept for the audience before planning sections. Use it to shape the page sequence, focal point, images and action. Prioritize task clarity for tools and dashboards.
+- Ground creativeDirection in the request and planned content. ${SECTION_GUIDE} Each text value must be one line of at most ${MAX_DIRECTION_CHARS} characters. Never invent facts or require new features.
 - Field "type" is one of: String, Int, Boolean, DateTime, Json. Nothing else.
 - "features" may only contain "auth" and/or "payments" — include one only if the request clearly needs it.
 - "pages" must have at least one entry. Routes start with "/". This is a Next.js App Router app: a dynamic segment is written "[id]" in square brackets, e.g. "/restaurants/[id]" — never ":id" or "{id}".
@@ -61,6 +66,7 @@ const GeneratedContentSchema = z.object({
   pages: z.array(PageInputSchema).optional(),
   features: z.array(z.string()).optional(),
   theme: ThemeInputSchema.optional(),
+  creativeDirection: CreativeDirectionSchema.optional().catch(undefined),
 });
 
 export interface BlueprintContent {
@@ -68,6 +74,7 @@ export interface BlueprintContent {
   pages: Page[];
   features: string[];
   theme: Theme;
+  creativeDirection?: CreativeDirection;
 }
 
 export type ParsedBlueprintContent =
@@ -135,7 +142,7 @@ function normalizeTheme(raw: z.infer<typeof ThemeInputSchema> | undefined): Them
 
 export function buildContentPrompt(prompt: string): string {
   const request = clip(escapeRequest(prompt), MAX_PROMPT_CHARS);
-  return `${CONTENT_INSTRUCTIONS}<user-request>\n${request}\n</user-request>`;
+  return [...businessGuidance(prompt), `${CONTENT_INSTRUCTIONS}<user-request>\n${request}\n</user-request>`].join("\n");
 }
 
 export function parseGeneratedContent(raw: string): ParsedBlueprintContent {
@@ -161,6 +168,7 @@ export function parseGeneratedContent(raw: string): ParsedBlueprintContent {
       pages,
       features: normalizeFeatures(parsed.data.features),
       theme: normalizeTheme(parsed.data.theme),
+      ...(parsed.data.creativeDirection ? { creativeDirection: parsed.data.creativeDirection } : {}),
     },
   };
 }

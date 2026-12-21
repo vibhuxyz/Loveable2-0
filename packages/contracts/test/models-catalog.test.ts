@@ -1,19 +1,18 @@
 import { describe, expect, test } from "bun:test";
 import {
-  AUTO_MODEL_ID,
   AVAILABLE_MODELS,
   MODEL_CATEGORIES,
   inferModelCategory,
-  isAutoModel,
   modelCategory,
   modelsForCategory,
 } from "../src/models.catalog";
+import { MODEL_MODE_IDS, isModelMode } from "../src/model-modes";
 
-describe("auto model", () => {
-  test("is a sentinel id outside the catalog", () => {
-    expect(isAutoModel(AUTO_MODEL_ID)).toBe(true);
-    expect(isAutoModel("gemini-3.7-flash")).toBe(false);
-    expect(AVAILABLE_MODELS.some((model) => model.id === AUTO_MODEL_ID)).toBe(false);
+describe("model modes", () => {
+  test("are sentinel ids outside the catalog", () => {
+    expect([...MODEL_MODE_IDS]).toEqual(["auto", "standard", "best"]);
+    expect(isModelMode("gemini-3.7-flash")).toBe(false);
+    expect(AVAILABLE_MODELS.some((model) => isModelMode(model.id))).toBe(false);
   });
 });
 
@@ -40,6 +39,7 @@ describe("model catalog categories", () => {
 
   test("live extras inherit a category from the id", () => {
     expect(inferModelCategory("claude-opus-4-6")).toBe("frontier");
+    expect(inferModelCategory("claude-fable-5-2")).toBe("frontier");
     expect(inferModelCategory("gpt-4.1")).toBe("standard");
     expect(inferModelCategory("gpt-5.4-mini")).toBe("efficient");
     expect(inferModelCategory("gemini-3.1-pro-preview")).toBe("standard");

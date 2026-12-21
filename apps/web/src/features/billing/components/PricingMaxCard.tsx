@@ -1,5 +1,5 @@
 import { Check, Gem, Info, Cpu, Sparkles } from "lucide-react";
-import { FlagshipModelsBox } from "./SeedanceModelsBox";
+import { PlanModelsBox } from "./PlanModelsBox";
 
 export function PricingMaxCard({
   isAnnual,
@@ -127,7 +127,7 @@ export function PricingMaxCard({
       </div>
 
       {/* AI Coding Models Box */}
-      <FlagshipModelsBox tier="max" />
+      <PlanModelsBox />
 
       {/* Features Checklist */}
       <div className="mt-4 space-y-2 text-xs">

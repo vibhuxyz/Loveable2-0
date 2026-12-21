@@ -1,4 +1,5 @@
 import type { Entity, Page } from "@repo/contracts";
+import { enquiryEntities } from "../../business";
 import type { ProjectTemplate } from "../types";
 
 const CONTACT_ROUTE_PATTERN = /contact|store|about|location/;
@@ -24,10 +25,10 @@ const SITE_SETTINGS: Entity = {
 };
 
 export const businessSiteTemplate: ProjectTemplate = (blueprint, scope) => {
-  const hasContactPage = blueprint.pages.some((page) => CONTACT_ROUTE_PATTERN.test(page.route));
+  const hasContactPage = blueprint.design.business?.presentation?.format === "card" || blueprint.pages.some((page) => CONTACT_ROUTE_PATTERN.test(page.route));
   return {
     pages: hasContactPage || scope.isSinglePage ? [] : [CONTACT_PAGE],
-    entities: [SITE_SETTINGS],
+    entities: [SITE_SETTINGS, ...enquiryEntities(blueprint)],
     features: [],
     acceptance: {
       admin: ["Admins edit the business details, opening hours, gallery and social links the pages show"],

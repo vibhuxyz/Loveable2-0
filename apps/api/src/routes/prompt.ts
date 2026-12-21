@@ -50,7 +50,7 @@ promptRouter.post("/prompt/enhance", async (req, res) => {
       );
   }
 
-  const user = await prisma.user.findUnique({ where: { id: req.userId! }, select: { credits: true } });
+  const user = await prisma.user.findUnique({ where: { id: req.userId! }, select: { credits: true, plan: true } });
   if (!user || isBalanceTooLow(Number(user.credits))) {
     return res.status(402).json(errorBody(res, "OUT_OF_CREDITS", "Out of credits"));
   }
@@ -60,7 +60,7 @@ promptRouter.post("/prompt/enhance", async (req, res) => {
   const result = await enhancePrompt(
     prompt,
     AbortSignal.any([clientSignal, AbortSignal.timeout(ENHANCE_TIMEOUT_MS)]),
-    metering.providerFor("prompt_enhance", lightTaskModel()),
+    metering.providerFor("prompt_enhance", lightTaskModel({ plan: user.plan })),
   );
   if (result.ok) return res.json({ enhancedPrompt: result.enhancedPrompt });
   if (clientSignal.aborted) return;

@@ -7,5 +7,6 @@ function choiceOf(data: unknown): unknown {
 }
 
 export function isAutoImageChoice(rows: readonly { data: unknown }[]): boolean {
-  return rows.some((row) => choiceOf(row.data) === IMAGE_CHOICE_AUTO);
+  const latest = rows.findLast((row) => choiceOf(row.data) !== undefined);
+  return !latest || choiceOf(latest.data) === IMAGE_CHOICE_AUTO;
 }

@@ -20,7 +20,8 @@ export function splitAutoImageRequests(
   requests: readonly AssetRequestResponse[],
   autoBlueprintIds: ReadonlySet<string>,
 ): { auto: AssetRequestResponse[]; manual: AssetRequestResponse[] } {
-  const auto = requests.filter((request) => isAutoFillable(request, autoBlueprintIds));
-  const manual = requests.filter((request) => !isAutoFillable(request, autoBlueprintIds));
+  const clientRequests = requests.filter((request) => !request.slots.some((slot) => slot.autoFill));
+  const auto = clientRequests.filter((request) => isAutoFillable(request, autoBlueprintIds));
+  const manual = clientRequests.filter((request) => !isAutoFillable(request, autoBlueprintIds));
   return { auto, manual };
 }

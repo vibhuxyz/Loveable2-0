@@ -312,6 +312,8 @@ Every version has **one** acceptance test. No partial credit. Never skip a rung.
 | **[ENGINEERING_STANDARD.md](./ENGINEERING_STANDARD.md)** | Lab identity, the four engineering questions, benchmark/failure/invariant rules, engineering gate (D71) |
 | **[INVARIANTS.md](./INVARIANTS.md)**         | What must always be true, what enforces it, and whether it's actually tested          |
 | **[EVALS.md](./EVALS.md)**                   | Which eval to use where (no key vs live), what exists, the eval → fix → record loop (D78) |
+| **[Website planner evaluations](./showcase-evals.md)** | Exact prompts, returned design plans and agent loop results for twelve website scenarios |
+| **[Project retrieval (RAG)](./superpowers/plans/2026-12-21-project-retrieval.md)** | Hands-on plan for testing file discovery before adding embeddings |
 | **[CODE_QUALITY.md](./CODE_QUALITY.md)**     | How we write code here — patterns from `ref-ai/packages`. Keep it open while coding   |
 | **[CRASH_COURSE.md](./CRASH_COURSE.md)**     | Every concept explained so far, six lines each, dated. Written the moment it's taught |
 | **[LEARNING.md](./LEARNING.md)**             | What to learn at each version, and what's actually been mastered                      |

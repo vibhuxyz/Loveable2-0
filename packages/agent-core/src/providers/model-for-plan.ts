@@ -1,23 +1,21 @@
-import { canUseModel, type PlanId } from "@repo/contracts";
+import { MODEL_CATEGORIES, canUseModel, modelCategory, type PlanId } from "@repo/contracts";
 import { bestAvailableModel, bestAvailableModels } from "./best-available-model";
+
+type Env = NodeJS.Dict<string>;
 
 export function modelAllowedForPlan(plan: PlanId): (modelId: string) => boolean {
   return (modelId) => canUseModel(plan, modelId);
 }
 
-export function bestModelForPlan(plan: PlanId): string {
-  return bestAvailableModel(process.env, modelAllowedForPlan(plan));
+function categoryRank(modelId: string): number {
+  return MODEL_CATEGORIES.indexOf(modelCategory({ id: modelId }));
 }
 
-export function plannerModel(plan: PlanId, env: NodeJS.Dict<string> = process.env): string {
-  const configured = env.PLANNER_MODEL?.trim();
-  return configured && configured.length > 0 ? configured : bestModelForPlan(plan);
-}
-
-export function bestModelsForPlan(plan: PlanId): string[] {
-  return bestAvailableModels(process.env, modelAllowedForPlan(plan));
+export function fallbackModels(plan: PlanId, primary: string, env: Env = process.env): string[] {
+  const isAllowed = (modelId: string) => canUseModel(plan, modelId) && categoryRank(modelId) >= categoryRank(primary);
+  return bestAvailableModels(env, isAllowed).filter((modelId) => modelId !== primary);
 }
 
 export function resolveModelForPlan(plan: PlanId, requestedModel: string): string {
-  return canUseModel(plan, requestedModel) ? requestedModel : bestModelForPlan(plan);
+  return canUseModel(plan, requestedModel) ? requestedModel : bestAvailableModel(process.env, modelAllowedForPlan(plan));
 }

@@ -1,6 +1,6 @@
 import {
   OpenAiProvider,
-  bestModelsForPlan,
+  fallbackModels,
   isProviderCreditsDepleted,
   scaleBudget,
   type AgentEventSink,
@@ -13,7 +13,7 @@ import type { GeneratedAttempt } from "orchestrator";
 import { writtenPathFromToolCall } from "../written-path";
 
 export function providerChain(model: string, plan: PlanId): Provider[] {
-  const models = [model, ...bestModelsForPlan(plan).filter((id) => id !== model)];
+  const models = [model, ...fallbackModels(plan, model)];
   return models.map((id) => new OpenAiProvider({ model: id }));
 }
 

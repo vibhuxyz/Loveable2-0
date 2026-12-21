@@ -15,6 +15,7 @@ export interface ComposedSection {
   readonly sectionId: string;
   readonly patternId: string | null;
   readonly purpose: string;
+  readonly treatment?: string;
   readonly visualRole: VisualRole;
   readonly density: VisualDensity;
 }

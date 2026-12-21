@@ -1,6 +1,6 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { SITE_BRIEFS } from "./briefs";
+import { DEFAULT_BRIEFS, SITE_BRIEFS } from "./briefs";
 import { RESULTS_SUBDIR } from "./constants";
 import { runPlanBench } from "./plan-bench";
 import { runMatrix, runSmoke } from "./run";
@@ -27,7 +27,7 @@ function chosenGroups(): SiteGroup[] {
 
 function chosenBriefs(): ArtDirection[] {
   const known = SITE_BRIEFS.map((brief) => brief.id);
-  const wanted = listFlag("briefs") ?? known;
+  const wanted = listFlag("briefs") ?? DEFAULT_BRIEFS.map((brief) => brief.id);
   const invalid = wanted.filter((id) => !known.includes(id as ArtDirection));
   if (invalid.length > 0) throw new Error(`Unknown brief: ${invalid.join(", ")}`);
   return wanted as ArtDirection[];

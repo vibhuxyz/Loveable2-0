@@ -1,4 +1,4 @@
-import { PLAN_IDS, usdToCredits, type PaidPlanId, type PlanId } from "@repo/contracts";
+import { PLAN_IDS, defaultModeFor, usdToCredits, type PaidPlanId, type PlanId } from "@repo/contracts";
 import { applyGrant, isUniqueViolation, prisma } from "@repo/db";
 
 export interface UpgradePlanInput {
@@ -29,6 +29,12 @@ export async function upgradePlan(input: UpgradePlanInput): Promise<UpgradePlanR
         idempotencyKey: input.idempotencyKey,
       });
       const updated = await tx.user.update({ where: { id: input.userId }, data: { plan: input.plan }, select: { plan: true } });
+      if (current.plan !== updated.plan) {
+        await tx.session.updateMany({
+          where: { project: { userId: input.userId }, model: defaultModeFor(current.plan) },
+          data: { model: defaultModeFor(updated.plan) },
+        });
+      }
       return { ok: true, plan: updated.plan, credits } as const;
     });
   } catch (error) {

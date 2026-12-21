@@ -1,4 +1,5 @@
 import { THEME_OPTION_COUNT, type ThemeOption } from "@repo/contracts";
+import { presetDirection, type CompositionId } from "../creative-direction";
 import type { Archetype } from "./archetypes";
 import { buildPalette, type PaletteVariant } from "./build-palette";
 import { hexToHsl, isHex } from "./color";
@@ -12,7 +13,7 @@ export interface PresetInput {
 }
 
 interface Recipe {
-  id: string;
+  id: CompositionId;
   name: string;
   tagline: string;
   style: string;
@@ -83,6 +84,7 @@ export function presetThemes(input: PresetInput): ThemeOption[] {
     const pair = archetype.pairs[recipe.pairSlot];
     return {
       id: recipe.id,
+      creativeDirection: presetDirection(recipe.id, archetype.id.replaceAll("-", " ")),
       name: recipe.name,
       tagline: recipe.tagline,
       mood: recipe.mood,

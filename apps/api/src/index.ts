@@ -37,6 +37,7 @@ import { startQuotaEnforcer } from "./hosting";
 import { PLATFORM_CONFIG } from "./vercel";
 import { gitRouter } from "./routes/git";
 import { approvalRouter } from "./routes/approval";
+import { startAutomaticPhotos } from "./assets";
 import { assetsRouter } from "./routes/assets";
 import { browserScreenshotsRouter } from "./routes/browser-screenshots";
 import { unsplashRouter } from "./routes/unsplash";
@@ -192,6 +193,8 @@ pruneAllWorktrees()
 
 const server = app.listen(PORT, () => log.info("api listening", { port: PORT }));
 
+const photos = startAutomaticPhotos();
+server.on("close", () => photos.abort());
 const quotaEnforcer = PLATFORM_CONFIG ? startQuotaEnforcer() : null;
 server.on("close", () => quotaEnforcer?.stop());
 

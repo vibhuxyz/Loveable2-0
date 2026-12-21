@@ -25,7 +25,13 @@ async function loadBrowser(input: ReviewInput): Promise<BrowserBundle> {
   if (!isEnabled) return { check: undefined, issues: [], status: "disabled" };
   const params = { projectId: input.projectId, sessionId: input.sessionId, worktreeDir: input.worktreeDir, persist: input.persist };
   const check = await runBrowserCheckStep(params);
-  const issues = await reviewNewPages({ check, ...params, emit: input.emit });
+  const issues = await reviewNewPages({
+    check,
+    ...params,
+    sessionModel: input.sessionModel,
+    ...(input.plan ? { plan: input.plan } : {}),
+    emit: input.emit,
+  });
   return { check, issues, status: browserStatusOf(isEnabled, check) };
 }
 

@@ -46,7 +46,7 @@ function isLocalBusiness(facts: ExtractedFacts): boolean {
   const { signals } = facts;
   const sellsLocally =
     signals.bakery || signals.storefront || signals.pickup || signals.delivery || signals.popups || signals.ordering;
-  return sellsLocally || LOCAL_BUSINESS.test(facts.prompt);
+  return Boolean(facts.business) || sellsLocally || LOCAL_BUSINESS.test(facts.prompt);
 }
 
 export function contactFieldsFor(facts: ExtractedFacts): readonly ContactFieldLabel[] {

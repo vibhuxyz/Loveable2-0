@@ -1,14 +1,14 @@
 import { useState, type MouseEvent } from "react";
 import { ChevronDown } from "lucide-react";
 import {
-  AUTO_MODEL,
-  AUTO_MODEL_ID,
   canUseModel,
   DEFAULT_EFFORT_LEVEL,
-  isAutoModel,
   MODEL_CATEGORIES,
   MODEL_CATEGORY_LABEL,
+  MODEL_MODE_IDS,
+  MODEL_MODES,
   modelCategory,
+  modelModeOf,
   modelsForCategory,
   parseEffortLevel,
   type EffortLevel,
@@ -16,7 +16,6 @@ import {
 import { useAvailableModels } from "@/features/agent/hooks/useAvailableModels";
 import type { AvailableModel, ModelCategory } from "@/features/agent/schemas/agentSchemas";
 import { useAuthStore } from "@/stores/authStore";
-import { AutoRow } from "./AutoRow";
 import { CategoryTabs } from "./CategoryTabs";
 import { EFFORT_LABEL, EFFORT_LEVELS } from "./constants";
 import { EffortRow } from "./EffortRow";
@@ -43,16 +42,21 @@ export function ModelSelect({
   const { data: models = NO_MODELS, isError, isPending } = useAvailableModels();
 
   const currentEffort = parseEffortLevel(effort ?? DEFAULT_EFFORT_LEVEL);
-  const autoSelected = isAutoModel(value);
-  const activeModel = autoSelected
-    ? AUTO_MODEL
+  const selectedMode = modelModeOf(value);
+  const activeModel = selectedMode
+    ? MODEL_MODES[selectedMode]
     : (models.find((m) => m.id === value) ?? models.find((m) => m.isDefault) ?? models[0]);
-  const selectedId = autoSelected ? AUTO_MODEL_ID : (activeModel?.id ?? value);
+  const selectedId = activeModel?.id ?? value;
   const visibleModels = modelsForCategory(models, tab);
 
   const openPicker = () => {
-    if (!autoSelected && activeModel) setTab(modelCategory(activeModel));
+    if (!selectedMode && activeModel) setTab(modelCategory(activeModel));
     setOpen(true);
+  };
+
+  const select = (modelId: string) => {
+    onChange(modelId);
+    setOpen(false);
   };
 
   const cycleEffort = (event: MouseEvent) => {
@@ -76,7 +80,7 @@ export function ModelSelect({
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label="Select model"
-        title={autoSelected ? AUTO_MODEL.description : undefined}
+        title={selectedMode ? MODEL_MODES[selectedMode].description : undefined}
         onClick={() => (open ? setOpen(false) : openPicker())}
         className="flex cursor-pointer items-center gap-1 rounded-xl px-2 py-1 text-xs text-foreground-secondary transition-colors hover:bg-surface-3 hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
       >
@@ -94,6 +98,18 @@ export function ModelSelect({
               if (event.key === "Escape") setOpen(false);
             }}
           >
+            <div role="listbox" aria-label="Mode" className="space-y-0.5">
+              {MODEL_MODE_IDS.map((mode) => (
+                <ModelOptionRow
+                  key={mode}
+                  item={MODEL_MODES[mode]}
+                  isSelected={selectedMode === mode}
+                  isLocked={!canUseModel(plan, mode)}
+                  onSelect={() => select(mode)}
+                />
+              ))}
+            </div>
+            <div className="my-1 border-t border-border-soft" />
             <CategoryTabs tab={tab} onTab={setTab} onMove={moveTab} />
 
             <div
@@ -117,23 +133,13 @@ export function ModelSelect({
                 </p>
               )}
               <div role="listbox" aria-label={MODEL_CATEGORY_LABEL[tab]}>
-                <AutoRow
-                  isSelected={autoSelected}
-                  onSelect={() => {
-                    onChange(AUTO_MODEL_ID);
-                    setOpen(false);
-                  }}
-                />
                 {visibleModels.map((item) => (
                   <ModelOptionRow
                     key={item.id}
                     item={item}
                     isSelected={selectedId === item.id}
                     isLocked={!canUseModel(plan, item.id)}
-                    onSelect={() => {
-                      onChange(item.id);
-                      setOpen(false);
-                    }}
+                    onSelect={() => select(item.id)}
                   />
                 ))}
               </div>

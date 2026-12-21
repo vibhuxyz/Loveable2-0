@@ -131,7 +131,10 @@ export async function buildBlueprint(
       pages: content.pages,
       features: content.features,
       theme: theme ? { ...content.theme, primary: theme.palette.primary } : content.theme,
-      design: designWithTheme(direction?.design ?? DEFAULT_DESIGN_BLOCK, theme),
+      design: designWithTheme({
+        ...(direction?.design ?? DEFAULT_DESIGN_BLOCK),
+        ...(content.creativeDirection ? { creativeDirection: content.creativeDirection } : {}),
+      }, theme),
       layout: direction?.layout ?? DEFAULT_LAYOUT_BLOCK,
       responsive: DEFAULT_RESPONSIVE_BLOCK,
     });

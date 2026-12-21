@@ -1,7 +1,8 @@
 import z from "zod";
+import { BusinessProfileSchema } from "./business";
 import { ProjectType, RequirementSchema } from "./requirement.schema";
 import { PlannedSectionSchema, SECTION_PLAN_LIMITS } from "./section-plan.schema";
-import { ThemeOptionSchema } from "./theme";
+import { CreativeDirectionSchema, ThemeOptionSchema, type CreativeDirection } from "./theme";
 
 export const WorkflowKind = z.enum([
   "browse-catalog",
@@ -88,6 +89,7 @@ export const ThemeSchema = z.object({
 export type Theme = z.infer<typeof ThemeSchema>;
 
 export const DesignBlockSchema = z.object({
+  business: BusinessProfileSchema.optional(),
   style: z.string().default("minimal-premium"),
   density: z.enum(["compact", "comfortable", "spacious"]).default("comfortable"),
   fontFamily: z.string().default("Inter"),
@@ -97,8 +99,15 @@ export const DesignBlockSchema = z.object({
   radius: z.enum(["none", "sm", "md", "lg", "full"]).default("md"),
   maxContentWidth: z.string().default("1280px"),
   theme: ThemeOptionSchema.optional(),
+  creativeDirection: CreativeDirectionSchema.optional(),
 });
 export type DesignBlock = z.infer<typeof DesignBlockSchema>;
+
+export function creativeDirectionFor(design: DesignBlock): CreativeDirection | undefined {
+  const candidate = design.theme?.creativeDirection ?? design.creativeDirection;
+  if (!candidate) return undefined;
+  return CreativeDirectionSchema.safeParse(candidate).data;
+}
 
 export const DEFAULT_DESIGN_BLOCK: DesignBlock = {
   style: "minimal-premium",

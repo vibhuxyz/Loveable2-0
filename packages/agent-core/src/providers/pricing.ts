@@ -41,6 +41,10 @@ const PRICES: Record<string, Price> = {
   "openrouter/deepseek/deepseek-v4-pro": { in: 0.89, out: 1.507, cachedIn: 0.2 },
   "openrouter/deepseek/deepseek-v4-flash": { in: 0.09, out: 0.18, cachedIn: 0.018 },
   "openrouter/minimax/minimax-m3.1-flash": { in: 0.15, out: 0.6, cachedIn: 0.015 },
+  "openrouter/minimax/minimax-m4": { in: 0.8, out: 3.1, cachedIn: 0.05 },
+  "openrouter/anthropic/claude-opus-5.5": { in: 4, out: 20, cachedIn: 0.2 },
+  "openrouter/openai/gpt-6-luna": { in: 0.1, out: 0.5, cachedIn: 0.01 },
+  "openrouter/openai/gpt-6.2-sol": { in: 2, out: 10, cachedIn: 0.1 },
   "openrouter/particle-ai/particle-1": { in: 0.07, out: 0.5, cachedIn: 0.03 },
 };
 

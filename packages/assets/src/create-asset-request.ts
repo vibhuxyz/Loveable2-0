@@ -2,6 +2,7 @@ import type { AssetPurpose, AssetRequestResponse, Blueprint } from "@repo/contra
 import { AssetPurpose as AssetPurposeSchema, UnsplashAttribution } from "@repo/contracts";
 import { prisma, type Prisma } from "@repo/db";
 import { detectAssetSlots } from "@repo/media";
+import { preparePhotos } from "./automatic";
 import { reusablePurposesIn, resolveReusableSlots, type ReusableAsset } from "./resolve-reusable-slots";
 import { serializeAssetRequest } from "./serialize";
 
@@ -43,16 +44,14 @@ async function loadReusableAssets(
 }
 
 export async function createAssetRequest(
-  sessionId: string,
-  projectId: string,
-  blueprintId: string,
-  blueprint: Blueprint,
+  input: { sessionId: string; projectId: string; blueprintId: string; blueprint: Blueprint; isAutoChoice: boolean },
 ): Promise<AssetRequestResponse | null> {
+  const { sessionId, projectId, blueprintId, blueprint } = input;
   const detected = detectAssetSlots(blueprint);
   if (detected.length === 0) return null;
 
   const reusable = await loadReusableAssets(projectId, sessionId, reusablePurposesIn(detected));
-  const slots = resolveReusableSlots(detected, reusable);
+  const slots = preparePhotos(resolveReusableSlots(detected, reusable), input.isAutoChoice ? "auto" : "manual");
   const allResolved = slots.every((slot) => slot.status === "RESOLVED" || slot.status === "SKIPPED");
 
   const row = await prisma.assetRequest.create({

@@ -8,6 +8,7 @@ export interface HostingLimits {
 
 export const PLAN_HOSTING_LIMITS = {
   FREE: { platformSites: 1, monthlyPageViewsPerSite: 10_000, customDomainsPerSite: 0 },
+  GO: { platformSites: 1, monthlyPageViewsPerSite: 10_000, customDomainsPerSite: 0 },
   PRO: { platformSites: 10, monthlyPageViewsPerSite: 250_000, customDomainsPerSite: 5 },
   MAX: { platformSites: 50, monthlyPageViewsPerSite: 1_000_000, customDomainsPerSite: 20 },
 } as const satisfies Record<PlanId, HostingLimits>;

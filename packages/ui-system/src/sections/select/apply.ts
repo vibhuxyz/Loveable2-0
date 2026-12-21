@@ -3,6 +3,7 @@ import { detectArtDirection } from "../direction";
 import { detectPagePlaybook } from "../playbook";
 import type { ArtDirection, SectionEntry } from "../registry";
 import { chooseAll } from "./choose";
+import { presentationPurposes } from "./presentation";
 import { isHome, purposesFor, wantsDialog, wantsPlayful, wantsTestimonials } from "./purposes";
 import type { RankContext } from "./rank";
 import { repairLayouts } from "./repair";
@@ -48,7 +49,9 @@ function composePage(page: Page, { design, projectType, direction }: PageContext
     playbook: detectPagePlaybook(page),
     isHome: isHome(page.route, text),
   };
-  const chosen = repairLayouts(chooseAll(purposesFor(page.route, text, projectType, direction, context.playbook), context), context);
+  const presentation = context.isHome ? presentationPurposes(design.business) : undefined;
+  const purposes = presentation ?? purposesFor(page.route, text, projectType, direction, context.playbook);
+  const chosen = repairLayouts(chooseAll(purposes, context), context);
   return {
     ...page,
     artDirection: direction,
@@ -64,7 +67,9 @@ export function directionFor(blueprint: Pick<Blueprint, "intent" | "pages">, pro
 
 export function applyComposition(blueprint: Blueprint, projectType: ProjectType): Blueprint {
   const resolved = blueprint.projectType && blueprint.projectType !== "other" ? blueprint.projectType : projectType;
-  const context: PageContext = { design: blueprint.design, projectType: resolved, direction: directionFor(blueprint, resolved) };
+  const format = blueprint.design.business?.presentation?.format;
+  const direction = format === "personal" || format === "event" ? "editorial" : directionFor(blueprint, resolved);
+  const context: PageContext = { design: blueprint.design, projectType: resolved, direction };
   return {
     ...blueprint,
     projectType: resolved,

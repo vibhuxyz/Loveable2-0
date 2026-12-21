@@ -16,6 +16,7 @@ import { log } from "../log";
 import { checkEditableVersion } from "../message-versions";
 import { RequestMetering } from "../metering";
 import { ownedBlueprintSessionId, ownedSessionProjectId } from "../ownership";
+import { sessionModelOf } from "../session-model";
 import { attachSseClient, publishIntakeProgress, publishStatus } from "../stream/sse";
 import {
   hasRunCapacity,
@@ -112,10 +113,12 @@ conversationRouter.post("/conversation/questions", async (req, res) => {
     });
   }
   try {
-    const model = plannerModel(user.plan);
-    log.info("intake questions model", { userId: req.userId, model, provider: providerFor(model) });
     const sessionId = parsed.data.sessionId;
-    const projectId = sessionId ? await ownedSessionProjectId(sessionId, req.userId!) : null;
+    const [sessionModel, projectId] = sessionId
+      ? await Promise.all([sessionModelOf(sessionId, req.userId!), ownedSessionProjectId(sessionId, req.userId!)])
+      : [undefined, null];
+    const model = plannerModel({ plan: user.plan, sessionModel });
+    log.info("intake questions model", { userId: req.userId, model, provider: providerFor(model) });
     const metering = new RequestMetering({
       userId: req.userId!,
       ...(sessionId && projectId ? { sessionId } : {}),

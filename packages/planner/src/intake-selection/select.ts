@@ -1,7 +1,7 @@
 import type { OpenDecision } from "@repo/contracts";
 import { groundedKnownNeeds } from "../requirements";
 import type { IntakeQuestion } from "../requirements";
-import { discoveryCandidates } from "../discovery";
+import { discoveryCandidates, extractFacts } from "../discovery";
 import { MAX_ASSUMPTIONS, MAX_INTAKE_QUESTIONS, MAX_ORDER_INTAKE_QUESTIONS } from "./constants";
 import { asAssumption, buildCandidates } from "./candidates";
 import { isSimpleRequest } from "./is-simple-request";
@@ -69,7 +69,13 @@ function catalogFallback(pool: readonly IntakeQuestion[]): IntakeSelection {
 }
 
 export function selectIntakeQuestions(input: IntakeSelectionInput): IntakeSelection {
-  const knownNeeds = groundedKnownNeeds(input.known, input.prompt);
+  const knownNeeds = new Set(groundedKnownNeeds(input.known, input.prompt));
+  const facts = extractFacts(input.prompt, input.answers);
+  if (facts.business) {
+    for (const need of Object.keys(facts.answered)) knownNeeds.add(need);
+    knownNeeds.add("image-choice");
+    knownNeeds.add("design-choice");
+  }
   const pool = withoutKnown(input.catalog, knownNeeds);
   const decisions = input.decisions.filter((decision) => !knownNeeds.has(decision.need));
   if (isAnswerRound(input.answers)) return { questions: answerRoundQuestions(input.prompt, pool), assumptions: [] };

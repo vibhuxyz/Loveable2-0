@@ -1,3 +1,4 @@
+export { CreativeDirectionSchema, MAX_DIRECTION_CHARS, type CreativeDirection } from "./creative-direction";
 export {
   THEME_FONTS,
   THEME_FONT_NAMES,

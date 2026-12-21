@@ -1,0 +1,47 @@
+name: appwright
+
+services:
+  api:
+    image: ${DOCKERHUB_USERNAME}/appwright-api:${TAG}
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      PORT: "3001"
+    ports:
+      - "127.0.0.1:3001:3001"
+    volumes:
+      - workspaces:/app/.workspaces
+    restart: unless-stopped
+
+  orchestrator:
+    image: ${DOCKERHUB_USERNAME}/appwright-orchestrator:${TAG}
+    env_file: .env
+    environment:
+      NODE_ENV: production
+    restart: unless-stopped
+
+  agent:
+    image: ${DOCKERHUB_USERNAME}/appwright-agent:${TAG}
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      EXECUTION_MODE: sandboxed
+      SANDBOX_PROVIDER: e2b
+      HEALTH_PORT: "3003"
+    volumes:
+      - workspaces:/app/.workspaces
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2-alpine
+    network_mode: host
+    environment:
+      API_DOMAIN: ${API_DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    restart: unless-stopped
+
+volumes:
+  workspaces:
+  caddy_data:

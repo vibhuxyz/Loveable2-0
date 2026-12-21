@@ -3200,6 +3200,24 @@ needs its own approval before it starts. Phase 7 needed a funded model key; it w
 
 ---
 
+## Decision 100: Models are chosen by mode and step, and a Go plan sits between Free and Pro ✅ ACTIVE _(2026-12-21; user-decided)_
+
+**Context.** One `*_AGENT_MODEL` variable per step applied to every user, so Free users planned on Sonnet and Max users got the same UI model as Free.
+
+**Decision.**
+- Three modes, stored in `Session.model`: `auto` (every plan), `standard` (Go and up), `best` (Pro and Max). A plan can use any mode below its own.
+- Each mode has a lineup with one model per step (`packages/agent-core/src/model-router/lineups.ts`). Hard or high-effort work moves to the mode's `hard` model; Auto plans on DeepSeek V4 Pro, one class above the models it builds with, because the plan shapes the whole app; low effort uses the next cheaper mode.
+- Failover never moves to a stronger category than the model it replaces.
+- The per-step variables are ignored unless `MODEL_PINS=on`.
+- Go costs $5 with a $5 balance (about 3 apps, an estimate and not a cap) and 1 platform site. Pro now includes frontier models.
+- Changing plan moves sessions on the old plan's default mode to the new plan's default mode.
+
+**What we gave up.** The lineups are a judgement from price and model class, not from our own evals. Go's page-view and domain limits copy Free until real numbers are chosen.
+
+**Revisit when.** The site evals have been run per mode; or OpenRouter prices change.
+
+---
+
 ## Open — not yet decided
 
 These block work when they're reached. Each needs an entry above before the relevant slice starts.

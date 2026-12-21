@@ -1,11 +1,14 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Check, Gift, X } from "lucide-react";
+import type { PaidPlanId } from "@repo/contracts";
 import { useAuthStore } from "@/stores/authStore";
 import { SpecialOfferTicket } from "./SpecialOfferTicket";
+import { PricingGoCard } from "./PricingGoCard";
 import { PricingProCard } from "./PricingProCard";
 import { PricingMaxCard } from "./PricingMaxCard";
 import { billingApi } from "../api/billingApi";
+import { GO_CREDITS_USD } from "../go-plan";
 import { setBalance } from "../hooks/useCredits";
 import { useOfferCountdown } from "../hooks/useOfferCountdown";
 
@@ -19,10 +22,11 @@ export function UpgradeModal({
   onOpenAddCredits?: () => void;
 }) {
   const setPlan = useAuthStore((s) => s.setPlan);
+  const currentPlan = useAuthStore((s) => s.user?.plan ?? "FREE");
   const queryClient = useQueryClient();
   const upgradeKey = useRef<string | null>(null);
 
-  const [loadingTier, setLoadingTier] = useState<"pro" | "max" | null>(null);
+  const [loadingTier, setLoadingTier] = useState<PaidPlanId | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isAnnual, setIsAnnual] = useState(true);
@@ -51,13 +55,13 @@ export function UpgradeModal({
 
   if (!isOpen) return null;
 
-  const handleSelectOffer = async (tier: "pro" | "max") => {
+  const handleSelectOffer = async (tier: PaidPlanId) => {
     setLoadingTier(tier);
     setErrorMessage(null);
-    const creditsUsd = tier === "pro" ? proCredits : maxCredits;
+    const creditsUsd = { GO: GO_CREDITS_USD, PRO: proCredits, MAX: maxCredits }[tier];
     try {
       upgradeKey.current ??= crypto.randomUUID();
-      const result = await billingApi.upgradePlan({ plan: tier === "pro" ? "PRO" : "MAX", creditsUsd }, upgradeKey.current);
+      const result = await billingApi.upgradePlan({ plan: tier, creditsUsd }, upgradeKey.current);
       setPlan(result.plan);
       setBalance(queryClient, result.credits);
       upgradeKey.current = null;
@@ -95,7 +99,7 @@ export function UpgradeModal({
           </div>
 
           <h1 className="mt-3 text-2xl font-black tracking-tight text-white sm:text-3xl md:text-4xl">
-            GO PREMIUM WITH APPWRIGHT
+            GO PREMIUM WITH LOVEABLE2.0
           </h1>
           <div className="mt-1 text-2xl font-black tracking-tight text-white sm:text-3xl md:text-4xl">
             WITH PERSONAL{" "}
@@ -146,6 +150,14 @@ export function UpgradeModal({
           </div>
         )}
 
+        {currentPlan === "FREE" && (
+          <PricingGoCard
+            isLoading={loadingTier === "GO"}
+            isDisabled={loadingTier !== null}
+            onSelect={() => handleSelectOffer("GO")}
+          />
+        )}
+
         {/* Pricing Cards Grid (PRO and MAX). lg: not md: — card content (price
             labels, credit markers) needs ~950px+ to avoid wrapping, and
             768-950px is where a two-up layout looked cramped. */}
@@ -157,16 +169,16 @@ export function UpgradeModal({
               isAnnual={isAnnual}
               proCredits={proCredits}
               setProCredits={setProCredits}
-              isLoading={loadingTier === "pro"}
-              onSelect={() => handleSelectOffer("pro")}
+              isLoading={loadingTier === "PRO"}
+              onSelect={() => handleSelectOffer("PRO")}
             />
           </div>
           <PricingMaxCard
             isAnnual={isAnnual}
             maxCredits={maxCredits}
             setMaxCredits={setMaxCredits}
-            isLoading={loadingTier === "max"}
-            onSelect={() => handleSelectOffer("max")}
+            isLoading={loadingTier === "MAX"}
+            onSelect={() => handleSelectOffer("MAX")}
           />
         </div>
 

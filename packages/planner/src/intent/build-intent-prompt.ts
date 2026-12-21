@@ -1,3 +1,5 @@
+import { businessGuidance } from "../business";
+
 const MAX_PROMPT_CHARS = 4000;
 
 const INTENT_INSTRUCTIONS = `You classify a request to build or change software.
@@ -25,5 +27,5 @@ function escapeRequest(text: string): string {
 
 export function buildIntentPrompt(prompt: string): string {
   const request = clip(escapeRequest(prompt), MAX_PROMPT_CHARS);
-  return `${INTENT_INSTRUCTIONS}<user-request>\n${request}\n</user-request>`;
+  return [...businessGuidance(prompt), `${INTENT_INSTRUCTIONS}<user-request>\n${request}\n</user-request>`].join("\n");
 }

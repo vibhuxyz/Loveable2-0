@@ -14,7 +14,7 @@ const POSSESSIVE_NAME =
   /\b(?:my|our)\s+([\p{L}\p{N}][\p{L}\p{N}&'-]*(?:\s+[\p{L}\p{N}&'-]+){0,3}?)\s+(?:business|busines|buisness|company|startup|agency|brand|firm)\b/giu;
 
 const NAMED_FOR_PHRASE =
-  /\b(?:[Ww]ebsite|[Ss]ite|[Ll]anding page|[Pp]age|[Aa]pp)\s+for\s+(\p{Lu}[\p{L}\p{N}&'-]*(?:\s+\p{Lu}[\p{L}\p{N}&'-]*){0,3})/u;
+  /\b(?:[Ww]ebsite|[Ss]ite|[Ll]anding page|[Pp]age|[Aa]pp|[Cc]ard|[Pp]ortfolio)\s+for\s+(\p{Lu}[\p{L}\p{N}&'-]*(?:\s+\p{Lu}[\p{L}\p{N}&'-]*){0,3})/u;
 const PRONOUN_LEADINS: ReadonlySet<string> = new Set(["My", "Our", "The", "A", "An", "Your", "Their"]);
 
 const DESCRIPTIVE_WORDS: ReadonlySet<string> = new Set([
@@ -79,7 +79,13 @@ export function extractBusinessName(prompt: string): string | undefined {
     const name = takeAfterLeadin(prompt, leadin);
     if (name) return name;
   }
-  return possessiveBusinessName(prompt) ?? namedForBusinessName(prompt);
+  const invitation = /\b(?:invitation|invite)(?: card)?(?: website)? for (\p{Lu}[\p{L}-]+(?: (?:and|&) \p{Lu}[\p{L}-]+)?)/u.exec(prompt)?.[1];
+  const cafe = /\b[Cc]af[eé] (\p{Lu}[\p{L}-]+(?: \p{Lu}[\p{L}-]+)?)/u.exec(prompt)?.[1];
+  if (invitation || cafe) return invitation ?? cafe;
+  const personal = /\b(?:I am|I'm|I’m) (\p{Lu}[\p{L}-]+)(?=,|\.)/u.exec(prompt)?.[1];
+  if (personal && /\b(?:trip|personal|profile)\b/i.test(prompt)) return personal;
+  const serviceName = /\b(?:my|our) business\s+([\p{L}\p{N}&'-]+(?: +[\p{L}\p{N}&'-]+){0,3} +home +p(?:lann?|ann?)ers?)\b/iu.exec(prompt)?.[1];
+  return serviceName ? clip(serviceName) : possessiveBusinessName(prompt) ?? namedForBusinessName(prompt);
 }
 
 export function extractBusinessEmail(prompt: string): string | undefined {

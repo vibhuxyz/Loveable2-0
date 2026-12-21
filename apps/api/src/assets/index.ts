@@ -1,4 +1,5 @@
 export { createAssetRequest, serializeAssetRequest, waitUntilAssetRequestResolved } from "@repo/assets";
+export { startAutomaticPhotos } from "./automatic";
 export { applyClaim, claimSlot } from "./claim-slot";
 export type { ClaimSlotResult } from "./claim-slot";
 export { fillRemainingStockSlots, fillStockSlot } from "./fill-stock";

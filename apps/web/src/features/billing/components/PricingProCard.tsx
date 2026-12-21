@@ -1,5 +1,5 @@
 import { Check, ChevronRight, Info, Sparkles, Terminal } from "lucide-react";
-import { FlagshipModelsBox } from "./SeedanceModelsBox";
+import { PlanModelsBox } from "./PlanModelsBox";
 
 export function PricingProCard({
   isAnnual,
@@ -121,7 +121,7 @@ export function PricingProCard({
       </div>
 
       {/* AI Coding Models Box */}
-      <FlagshipModelsBox tier="pro" />
+      <PlanModelsBox />
 
       {/* Features Checklist */}
       <div className="mt-4 space-y-2 text-xs">

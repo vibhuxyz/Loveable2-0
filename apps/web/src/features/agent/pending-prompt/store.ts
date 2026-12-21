@@ -1,18 +1,19 @@
 import { create } from "zustand";
 
 export interface PendingAgentPrompt {
+  projectId: string;
   prompt: string;
 }
 
 interface PendingPromptState {
   pending: PendingAgentPrompt | null;
-  request: (prompt: string) => void;
+  request: (pending: PendingAgentPrompt) => void;
   clear: () => void;
 }
 
 export const usePendingPromptStore = create<PendingPromptState>((set) => ({
   pending: null,
-  request: (prompt) => set({ pending: { prompt } }),
+  request: (pending) => set({ pending }),
   clear: () => set({ pending: null }),
 }));
 

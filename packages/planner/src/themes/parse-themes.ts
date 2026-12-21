@@ -1,4 +1,4 @@
-import { THEME_FONT_NAMES, ThemeDensitySchema, ThemeOptionSchema, ThemeRadiusSchema, type ThemeFontName, type ThemeOption, type ThemePalette } from "@repo/contracts";
+import { CreativeDirectionSchema, THEME_FONT_NAMES, ThemeDensitySchema, ThemeOptionSchema, ThemeRadiusSchema, type ThemeFontName, type ThemeOption, type ThemePalette } from "@repo/contracts";
 import { z } from "zod";
 import { ensureContrast, fitFillToText, isHex, readableOn } from "./color";
 
@@ -12,6 +12,7 @@ const LOOSE_THEME = z.object({
   style: z.string().optional(),
   density: z.string().optional(),
   voice: z.string().optional(),
+  creativeDirection: CreativeDirectionSchema.optional().catch(undefined),
   summary: z.unknown().optional(),
   dos: z.unknown().optional(),
   donts: z.unknown().optional(),
@@ -106,6 +107,7 @@ function toTheme(candidate: unknown, usedIds: Set<string>): ThemeOption | null {
       body: matchFont(loose.data.fonts.body, FALLBACK_BODY),
     },
     radius: radius.data,
+    ...(loose.data.creativeDirection ? { creativeDirection: loose.data.creativeDirection } : {}),
     ...(style ? { style } : {}),
     ...(density.success ? { density: density.data } : {}),
     ...(voice ? { voice } : {}),

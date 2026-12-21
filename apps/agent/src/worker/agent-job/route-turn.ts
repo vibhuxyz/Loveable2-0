@@ -54,7 +54,7 @@ async function resolveBasis(env: TurnEnv): Promise<RouteBasis> {
 }
 
 function shouldPlanInDetail(env: TurnEnv, prepared: PreparedTurn, basis: RouteBasis): Promise<boolean> {
-  const { provider, plan, emit, context } = env;
+  const { provider, plan, emit, context, requestedModel } = env;
   const { effectiveRows } = prepared;
   return shouldRunBlueprintPath(
     {
@@ -66,12 +66,12 @@ function shouldPlanInDetail(env: TurnEnv, prepared: PreparedTurn, basis: RouteBa
     () =>
       classify(
         currentTurnText(effectiveRows),
-        meterJobProvider(provider ?? new OpenAiProvider({ model: plannerModel(plan) }), { emit, sessionId: context.session.id, purpose: "planner" }),
+        meterJobProvider(provider ?? new OpenAiProvider({ model: plannerModel({ plan, sessionModel: requestedModel }) }), { emit, sessionId: context.session.id, purpose: "planner" }),
       ),
   );
 }
 
-function featureCheckHandler(env: TurnEnv, prepared: PreparedTurn) {
+function featureCheckHandler(env: TurnEnv, prepared: PreparedTurn, runModel: string) {
   const { job, session, userId, worktreeDir, persist } = env.context;
   return createFeatureCheckHandler({
     projectId: job.projectId,
@@ -80,7 +80,7 @@ function featureCheckHandler(env: TurnEnv, prepared: PreparedTurn) {
     jobId: job.id,
     worktreeDir,
     runtime: prepared.runtime,
-    provider: env.provider ?? new OpenAiProvider({ model: env.requestedModel }),
+    provider: env.provider ?? new OpenAiProvider({ model: runModel }),
     systemMessages: prepared.messages.slice(0, 1),
     emit: env.emit,
     persist,
@@ -111,7 +111,7 @@ function startBlueprint(env: TurnEnv, prepared: PreparedTurn, basis: RouteBasis,
     approvedBlueprintId: basis.approvedBlueprintId,
     isAutoImageChoice: isAutoImageChoice(basis.turnRows),
     answers: answersFromRows(basis.turnRows),
-    onFeatureCheck: featureCheckHandler(env, prepared),
+    onFeatureCheck: featureCheckHandler(env, prepared, basis.sessionModel),
     ...autoRouteFields(basis.storedAnalysis, effort),
   });
 }

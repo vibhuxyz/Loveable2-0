@@ -13,11 +13,13 @@ export interface ResolveStockInput {
   readonly sessionId: string;
   readonly assetRequestId: string;
   readonly slot: AssetSlot;
+  readonly signal?: AbortSignal;
 }
 
 export type ResolveStockResult = Awaited<ReturnType<typeof finalizeAsset>>;
 
 export async function resolveStock(input: ResolveStockInput): Promise<ResolveStockResult> {
+  input.signal?.throwIfAborted();
   const suggested = await suggestUnsplashPhoto({
     projectId: input.projectId,
     sessionId: input.sessionId,
@@ -27,11 +29,13 @@ export async function resolveStock(input: ResolveStockInput): Promise<ResolveSto
   });
   if (suggested) return suggested;
 
+  const timeout = AbortSignal.timeout(STOCK_TIMEOUT_MS);
   const found = await searchStockImage({
     query: photoSearchQuery(input.slot),
-    signal: AbortSignal.timeout(STOCK_TIMEOUT_MS),
+    signal: input.signal ? AbortSignal.any([input.signal, timeout]) : timeout,
   });
 
+  input.signal?.throwIfAborted();
   const image = found.ok ? found.value : createPlaceholderImage(input.slot.aspectRatio);
 
   return finalizeAsset({

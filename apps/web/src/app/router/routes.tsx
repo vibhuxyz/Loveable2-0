@@ -22,14 +22,14 @@ const dashboardRedirectRoute = createRoute({
 });
 
 interface ProjectSearch {
-  view?: "editor" | "console";
+  view?: "editor" | "console" | "settings";
 }
 
 const projectRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/p/$projectId",
   validateSearch: (search: Record<string, unknown>): ProjectSearch => ({
-    view: search.view === "editor" || search.view === "console" ? search.view : undefined,
+    view: search.view === "editor" || search.view === "console" || search.view === "settings" ? search.view : undefined,
   }),
   component: () => {
     const { projectId } = projectRoute.useParams();

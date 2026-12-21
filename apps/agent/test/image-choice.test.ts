@@ -10,3 +10,8 @@ describe("isAutoImageChoice", () => {
     expect(isAutoImageChoice([{ data: null }, { data: { blueprintId: "b1" } }, { data: { imageChoice: "choose" } }])).toBe(false);
   });
 });
+
+it("uses stock automatically for direct prompts and honors the latest explicit manual choice", () => {
+  expect(isAutoImageChoice([{ data: null }, { data: {} }])).toBe(true);
+  expect(isAutoImageChoice([{ data: { imageChoice: "auto" } }, { data: { imageChoice: "manual" } }])).toBe(false);
+});

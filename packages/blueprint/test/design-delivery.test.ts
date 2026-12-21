@@ -61,6 +61,7 @@ function task(overrides: Partial<TaskDetail>): TaskDetail {
     reads: [],
     acceptance: [],
     assetHints: [],
+    assetSlots: [],
     design: DEFAULT_DESIGN_BLOCK,
     ...overrides,
   } as unknown as TaskDetail;

@@ -1,6 +1,7 @@
+import { SHOWCASES } from "../showcase";
 import type { SiteBrief } from "./types";
 
-export const SITE_BRIEFS: readonly SiteBrief[] = [
+export const DEFAULT_BRIEFS: readonly SiteBrief[] = [
   {
     id: "fashion",
     prompt:
@@ -22,3 +23,5 @@ export const SITE_BRIEFS: readonly SiteBrief[] = [
       "Build a website for Harbor & Rye, a neighbourhood bakery and cafe in Portland, Maine serving sourdough, pastries and lunch. Pages: home, the menu, visit us with opening hours and the address, and contact with phone and email. Tone: warm, welcoming, down to earth.",
   },
 ];
+
+export const SITE_BRIEFS: readonly SiteBrief[] = [...DEFAULT_BRIEFS, ...SHOWCASES];

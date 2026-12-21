@@ -40,24 +40,20 @@ export {
 export { listAvailableModels } from "./providers/list-models";
 export { bestAvailableModel, bestAvailableModelForCategory, bestAvailableModels } from "./providers/best-available-model";
 export {
-  bestModelForPlan,
-  plannerModel,
-  bestModelsForPlan,
+  fallbackModels,
   modelAllowedForPlan,
   resolveModelForPlan,
 } from "./providers/model-for-plan";
 export {
-  HANDOFF_ENV_KEY,
-  TESTING_ENV_KEY,
+  MODEL_LINEUPS,
   lightTaskModel,
+  plannerModel,
   resolveRunModel,
   scaleBudget,
-  selectModel,
   specialistModel,
-  tierFor,
   visionModel,
   type AutoProfile,
-  type SelectModelInput,
+  type ModelStep,
 } from "./model-router";
 export { providerCooldowns } from "./providers/provider-health";
 export { costCredits, priceFor } from "./providers/pricing";

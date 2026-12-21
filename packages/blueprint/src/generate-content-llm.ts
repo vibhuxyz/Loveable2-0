@@ -9,7 +9,9 @@ import {
 } from "@repo/planner";
 import { specificationToBlueprintContent } from "./spec-to-content";
 
-const MAX_OUTPUT_BYTES = 8_000;
+const CONTENT_BYTES = 8_000;
+const CREATIVE_DIRECTION_BYTES = 4_096;
+const MAX_OUTPUT_BYTES = CONTENT_BYTES + CREATIVE_DIRECTION_BYTES;
 
 export class BlueprintContentError extends Error {
   readonly reason: "invalid_json" | "invalid_shape" | "no_pages";

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { Plus, Search } from "lucide-react";
+import { canUpgradePlan } from "@repo/contracts";
 import { useAuthStore } from "@/stores/authStore";
 import { CreditsBadge } from "@/features/billing/components/CreditsBadge";
 import { useBalance } from "@/features/billing/hooks/useCredits";
@@ -29,6 +30,7 @@ function Wordmark() {
 }
 
 export function AppHeader({
+  homeTabs,
   project,
   session,
   actions,
@@ -38,6 +40,7 @@ export function AppHeader({
   onAddCredits,
   onUpgrade,
 }: {
+  homeTabs?: ReactNode;
   project?: ReactNode;
   session?: Session;
   actions?: ReactNode;
@@ -49,7 +52,7 @@ export function AppHeader({
 }) {
   const user = useAuthStore((s) => s.user);
   const credits = useBalance();
-  const isUpgraded = user != null && user.plan !== "FREE";
+  const canUpgrade = user == null || canUpgradePlan(user.plan);
 
   const {
     isAddCreditsOpen,
@@ -82,7 +85,7 @@ export function AppHeader({
     <>
       <header className="relative flex h-16 shrink-0 items-center justify-between border-b border-border-soft bg-background px-4">
         {/* Left: Wordmark & optional project context */}
-        <div className="flex items-center gap-3">
+        {homeTabs ?? <div className="flex items-center gap-3">
           <Wordmark />
           {!project && (
             <>
@@ -95,11 +98,10 @@ export function AppHeader({
             </>
           )}
           {project}
-        </div>
+        </div>}
 
-        {/* Center: Search box dead-center in the middle */}
-        {!project && (
-          <div className="absolute left-1/2 hidden w-full max-w-sm -translate-x-1/2 items-center justify-between rounded-xl border border-border/80 bg-surface/90 px-3.5 py-2 text-xs text-muted shadow-xs transition-colors focus-within:border-border sm:flex md:max-w-md">
+        {!homeTabs && !project && (
+          <div className="mx-4 hidden min-w-0 max-w-md flex-1 items-center justify-between rounded-xl border border-border/80 bg-surface/90 px-3.5 py-2 text-xs text-muted shadow-xs transition-colors focus-within:border-border lg:flex">
             <div className="flex flex-1 items-center gap-2.5">
               <Search className="size-4 shrink-0 text-muted" />
               <input
@@ -122,10 +124,10 @@ export function AppHeader({
           {session && <SessionStats session={session} />}
 
           {/* Credits balance badge with quick +Add */}
-          <CreditsBadge credits={credits} onClick={handleOpenAddCredits} />
+          <CreditsBadge credits={credits} onClick={handleOpenAddCredits}
+            className={homeTabs ? "border-transparent bg-transparent px-1 hover:bg-white/30 [&>span]:text-slate-900 [&>span:not(:first-of-type)]:hidden [&>svg]:text-slate-900" : undefined} />
 
-          {/* Upgrade button shown only when not upgraded */}
-          {!isUpgraded && <UpgradeButton onClick={handleOpenUpgrade} />}
+          {!homeTabs && canUpgrade && <UpgradeButton onClick={handleOpenUpgrade} />}
 
           {/* New Project CTA for dashboard */}
           {onNewProject && (
