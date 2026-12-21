@@ -24,7 +24,7 @@ afterAll(() => {
 describe("oauth routes", () => {
   it("lists configured providers", async () => {
     const response = await fetch(`${baseUrl}/auth/oauth/providers`);
-    const body = await response.json();
+    const body = (await response.json()) as { providers: unknown };
     expect(response.status).toBe(200);
     expect(Array.isArray(body.providers)).toBe(true);
   });
