@@ -63,7 +63,7 @@ if wait_until_healthy "$new_tag"; then
   exit 0
 fi
 
-compose "$new_tag" logs --tail 80 api agent orchestrator >&2
+compose "$new_tag" logs --tail 80 api agent >&2
 
 if [ -z "$previous_tag" ]; then
   echo "Deploy of $new_tag failed and there is no previous tag to roll back to" >&2

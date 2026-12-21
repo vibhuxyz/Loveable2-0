@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { requireAuth } from "@repo/auth";
-import { AddCreditsRequest, UpgradePlanRequest } from "@repo/contracts";
+import { AddCreditsRequest, INR_REFERENCE, PLAN_CATALOG, PLAN_IDS, UpgradePlanRequest } from "@repo/contracts";
 import { creditsAsNumber, grantCredits, prisma, spendableCredits } from "@repo/db";
 import { Router } from "express";
 import { upgradePlan } from "../billing";
@@ -20,6 +20,13 @@ function idempotencyKeyOf(header: string | string[] | undefined): string {
   const trimmed = value?.trim() ?? "";
   return trimmed.length > 0 && trimmed.length <= MAX_IDEMPOTENCY_KEY_LENGTH ? trimmed : randomUUID();
 }
+
+const items = PLAN_IDS.map((id) => ({ id, ...PLAN_CATALOG[id] }));
+
+creditsRouter.get("/v1/plans", (_req, res) => {
+  res.set("Cache-Control", "public, max-age=3600");
+  res.json({ items, inrReference: INR_REFERENCE });
+});
 
 creditsRouter.get("/user/credits", requireAuth, async (req, res) => {
   const user = await prisma.user.findUnique({

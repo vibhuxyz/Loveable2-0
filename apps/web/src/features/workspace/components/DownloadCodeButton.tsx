@@ -37,7 +37,7 @@ export function DownloadCodeButton({
     }
   };
 
-  const label = isFree ? "Upgrade to Pro to download codebase" : "Download project codebase (.zip)";
+  const label = isFree ? "Upgrade to Standard to download codebase" : "Download project codebase (.zip)";
 
   return (
     <button

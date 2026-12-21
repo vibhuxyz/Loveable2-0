@@ -3,6 +3,7 @@ import {
   UpdateSessionRequest,
   canUseModel,
   parseEffortLevel,
+  PLAN_CATALOG,
   requiredPlanFor,
   type SessionResponse,
 } from "@repo/contracts";
@@ -133,7 +134,7 @@ sessionRouter.put("/session/:id", async (req, res) => {
       return res.status(403).json({
         error: {
           code: "MODEL_NOT_IN_PLAN",
-          message: `${body.model} needs the ${requiredPlanFor(body.model)} plan`,
+          message: `${body.model} needs the ${PLAN_CATALOG[requiredPlanFor(body.model)].name} plan`,
           details: { plan, requiredPlan: requiredPlanFor(body.model) },
           requestId: String(res.getHeader("x-request-id") ?? ""),
         },

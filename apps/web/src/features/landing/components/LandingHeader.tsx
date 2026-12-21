@@ -8,7 +8,7 @@ interface LandingHeaderProps {
 
 export function LandingHeader({ onLoginClick, onSignupClick }: LandingHeaderProps) {
   return (
-    <header className="relative z-20 flex h-16 items-center justify-between bg-white px-4 text-sm font-medium text-zinc-950 sm:h-18 sm:px-[3vw]">
+    <header className="relative z-20 flex h-16 items-center justify-between bg-stone-200 px-4 text-sm font-medium text-zinc-950 sm:h-18 sm:px-[3vw]">
       <a href="#top" className="flex items-center gap-2">
         <BrandMark className="size-7" />
         <BrandName className="text-xl" />

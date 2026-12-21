@@ -1,0 +1,19 @@
+@media (prefers-reduced-motion: no-preference) {
+  #work-title[data-reveal] > span > span {
+    animation: gallery-rise 850ms cubic-bezier(.2, .8, .2, 1) backwards;
+  }
+  #work-title[data-reveal] > span:first-child > span:last-child {
+    animation-delay: 90ms;
+  }
+  #work-title[data-reveal] > span:last-child > span:first-child {
+    animation-delay: 180ms;
+  }
+  #work-title[data-reveal] > span:last-child > span:last-child {
+    animation-delay: 340ms;
+  }
+}
+
+@keyframes gallery-rise {
+  from { opacity: 0; transform: translateY(115%) rotate(5deg); }
+  to { opacity: 1; transform: translateY(0) rotate(0); }
+}

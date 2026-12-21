@@ -4,7 +4,7 @@
 #
 # Build context is the REPO ROOT, not this directory.
 #   docker build -f infrastructure/docker/workers/Dockerfile .
-FROM oven/bun:1.3.13-alpine
+FROM oven/bun:1.4.2-alpine
 
 WORKDIR /app
 

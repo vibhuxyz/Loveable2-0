@@ -22,7 +22,7 @@ export function AddCreditsModal({
 }) {
   const addCredits = useAddCredits();
   const creditsQuery = useCredits();
-  const openSpecialOffer = useBillingModalStore((s) => s.openSpecialOffer);
+  const openUpgrade = useBillingModalStore((s) => s.openUpgrade);
   const balance = creditsQuery.data?.credits ?? currentCredits;
 
   const [loadingId, setLoadingId] = useState<string | null>(null);
@@ -55,7 +55,7 @@ export function AddCreditsModal({
         setTimeout(() => {
           setSuccessMessage(null);
           handleClose();
-          openSpecialOffer();
+          openUpgrade();
         }, SUCCESS_CLOSE_DELAY_MS);
       },
       onSettled: () => setLoadingId(null),
@@ -165,7 +165,7 @@ export function AddCreditsModal({
               <Crown className="size-3.5 text-lime" />
               <span>Ready for unlimited generations?</span>
               <span className="flex items-center gap-1 font-semibold text-lime hover:underline">
-                <Sparkles className="size-3" /> Go for Premium (Loveable2.0 Pro) →
+                <Sparkles className="size-3" /> Compare plans →
               </span>
             </button>
           </div>

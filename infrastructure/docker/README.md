@@ -15,9 +15,9 @@ to one service couldn't see them.
 
 | File                 | Base                     | Runs                                                                                                         |
 | -------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------ |
-| `api/Dockerfile`     | `oven/bun:1.3.13-alpine` | `bun --filter api start`                                                                                     |
-| `web/Dockerfile`     | `oven/bun:1.3.13-alpine` | Vite dev server                                                                                              |
-| `workers/Dockerfile` | `oven/bun:1.3.13-alpine` | one image, `command:` picks ingestion/indexing/evaluation/maintenance — `docker compose --profile events up` |
+| `api/Dockerfile`     | `oven/bun:1.4.2-alpine` | `bun --filter api start`                                                                                     |
+| `web/Dockerfile`     | `oven/bun:1.4.2-alpine` | Vite dev server                                                                                              |
+| `workers/Dockerfile` | `oven/bun:1.4.2-alpine` | one image, `command:` picks ingestion/indexing/evaluation/maintenance — `docker compose --profile events up` |
 | `orchestrator/`      | —                        | empty on purpose, see its `README.md`                                                                        |
 
 ---

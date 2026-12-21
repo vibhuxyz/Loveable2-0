@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { BRAND_NAME } from "@/shared/components/brand";
+import { GalleryTitle } from "./GalleryTitle";
 import { MIN_LOOP_SECONDS, PROJECT_COLUMNS, SPEED_BAND_SECONDS } from "./constants";
 
 const COPIES = 8;
@@ -38,15 +38,9 @@ export function ProjectWall() {
   const [columns] = useState(createMotion);
   return (
     <div className="relative bg-background-deep">
+      <GalleryTitle />
       <div className="grid h-dvh snap-x snap-mandatory grid-cols-[repeat(3,72vw)] items-start gap-5 overflow-x-auto overflow-y-hidden mask-[linear-gradient(transparent,black_12%,black_88%,transparent)] px-5 motion-reduce:h-auto motion-reduce:grid-cols-1 motion-reduce:mask-none sm:gap-10 sm:px-10 md:grid-cols-3 md:motion-reduce:grid-cols-3 lg:gap-12 lg:px-12">
         {columns.map((column) => <ProjectColumn key={column.projects[0].image} {...column} />)}
-      </div>
-      <div className="pointer-events-none absolute inset-x-0 top-4 flex justify-center motion-reduce:static motion-reduce:pb-4 sm:top-8">
-        <div className="rounded-full border border-border bg-surface/95 px-4 py-2 shadow-xl backdrop-blur">
-          <h2 id="work-title" className="font-mono text-xs font-semibold tracking-widest text-brand-from uppercase">
-            Built with {BRAND_NAME}
-          </h2>
-        </div>
       </div>
     </div>
   );

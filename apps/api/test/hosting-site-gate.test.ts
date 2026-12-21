@@ -24,6 +24,6 @@ describe("hosted site gate", () => {
     if (decision.ok) return;
     expect(decision.code).toBe("SITE_LIMIT_REACHED");
     expect(decision.details).toEqual({ plan: "FREE", platformSites: full });
-    expect(decision.message).toContain("FREE");
+    expect(decision.message).toContain("Free");
   });
 });

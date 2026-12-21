@@ -19,7 +19,7 @@ export function PromptComposer({ onSubmit }: { onSubmit: () => void }) {
       <PromptBox isModeFixed box={box} onSubmit={submit} toolsLabel="Show prompt ideas"
         onTools={() => setOpen(!isOpen)} error={error} />
       {isOpen && (
-        <div className="absolute top-full left-2 z-10 mt-2 grid rounded-2xl border border-zinc-200 bg-white p-2 text-sm shadow-lg">
+        <div className="absolute top-full left-2 z-10 mt-2 grid rounded-2xl border border-zinc-200 bg-stone-100 p-2 text-sm shadow-lg">
           {QUICK_PROMPTS.map((idea) => (
             <button key={idea.label} type="button" className="rounded-lg px-4 py-2 text-left hover:bg-sky-50"
               onClick={() => { box.choose(idea.prompt); setOpen(false); }}>

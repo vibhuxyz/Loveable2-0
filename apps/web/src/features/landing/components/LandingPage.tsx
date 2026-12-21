@@ -16,7 +16,7 @@ interface LandingPageProps {
 
 export function LandingPage({ onLoginClick, onGetStartedClick }: LandingPageProps) {
   return (
-    <div className="fixed inset-0 overflow-x-clip overflow-y-auto bg-white font-geist text-zinc-950 antialiased">
+    <div className="fixed inset-0 overflow-x-clip overflow-y-auto bg-stone-200 font-geist text-zinc-950 antialiased">
       <LandingIntro />
       <LandingHeader onLoginClick={onLoginClick} onSignupClick={onGetStartedClick} />
       <ShowcaseStrip onSubmit={onGetStartedClick} />
@@ -25,7 +25,7 @@ export function LandingPage({ onLoginClick, onGetStartedClick }: LandingPageProp
         <WorkspacePreviewSection />
         <ModelsSection />
         <PlatformSection />
-        <PricingSection onFreeClick={onGetStartedClick} onProClick={onGetStartedClick} />
+        <PricingSection onStart={onGetStartedClick} />
         <FinalCtaSection onCtaClick={onGetStartedClick} />
         <LandingFooter />
       </div>

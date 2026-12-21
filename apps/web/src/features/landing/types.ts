@@ -12,16 +12,8 @@ export interface QuickPrompt {
 export interface ModelCard {
   name: string;
   copy: string;
-  task: string;
+  task: "Build" | "Agent" | "Fast" | "Database" | "Design" | "Testing";
   pill: string;
   pillTone: "premium" | "accent" | "neutral";
-  glyph: string;
   tint: string;
-}
-
-export interface PlatformFeature {
-  tag: string;
-  name: string;
-  copy: string;
-  meta: string;
 }

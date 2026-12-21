@@ -8,7 +8,6 @@ import { useBalance } from "@/features/billing/hooks/useCredits";
 import { UpgradeButton } from "@/features/billing/components/UpgradeButton";
 import { AddCreditsModal } from "@/features/billing/components/AddCreditsModal";
 import { UpgradeModal } from "@/features/billing/components/UpgradeModal";
-import { SpecialOfferModal } from "@/features/billing/components/SpecialOfferModal";
 import { SessionStats } from "@/features/workspace/components/SessionStats";
 import { useBillingModalStore } from "@/features/billing/store/billingModalStore";
 import type { Session } from "@/features/agent/schemas/agentSchemas";
@@ -57,12 +56,10 @@ export function AppHeader({
   const {
     isAddCreditsOpen,
     isUpgradeOpen,
-    isSpecialOfferOpen,
     openAddCredits,
     closeAddCredits,
     openUpgrade,
     closeUpgrade,
-    closeSpecialOffer,
   } = useBillingModalStore();
 
   const handleOpenAddCredits = () => {
@@ -160,11 +157,6 @@ export function AppHeader({
         onOpenAddCredits={openAddCredits}
       />
 
-      <SpecialOfferModal
-        isOpen={isSpecialOfferOpen}
-        onClose={closeSpecialOffer}
-        onClaim={closeSpecialOffer}
-      />
     </>
   );
 }

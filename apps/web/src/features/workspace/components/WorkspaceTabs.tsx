@@ -56,7 +56,7 @@ export function WorkspaceTabs() {
             <span>{LABEL[tab]}</span>
             {tab === "code" && isFree && (
               <span className="ml-1.5 rounded-sm bg-[#E3FC18]/15 px-1 py-0.5 text-[10px] font-bold text-[#E3FC18]">
-                PRO
+                Standard
               </span>
             )}
           </button>

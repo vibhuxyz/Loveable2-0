@@ -1,5 +1,5 @@
 import { Info, Lock } from "lucide-react";
-import { requiredPlanFor } from "@repo/contracts";
+import { PLAN_CATALOG, requiredPlanFor } from "@repo/contracts";
 import type { AvailableModel } from "@/features/agent/schemas/agentSchemas";
 import { cn } from "@/shared/lib/cn";
 
@@ -33,7 +33,7 @@ export function ModelOptionRow({
         {isLocked && (
           <span className="inline-flex items-center gap-1 rounded bg-surface-3 px-1.5 py-0.5 text-[10px] font-semibold text-muted">
             <Lock className="size-2.5" />
-            {requiredPlanFor(item.id)}
+            {PLAN_CATALOG[requiredPlanFor(item.id)].name}
           </span>
         )}
         {item.badge && (

@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react";
+import { PLAN_CATALOG } from "@repo/contracts";
 import { LogOut, Crown, Coins, ChevronDown } from "lucide-react";
 import { useAuthStore } from "@/stores/authStore";
 import { useBalance } from "@/features/billing/hooks/useCredits";
@@ -25,8 +26,6 @@ export function ProfileMenu({ onAddCredits }: { onAddCredits?: () => void }) {
   const initial = username.charAt(0).toLowerCase();
   const plan = user?.plan ?? "FREE";
   const isPaid = plan !== "FREE";
-  // MAX gets the same pink-for-premium treatment as its pricing card;
-  // PRO keeps the lime "current plan" styling used everywhere else.
   const planBadgeClass =
     plan === "MAX"
       ? "border-pink/30 bg-pink/10 text-pink-light"
@@ -50,7 +49,7 @@ export function ProfileMenu({ onAddCredits }: { onAddCredits?: () => void }) {
             className={`inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-[10px] font-bold tracking-wider uppercase ${planBadgeClass}`}
           >
             <Crown className="size-2.5 fill-current" />
-            <span>{plan}</span>
+            <span>{PLAN_CATALOG[plan].name}</span>
           </span>
         )}
         <ChevronDown className="size-3.5 shrink-0 text-muted" />
@@ -68,7 +67,7 @@ export function ProfileMenu({ onAddCredits }: { onAddCredits?: () => void }) {
                   className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold tracking-wider uppercase ${planBadgeClass}`}
                 >
                   <Crown className="size-2.5 fill-current" />
-                  {plan} USER
+                  {PLAN_CATALOG[plan].name} USER
                 </span>
               ) : (
                 <span className="inline-flex items-center rounded border border-border-soft bg-surface-2 px-1.5 py-0.5 text-[10px] font-medium text-muted">

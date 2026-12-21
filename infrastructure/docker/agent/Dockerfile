@@ -1,6 +1,6 @@
 # Build context is the REPO ROOT, not this directory.
 #   docker build -f infrastructure/docker/agent/Dockerfile .
-FROM oven/bun:1.3.13-alpine
+FROM oven/bun:1.4.2-alpine
 
 RUN apk add --no-cache git
 
@@ -47,6 +47,7 @@ COPY scripts/package.json                            scripts/
 RUN bun install --frozen-lockfile --ignore-scripts
 
 COPY apps/agent apps/agent
+COPY apps/orchestrator apps/orchestrator
 COPY packages packages
 
 RUN DATABASE_URL=postgresql://localhost:5432/generate bun run --filter @repo/db db:generate

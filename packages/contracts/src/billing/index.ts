@@ -23,3 +23,4 @@ export {
   type PaidPlanId,
   type PlanId,
 } from "./plans";
+export { INR_REFERENCE, PLAN_CATALOG } from "./catalog";

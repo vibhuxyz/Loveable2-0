@@ -43,7 +43,7 @@ export function CodeSubscriptionPaywall({ onUpgrade }: { onUpgrade: () => void }
           className="flex cursor-pointer items-center gap-2 rounded-xl bg-[#E3FC18] px-6 py-2.5 text-xs font-bold text-black shadow-md transition-all hover:brightness-105 active:scale-95"
         >
           <Sparkles className="size-4 fill-current" />
-          <span>Upgrade to Pro — See & Download Code</span>
+          <span>Upgrade to Standard — See & Download Code</span>
         </button>
       </div>
     </div>

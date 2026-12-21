@@ -13,13 +13,6 @@ services:
       - workspaces:/app/.workspaces
     restart: unless-stopped
 
-  orchestrator:
-    image: ${DOCKERHUB_USERNAME}/appwright-orchestrator:${TAG}
-    env_file: .env
-    environment:
-      NODE_ENV: production
-    restart: unless-stopped
-
   agent:
     image: ${DOCKERHUB_USERNAME}/appwright-agent:${TAG}
     env_file: .env

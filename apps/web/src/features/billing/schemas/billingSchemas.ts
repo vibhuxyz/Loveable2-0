@@ -74,7 +74,7 @@ export const CREDIT_PACKAGES: CreditPackage[] = [
   },
   {
     id: "pro",
-    title: "$50 Pro Scale Pack",
+    title: "$50 Scale Pack",
     priceDollars: 50,
     credits: usdToCredits(50),
     dollarValue: "$50.00",

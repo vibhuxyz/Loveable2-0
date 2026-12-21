@@ -49,3 +49,15 @@ export function formatMs(ms: number | null | undefined): string {
   if (ms == null) return "—";
   return `${Math.round(ms)}`;
 }
+
+const planCurrency = {
+  USD: new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }),
+  INR: new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }),
+};
+
+export function formatPlanAmount(amount: string, currency: keyof typeof planCurrency) {
+  return planCurrency[currency].format(BigInt(amount));
+}
+
+export const planCount = new Intl.NumberFormat("en-US");
+export const rateDate = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: "UTC" });

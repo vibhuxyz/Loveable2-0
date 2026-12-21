@@ -1,4 +1,4 @@
-import { hostingLimitsFor, type PlanId } from "@repo/contracts";
+import { PLAN_CATALOG, hostingLimitsFor, type PlanId } from "@repo/contracts";
 import type { SiteGateDecision, SiteGateInput } from "./types";
 
 function siteWord(count: number): string {
@@ -18,6 +18,6 @@ export function decideSiteGate(input: SiteGateInput): SiteGateDecision {
 }
 
 function siteLimitMessage(plan: PlanId, platformSites: number): string {
-  if (platformSites === 0) return `The ${plan} plan does not include hosted sites. Upgrade to deploy.`;
-  return `The ${plan} plan includes ${platformSites} hosted ${siteWord(platformSites)}, and all are in use. Upgrade to host more.`;
+  if (platformSites === 0) return `The ${PLAN_CATALOG[plan].name} plan does not include hosted sites. Upgrade to deploy.`;
+  return `The ${PLAN_CATALOG[plan].name} plan includes ${platformSites} hosted ${siteWord(platformSites)}, and all are in use. Upgrade to host more.`;
 }

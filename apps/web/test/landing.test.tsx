@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { renderToStaticMarkup } from "react-dom/server";
+import { PlanComparison } from "@/shared/plan-comparison";
 import { LandingPage } from "@/features/landing/components/LandingPage";
 import { Capabilities } from "@/features/landing/capabilities";
 import { WorkspacePreviewSection } from "@/features/landing/components/WorkspacePreviewSection";
@@ -67,6 +68,7 @@ test("the project wall shows six examples and links only to public projects", ()
   const html = renderLanding(1, <WorkspacePreviewSection />);
   expect(html).toContain('id="workspace"');
   expect(html).not.toContain("Pause project gallery");
+  expect(html).toContain('id="work-title" aria-label="Built with Loveable2.0"');
   expect(html.match(/ hover:\[animation-play-state:paused\]/g)).toHaveLength(3);
   expect(html).not.toContain("group-hover:[animation-play-state:paused]");
   expect(new Set(html.match(/animation-duration:[\d.]+s/g)).size).toBe(3);
@@ -85,4 +87,49 @@ test("the public page opens with a skippable intro and no template catalog", () 
   expect(html).toContain("data-intro-bar");
   expect(html).not.toContain("#templates");
   expect(html).not.toContain('id="templates"');
+});
+
+test("models show the provider grid and platform keeps its project preview", () => {
+  const html = renderLanding(0, <LandingPage onLoginClick={() => undefined} onGetStartedClick={() => undefined} />);
+  const models = html.match(/<section id="how"[^>]*>.*?<\/section>/s)?.[0] ?? "";
+  const platform = html.match(/<section id="platform"[^>]*>.*?<\/section>/s)?.[0] ?? "";
+  expect(models).toContain("Every frontier model,");
+  expect(models).toContain("Parallel agents on Standard and above");
+  expect(models).toContain("md:grid-cols-3");
+  expect(models).toContain("xl:grid-cols-2");
+  expect(models).toContain("App built on");
+  expect(models).toContain("stroke-emerald-400");
+  expect(models).toContain("fill-orange-400");
+  expect(models).toContain("linearGradient");
+  expect(models).toContain('href="#pricing"');
+  expect(platform).toContain("Agent chat beside a live home energy dashboard");
+  expect(platform).toContain('href="#top"');
+  for (const section of [models, platform]) {
+    expect(section.match(/<li\b/g)).toHaveLength(6);
+  }
+  expect(models.match(/<svg\b/g)?.length).toBeGreaterThanOrEqual(6);
+  expect(platform).not.toContain("<svg");
+  expect(platform.match(/<img /g)).toHaveLength(4);
+  expect(platform).toContain("lg:grid-cols-4");
+  expect(platform).toContain("lg:row-span-2");
+});
+
+test("pricing shares public labels and estimates across signup and upgrade", () => {
+  const landing = renderToStaticMarkup(<PlanComparison kind="landing" onStart={() => undefined} />);
+  const upgrade = renderToStaticMarkup(
+    <PlanComparison kind="upgrade" currentPlan="GO" isPending={false} onSelect={() => undefined} />,
+  );
+  for (const markup of [landing, upgrade]) {
+    for (const text of ["Free", "Go", "Standard", "Max", "$29", "₹2,678", "$79", "₹7,294"]) {
+      expect(markup).toContain(text);
+    }
+    expect(markup).not.toContain("PRO");
+    expect(markup.match(/role="switch"/g)).toHaveLength(2);
+    expect(markup).toContain("Annual pricing for Standard");
+    expect(markup).toContain("Annual pricing for Max");
+  }
+  expect(upgrade).toContain("Current plan");
+  expect(upgrade).toContain("Standard building balance");
+  expect(upgrade).toContain("$450");
+  expect(landing).not.toContain("<select");
 });

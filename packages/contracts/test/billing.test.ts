@@ -2,6 +2,7 @@ import { describe, expect, it } from "bun:test";
 import {
   AGENT_LOOP_LIMITS,
   AVAILABLE_MODELS,
+  PLAN_CATALOG,
   PLAN_IDS,
   UpgradePlanRequest,
   canUpgradePlan,
@@ -107,5 +108,27 @@ describe("isBalanceTooLow", () => {
     expect(isBalanceTooLow(0)).toBe(true);
     expect(isBalanceTooLow(usdToCredits(0.04))).toBe(true);
     expect(isBalanceTooLow(usdToCredits(0.05))).toBe(false);
+  });
+});
+
+describe("public plans", () => {
+  it("keeps PRO on the wire and displays Standard", () => {
+    expect(PLAN_IDS.map((id) => PLAN_CATALOG[id].name)).toEqual(["Free", "Go", "Standard", "Max"]);
+    expect(PLAN_CATALOG.PRO.name).toBe("Standard");
+    expect(UpgradePlanRequest.safeParse({ plan: "PRO", creditsUsd: 50 }).success).toBe(true);
+    expect(UpgradePlanRequest.safeParse({ plan: "Standard", creditsUsd: 50 }).success).toBe(false);
+  });
+
+  it("pairs USD with rounded INR for monthly and annual comparisons", () => {
+    expect(PLAN_IDS.map((id) => PLAN_CATALOG[id].monthly)).toEqual([
+      { usd: "0", estimatedInr: "0" },
+      { usd: "5", estimatedInr: "462" },
+      { usd: "29", estimatedInr: "2678" },
+      { usd: "79", estimatedInr: "7294" },
+    ]);
+    expect(PLAN_CATALOG.FREE.annualPerMonth).toBeNull();
+    expect(PLAN_CATALOG.GO.annualPerMonth).toBeNull();
+    expect(PLAN_CATALOG.PRO.annualPerMonth).toEqual({ usd: "20", estimatedInr: "1847" });
+    expect(PLAN_CATALOG.MAX.annualPerMonth).toEqual({ usd: "45", estimatedInr: "4155" });
   });
 });
