@@ -21,7 +21,7 @@ export function LandingPage({ onLoginClick, onGetStartedClick }: LandingPageProp
       <ShowcaseStrip onSubmit={onGetStartedClick} />
       <Capabilities />
       <div className="bg-background text-foreground [&_a]:text-foreground [&_a:hover]:text-lime">
-        <WorkspacePreviewSection onSeeLive={onGetStartedClick} />
+        <WorkspacePreviewSection />
         <ModelsSection />
         <TemplatesSection onUseTemplate={onGetStartedClick} />
         <PlatformSection />

@@ -2,9 +2,10 @@ import { expect, test } from "bun:test";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { renderToStaticMarkup } from "react-dom/server";
 import { Capabilities } from "@/features/landing/capabilities";
+import { WorkspacePreviewSection } from "@/features/landing/components/WorkspacePreviewSection";
 import { ShowcaseStrip } from "@/features/landing/components/ShowcaseStrip";
 
-function renderHero(count: number) {
+function renderLanding(count: number, content = <ShowcaseStrip onSubmit={() => undefined} />) {
   const client = new QueryClient();
   const apps = Array.from({ length: count }, (_, index) => ({
     id: String(index), name: `Site ${index}`, publicUrl: `https://site-${index}.example.test`,
@@ -13,13 +14,13 @@ function renderHero(count: number) {
   client.setQueryData(["projects"], [{ id: "private", name: "Private project" }]);
   return renderToStaticMarkup(
     <QueryClientProvider client={client}>
-      <ShowcaseStrip onSubmit={() => undefined} />
+      {content}
     </QueryClientProvider>,
   );
 }
 
 test("the landing page opens with a prompt box and eight examples when the public gallery is empty", () => {
-  const html = renderHero(0);
+  const html = renderLanding(0);
   expect(html).toContain("Web app");
   expect(html).not.toContain("Mobile web");
   expect(html).not.toContain("Video site");
@@ -31,7 +32,7 @@ test("the landing page opens with a prompt box and eight examples when the publi
 });
 
 test("published websites fill preview slots with isolated links and demos fill remaining slots", () => {
-  const html = renderHero(3);
+  const html = renderLanding(3);
   expect(html.match(/data-spoke=/g)).toHaveLength(8);
   expect(html.match(/sandbox="allow-scripts"/g)).toHaveLength(3);
   expect(html.match(/referrerPolicy="no-referrer"/gi)).toHaveLength(3);
@@ -40,7 +41,7 @@ test("published websites fill preview slots with isolated links and demos fill r
 });
 
 test("every site in a full public gallery gets a slot", () => {
-  const html = renderHero(12);
+  const html = renderLanding(12);
   expect(html.match(/data-spoke=/g)).toHaveLength(12);
   expect(html.match(/<iframe/g)).toHaveLength(12);
   expect(html).not.toContain("/showcase/");
@@ -59,4 +60,16 @@ test("the capability list starts on its integration preview", () => {
   for (const delay of [-16, -12, -8, -4, 0]) {
     expect(html).toContain(`animation-delay:${delay}s`);
   }
+});
+
+test("the project wall shows six examples and links only to public projects", () => {
+  const html = renderLanding(1, <WorkspacePreviewSection />);
+  expect(html).toContain('id="workspace"');
+  expect(html).toContain("Pause project gallery");
+  expect(html).toContain("animate-marquee-up");
+  expect(html).toContain("animate-marquee-down");
+  expect(new Set(html.match(/\/showcase\/[\w-]+\.webp/g)).size).toBe(6);
+  expect(html).toContain('href="https://site-0.example.test"');
+  expect(html).not.toContain("Private project");
+  expect(html).not.toContain("See live");
 });

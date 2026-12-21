@@ -24,7 +24,7 @@ export function FinalCtaSection({ onCtaClick }: { onCtaClick: () => void }) {
           </p>
           <div className="mt-7.5 flex flex-wrap justify-center gap-3">
             <GlowButton onClick={onCtaClick}>Start building free</GlowButton>
-            <AuroraButton href="#workspace">Watch a build</AuroraButton>
+            <AuroraButton href="#workspace">View projects</AuroraButton>
           </div>
         </div>
       </div>
