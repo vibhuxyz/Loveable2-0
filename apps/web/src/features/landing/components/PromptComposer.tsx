@@ -16,7 +16,7 @@ export function PromptComposer({ onSubmit }: { onSubmit: () => void }) {
   }
   return (
     <div data-landing-prompt onKeyDown={(event) => { if (event.key === "Escape") setOpen(false); }}>
-      <PromptBox box={box} onSubmit={submit} toolsLabel="Show prompt ideas"
+      <PromptBox isModeFixed box={box} onSubmit={submit} toolsLabel="Show prompt ideas"
         onTools={() => setOpen(!isOpen)} error={error} />
       {isOpen && (
         <div className="absolute top-full left-2 z-10 mt-2 grid rounded-2xl border border-zinc-200 bg-white p-2 text-sm shadow-lg">

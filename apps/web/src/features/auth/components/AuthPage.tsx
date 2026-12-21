@@ -20,7 +20,7 @@ export function AuthPage({ initialMode, oauthStatus, onClose }: AuthPageProps) {
       role="dialog"
       aria-modal="true"
       aria-labelledby="auth-title"
-      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-background-deep bg-grid-soft p-3 sm:p-6"
+      className="fixed inset-0 isolate z-50 flex items-center justify-center overflow-y-auto bg-background-deep p-3 before:absolute before:inset-0 before:-z-10 before:bg-grid-soft before:opacity-35 sm:p-6"
     >
       <button
         type="button"
@@ -30,11 +30,13 @@ export function AuthPage({ initialMode, oauthStatus, onClose }: AuthPageProps) {
       >
         <X className="size-4" aria-hidden />
       </button>
-      <div className="grid h-[min(760px,calc(100dvh-24px))] w-full max-w-295 overflow-hidden rounded-[28px] border border-border bg-surface shadow-2xl shadow-black/50 lg:grid-cols-2">
+      <div className="grid h-[min(760px,calc(100dvh-24px))] w-full max-w-lg grid-rows-1 overflow-hidden rounded-[28px] border border-border bg-surface shadow-2xl shadow-black/50 lg:max-w-295 lg:grid-cols-2">
         <AuthShowcase />
-        <div className="relative flex items-center justify-center overflow-y-auto bg-background bg-grid-soft px-6 py-10">
-          <BrandMark className="absolute top-6 left-6 size-8" />
-          <AuthPanel initialMode={initialMode} oauthStatus={oauthStatus} />
+        <div className="flex flex-col items-center overflow-y-auto bg-background bg-radial-[ellipse_at_top] from-brand-via/10 to-transparent to-60% px-5 py-14 sm:px-10">
+          <BrandMark className="mt-auto mb-6 size-12 shrink-0 shadow-lg shadow-brand-via/20" />
+          <div className="mb-auto w-full max-w-100">
+            <AuthPanel initialMode={initialMode} oauthStatus={oauthStatus} />
+          </div>
         </div>
       </div>
     </div>

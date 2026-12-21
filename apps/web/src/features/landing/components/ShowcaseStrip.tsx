@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ArrowDown, Pause, Play } from "lucide-react";
-import { PreviewRing } from "../orbit";
+import { CategoryRail, PreviewRing } from "../orbit";
 import { PromptComposer } from "./PromptComposer";
 
 export function ShowcaseStrip({ onSubmit }: { onSubmit: () => void }) {
@@ -10,6 +10,7 @@ export function ShowcaseStrip({ onSubmit }: { onSubmit: () => void }) {
     <section id="top" aria-label="Website builder" data-showcase="">
       <div data-stage="">
         <PreviewRing isPaused={isPaused} />
+        <CategoryRail isPaused={isPaused} />
         <PromptComposer onSubmit={onSubmit} />
       </div>
       <div data-caption="">

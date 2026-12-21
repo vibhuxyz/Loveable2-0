@@ -28,7 +28,7 @@ export function AuthPanel({ initialMode, oauthStatus }: AuthPanelProps) {
   if (oauthStatus.kind === "signing-in") return <SigningIn />;
 
   return (
-    <div className="w-full max-w-90">
+    <div className="w-full">
       {oauthStatus.kind === "error" && step.kind === "email" && (
         <p role="alert" className="mb-6 rounded-xl border border-danger/30 bg-danger/10 px-3.5 py-2.5 text-sm text-danger">
           {oauthStatus.message}

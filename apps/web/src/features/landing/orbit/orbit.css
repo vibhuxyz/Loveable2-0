@@ -23,15 +23,6 @@
   width: 56%;
 }
 [data-landing-prompt] button:enabled { cursor: pointer; }
-[data-landing-prompt] button[aria-pressed] {
-  background: var(--color-zinc-100);
-  color: var(--color-zinc-600);
-  width: min(30%, 8.5rem);
-}
-[data-landing-prompt] button[aria-pressed="true"] {
-  color: var(--color-sky-950);
-  background: var(--color-sky-100);
-}
 [data-landing-prompt] form > div:last-child {
   border-color: var(--color-sky-100);
   box-shadow: 0 12px 40px -14px rgb(45 86 135 / 18%);
@@ -115,6 +106,7 @@
 }
 [data-caption] > div { pointer-events: auto; }
 [data-caption] h1 {
+  translate: 0 clamp(-1.5rem, -2.5svh, -.75rem);
   font-size: clamp(3rem, min(5vw, 8.5svh), 7rem);
   font-weight: 500;
   letter-spacing: -.078em;

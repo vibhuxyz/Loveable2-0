@@ -13,10 +13,35 @@
 }
 [data-connectors] {
   position: absolute;
-  inset: -3% 13%;
+  inset: 0 13%;
   display: grid;
   grid-template-rows: repeat(5, 1fr);
   gap: .5rem;
+}
+[data-scroll-card] {
+  display: grid;
+  min-height: 0;
+}
+@keyframes scroll-integrations {
+  from { transform: translateY(400%); }
+  to { transform: translateY(-100%); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-connectors]:not(:has([role="switch"]:focus-visible)) [data-scroll-card] {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 25%;
+    padding-block: .25rem;
+    animation-name: scroll-integrations;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+  }
+  [data-connectors][data-paused="true"] [data-scroll-card] {
+    animation-play-state: paused;
+  }
+}
+@media (hover: hover) {
+  [data-connectors]:hover [data-scroll-card] { animation-play-state: paused; }
 }
 [data-glass] {
   display: flex;
@@ -34,6 +59,6 @@
   background: var(--color-orange-500);
 }
 @media (max-width: 950px) {
-  [data-connectors] { inset-inline: 6%; }
+  [data-connectors] { inset-inline: 4% 3rem; }
   [data-glass] { padding: .375rem .5rem; gap: .45rem; }
 }

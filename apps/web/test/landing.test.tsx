@@ -20,6 +20,9 @@ function renderHero(count: number) {
 
 test("the landing page opens with a prompt box and eight examples when the public gallery is empty", () => {
   const html = renderHero(0);
+  expect(html).toContain("Web app");
+  expect(html).not.toContain("Mobile web");
+  expect(html).not.toContain("Video site");
   expect(html).toContain('aria-label="Describe your app"');
   expect(html).toContain('aria-label="Build app"');
   expect(html).toContain('aria-label="Pause website previews"');
@@ -50,4 +53,10 @@ test("the capability list starts on its integration preview", () => {
   expect(html).toContain("Connect your tools");
   expect(html.match(/aria-expanded="true"/g)).toHaveLength(1);
   expect(html.match(/role="switch"/g)).toHaveLength(5);
+  expect(html).toContain('aria-label="Pause integration scrolling"');
+  expect(html).toContain('data-paused="false"');
+  expect(html.match(/animation-duration:20s/g)).toHaveLength(5);
+  for (const delay of [-16, -12, -8, -4, 0]) {
+    expect(html).toContain(`animation-delay:${delay}s`);
+  }
 });

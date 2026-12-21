@@ -30,11 +30,29 @@ function Connector({ item }: { item: typeof CONNECTORS[number] }) {
   );
 }
 
+const SECONDS_PER_CARD = 4;
+
 export function ConnectorPreview() {
+  const [isPaused, setPaused] = useState(false);
+  const Control = isPaused ? Play : Pause;
   return (
-    <div data-connectors="">
-      {CONNECTORS.map((item) => <Connector key={item.provider} item={item} />)}
-    </div>
+    <>
+      <div data-connectors="" data-paused={isPaused}>
+        {CONNECTORS.map((item, index) => (
+          <div key={item.provider} data-scroll-card="" style={{
+            animationDuration: `${CONNECTORS.length * SECONDS_PER_CARD}s`,
+            animationDelay: `${(index - CONNECTORS.length + 1) * SECONDS_PER_CARD}s`,
+          }}>
+            <Connector item={item} />
+          </div>
+        ))}
+      </div>
+      <button type="button" onClick={() => setPaused(!isPaused)}
+        aria-label={isPaused ? "Resume integration scrolling" : "Pause integration scrolling"}
+        className="absolute right-2 bottom-2 grid size-9 cursor-pointer place-items-center rounded-full bg-black/75 text-white motion-reduce:hidden">
+        <Control size={15} />
+      </button>
+    </>
   );
 }
 

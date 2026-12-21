@@ -8,11 +8,12 @@ interface Props {
   onSubmit: () => void;
   onTools: () => void;
   toolsLabel: string;
+  isModeFixed?: boolean;
   isPending?: boolean;
   error?: string;
 }
 
-export function PromptBox({ box, onSubmit, onTools, toolsLabel, isPending = false, error }: Props) {
+export function PromptBox({ box, onSubmit, onTools, toolsLabel, isModeFixed = false, isPending = false, error }: Props) {
   const { mode, setMode, description, setDescription, field } = box;
   return (
     <form className="mx-auto max-w-3xl text-left" onSubmit={(event) => {
@@ -20,7 +21,11 @@ export function PromptBox({ box, onSubmit, onTools, toolsLabel, isPending = fals
         if (description.trim() && !isPending) onSubmit();
       }}>
         <div className="ml-1 flex gap-1 sm:ml-6 sm:gap-1.5">
-          {MODES.map((item) => (
+          {isModeFixed ? (
+            <span className="flex h-10 w-36 items-center justify-center gap-1.5 rounded-t-xl bg-sky-100 text-sm font-semibold text-sky-950">
+              <mode.icon size={17} aria-hidden />{mode.label}
+            </span>
+          ) : MODES.map((item) => (
             <button key={item.label} type="button" aria-pressed={mode === item} disabled={isPending || description.length + item.prefix.length > MAX_PROMPT_LENGTH} onClick={() => setMode(item)}
               className="flex h-10 items-center justify-center gap-1.5 rounded-t-xl bg-white/40 px-2 text-xs font-semibold whitespace-nowrap text-sky-950 hover:bg-white/65 aria-pressed:bg-sky-50 sm:w-36 sm:text-sm">
               <item.icon className="hidden min-[380px]:block" size={17} />{item.label}

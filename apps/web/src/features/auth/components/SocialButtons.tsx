@@ -27,8 +27,8 @@ function ProviderLink({ provider, isEnabled, canProceed, onBlocked }: SocialButt
       aria-disabled={!isEnabled || undefined}
       title={isEnabled ? undefined : `${PROVIDER_LABELS[provider]} sign-in isn't set up yet`}
       className={cn(
-        "flex h-11 items-center justify-center gap-2.5 rounded-xl border border-border bg-surface text-sm font-medium text-foreground transition-colors hover:bg-surface-3",
-        !isEnabled && "cursor-not-allowed opacity-50 hover:bg-surface",
+        "flex h-12 items-center justify-center gap-2.5 rounded-xl border border-border bg-surface text-sm font-medium text-foreground transition-colors hover:bg-surface-3",
+        !isEnabled && "cursor-not-allowed text-foreground-secondary hover:bg-surface [&_img]:opacity-65",
       )}
     >
       <img src={PROVIDER_ICONS[provider]} alt="" width={18} height={18} />
