@@ -47,7 +47,7 @@ wait_until_healthy() {
 
 echo "$DOCKERHUB_TOKEN" | docker login --username "$DOCKERHUB_USERNAME" --password-stdin
 
-compose "$new_tag" pull
+compose "$new_tag" pull --quiet
 
 compose "$new_tag" run --rm --no-deps \
   -e "DATABASE_URL=$DIRECT_URL" \

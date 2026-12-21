@@ -1,7 +1,6 @@
 import { BrandMark, BrandName } from "@/shared/components/brand";
 
 const FOOTER_LINKS = [
-  { label: "Templates", href: "#templates" },
   { label: "Platform", href: "#platform" },
   { label: "Pricing", href: "#pricing" },
   { label: "Changelog", href: "#how" },

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Check, CodeXml, ListChecks, Pause, Play, ScanEye } from "lucide-react";
+import { Check, CodeXml, ListChecks, ScanEye } from "lucide-react";
 import { IntegrationLogo } from "@/shared/components/integration-logo";
 import { useShowcase, useVideoPlayback } from "../hooks";
 
@@ -33,26 +33,17 @@ function Connector({ item }: { item: typeof CONNECTORS[number] }) {
 const SECONDS_PER_CARD = 4;
 
 export function ConnectorPreview() {
-  const [isPaused, setPaused] = useState(false);
-  const Control = isPaused ? Play : Pause;
   return (
-    <>
-      <div data-connectors="" data-paused={isPaused}>
-        {CONNECTORS.map((item, index) => (
-          <div key={item.provider} data-scroll-card="" style={{
-            animationDuration: `${CONNECTORS.length * SECONDS_PER_CARD}s`,
-            animationDelay: `${(index - CONNECTORS.length + 1) * SECONDS_PER_CARD}s`,
-          }}>
-            <Connector item={item} />
-          </div>
-        ))}
-      </div>
-      <button type="button" onClick={() => setPaused(!isPaused)}
-        aria-label={isPaused ? "Resume integration scrolling" : "Pause integration scrolling"}
-        className="absolute right-2 bottom-2 grid size-9 cursor-pointer place-items-center rounded-full bg-black/75 text-white motion-reduce:hidden">
-        <Control size={15} />
-      </button>
-    </>
+    <div data-connectors="">
+      {CONNECTORS.map((item, index) => (
+        <div key={item.provider} data-scroll-card="" style={{
+          animationDuration: `${CONNECTORS.length * SECONDS_PER_CARD}s`,
+          animationDelay: `${(index - CONNECTORS.length + 1) * SECONDS_PER_CARD}s`,
+        }}>
+          <Connector item={item} />
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -79,16 +70,11 @@ export function AgentPreview() {
 
 export function WebsitePreview() {
   const { source, poster, advance, fallback } = useShowcase();
-  const { videoRef, isPaused, togglePlayback } = useVideoPlayback(source);
-  const Control = isPaused ? Play : Pause;
+  const videoRef = useVideoPlayback(source);
   return (
     <div className="relative w-[87%] overflow-hidden rounded-xl border border-white/50 shadow-xl">
       <video className="aspect-video w-full object-cover" ref={videoRef} src={source} poster={poster}
         muted playsInline preload="none" onEnded={advance} onError={fallback} />
-      <button onClick={togglePlayback} aria-label={isPaused ? "Play demo" : "Pause demo"}
-        className="absolute right-3 bottom-3 grid size-9 cursor-pointer place-items-center rounded-full bg-black/80 text-white">
-        <Control size={15} />
-      </button>
     </div>
   );
 }

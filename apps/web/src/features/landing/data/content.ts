@@ -2,7 +2,6 @@ import type { NavLink, QuickPrompt } from "../types";
 
 export const NAV_LINKS: NavLink[] = [
   { label: "Product", href: "#how" },
-  { label: "Templates", href: "#templates" },
   { label: "Platform", href: "#platform" },
   { label: "Workspace", href: "#workspace" },
   { label: "Pricing", href: "#pricing" },

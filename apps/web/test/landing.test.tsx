@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { renderToStaticMarkup } from "react-dom/server";
+import { LandingPage } from "@/features/landing/components/LandingPage";
 import { Capabilities } from "@/features/landing/capabilities";
 import { WorkspacePreviewSection } from "@/features/landing/components/WorkspacePreviewSection";
 import { ShowcaseStrip } from "@/features/landing/components/ShowcaseStrip";
@@ -26,7 +27,7 @@ test("the landing page opens with a prompt box and eight examples when the publi
   expect(html).not.toContain("Video site");
   expect(html).toContain('aria-label="Describe your app"');
   expect(html).toContain('aria-label="Build app"');
-  expect(html).toContain('aria-label="Pause website previews"');
+  expect(html).not.toContain('aria-label="Pause website previews"');
   expect(html.match(/data-spoke=/g)).toHaveLength(8);
   expect(html).not.toContain("Private project");
 });
@@ -54,8 +55,8 @@ test("the capability list starts on its integration preview", () => {
   expect(html).toContain("Connect your tools");
   expect(html.match(/aria-expanded="true"/g)).toHaveLength(1);
   expect(html.match(/role="switch"/g)).toHaveLength(5);
-  expect(html).toContain('aria-label="Pause integration scrolling"');
-  expect(html).toContain('data-paused="false"');
+  expect(html).not.toContain('aria-label="Pause integration scrolling"');
+  expect(html).not.toContain("data-paused");
   expect(html.match(/animation-duration:20s/g)).toHaveLength(5);
   for (const delay of [-16, -12, -8, -4, 0]) {
     expect(html).toContain(`animation-delay:${delay}s`);
@@ -65,7 +66,7 @@ test("the capability list starts on its integration preview", () => {
 test("the project wall shows six examples and links only to public projects", () => {
   const html = renderLanding(1, <WorkspacePreviewSection />);
   expect(html).toContain('id="workspace"');
-  expect(html).toContain("Pause project gallery");
+  expect(html).not.toContain("Pause project gallery");
   expect(html.match(/ hover:\[animation-play-state:paused\]/g)).toHaveLength(3);
   expect(html).not.toContain("group-hover:[animation-play-state:paused]");
   expect(new Set(html.match(/animation-duration:[\d.]+s/g)).size).toBe(3);
@@ -76,4 +77,12 @@ test("the project wall shows six examples and links only to public projects", ()
   expect(html).toContain('href="https://site-0.example.test"');
   expect(html).not.toContain("Private project");
   expect(html).not.toContain("See live");
+});
+
+test("the public page opens with a skippable intro and no template catalog", () => {
+  const html = renderLanding(0, <LandingPage onLoginClick={() => undefined} onGetStartedClick={() => undefined} />);
+  expect(html).toContain('aria-label="Skip introduction"');
+  expect(html).toContain("data-intro-bar");
+  expect(html).not.toContain("#templates");
+  expect(html).not.toContain('id="templates"');
 });

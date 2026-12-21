@@ -30,13 +30,13 @@ function PublicSite({ site }: { site: GalleryItem }) {
   );
 }
 
-export function PreviewRing({ isPaused }: { isPaused: boolean }) {
+export function PreviewRing() {
   const { data = [] } = useGallery();
   const sites = data.slice(0, GALLERY_MAX_ITEMS);
   const examples = EXAMPLES.slice(0, Math.max(0, EXAMPLES.length - sites.length));
   const entries = [...sites, ...examples];
   return (
-    <div data-orbit="" data-paused={isPaused} data-count={entries.length}>
+    <div data-orbit="" data-count={entries.length}>
       <div data-rotor="">
         {entries.map((entry, index) => {
           const angle = START_ANGLE + index * FULL_TURN / entries.length;

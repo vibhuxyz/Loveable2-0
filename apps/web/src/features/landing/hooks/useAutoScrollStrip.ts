@@ -10,12 +10,12 @@ function usePlaybackPreference() {
     preference.addEventListener("change", sync);
     return () => preference.removeEventListener("change", sync);
   }, []);
-  return { isPaused, togglePlayback: () => setIsPaused(paused => !paused) };
+  return isPaused;
 }
 
 export function useVideoPlayback(source: string) {
   const videoRef = useRef<HTMLVideoElement>(null);
-  const { isPaused, togglePlayback } = usePlaybackPreference();
+  const isPaused = usePlaybackPreference();
 
   useEffect(() => {
     const video = videoRef.current;
@@ -34,5 +34,5 @@ export function useVideoPlayback(source: string) {
     };
   }, [source, isPaused]);
 
-  return { videoRef, isPaused, togglePlayback };
+  return videoRef;
 }

@@ -13,9 +13,9 @@ function CategoryList() {
   );
 }
 
-export function CategoryRail({ isPaused }: { isPaused: boolean }) {
+export function CategoryRail() {
   return (
-    <div data-categories="" data-paused={isPaused} aria-hidden="true">
+    <div data-categories="" aria-hidden="true">
       <CategoryList />
       <CategoryList />
     </div>

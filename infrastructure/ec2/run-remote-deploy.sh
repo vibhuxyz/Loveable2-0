@@ -6,7 +6,36 @@ TAG="${1:?usage: run-remote-deploy.sh <image-tag>}"
 FILES_DIR="$(cd "$(dirname "$0")" && pwd)"
 REMOTE_FILES=(docker-compose.yml Caddyfile deploy.sh render-env.sh)
 COMMAND_TIMEOUT_SECONDS=900
+POLL_INTERVAL_SECONDS=10
+POLL_GRACE_SECONDS=60
 REMOTE_APP_DIR="/home/ubuntu/Loveable2.0"
+
+fetch_status() {
+  aws ssm get-command-invocation --command-id "$1" --instance-id "$INSTANCE_ID" \
+    --query 'Status' --output text 2>&1 || true
+}
+
+wait_for_command() {
+  local command_id="$1"
+  local deadline=$((SECONDS + COMMAND_TIMEOUT_SECONDS + POLL_GRACE_SECONDS))
+  local current
+
+  while true; do
+    current="$(fetch_status "$command_id")"
+    case "$current" in
+      Pending | InProgress | Delayed | *InvocationDoesNotExist*) ;;
+      *)
+        echo "$current"
+        return 0
+        ;;
+    esac
+    if [ "$SECONDS" -ge "$deadline" ]; then
+      echo "TimedOutWaiting"
+      return 0
+    fi
+    sleep "$POLL_INTERVAL_SECONDS"
+  done
+}
 
 bundle="$(tar -C "$FILES_DIR" -czf - "${REMOTE_FILES[@]}" | base64 | tr -d '\n')"
 
@@ -22,9 +51,7 @@ command_id="$(aws ssm send-command \
 
 echo "SSM command $command_id sent to $INSTANCE_ID"
 
-aws ssm wait command-executed --command-id "$command_id" --instance-id "$INSTANCE_ID" || true
-
-status="$(aws ssm get-command-invocation --command-id "$command_id" --instance-id "$INSTANCE_ID" --query 'Status' --output text)"
+status="$(wait_for_command "$command_id")"
 
 aws ssm get-command-invocation --command-id "$command_id" --instance-id "$INSTANCE_ID" \
   --query 'StandardOutputContent' --output text

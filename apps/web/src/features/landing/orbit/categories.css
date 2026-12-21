@@ -40,7 +40,7 @@
 
 @media (min-width: 1200px) and (prefers-reduced-motion: no-preference) {
   [data-categories] > div { animation: category-scroll 22s linear infinite; }
-  [data-categories]:is(:hover, [data-paused="true"]) > div { animation-play-state: paused; }
+  [data-categories]:hover > div { animation-play-state: paused; }
 }
 
 @keyframes category-scroll {

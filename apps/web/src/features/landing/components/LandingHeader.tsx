@@ -16,7 +16,6 @@ export function LandingHeader({ onLoginClick, onSignupClick }: LandingHeaderProp
       <nav aria-label="Main" className="absolute left-1/2 hidden -translate-x-1/2 gap-7 lg:flex">
         <a href="#capabilities">Features</a>
         <a href="#workspace">Showcase</a>
-        <a href="#templates">Templates</a>
         <a href="#platform">Platform</a>
         <a href="#pricing">Pricing</a>
       </nav>

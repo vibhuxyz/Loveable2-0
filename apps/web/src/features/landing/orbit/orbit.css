@@ -93,7 +93,7 @@
   background: linear-gradient(145deg, #d5e5e6 39%, #437c67 40% 60%, #203f34 61%);
   color: white;
 }
-[data-orbit]:is([data-paused="true"], :hover, :focus-within) :is([data-rotor], [data-counter]),
+[data-orbit]:is(:hover, :focus-within) :is([data-rotor], [data-counter]),
 [data-stage]:focus-within :is([data-rotor], [data-counter]) { animation-play-state: paused; }
 @keyframes orbit-turn { to { transform: rotate(1turn); } }
 [data-caption] {
@@ -104,7 +104,7 @@
   margin: 0 3vw;
   pointer-events: none;
 }
-[data-caption] > div { pointer-events: auto; }
+[data-caption] > a { pointer-events: auto; }
 [data-caption] h1 {
   translate: 0 clamp(-1.5rem, -2.5svh, -.75rem);
   font-size: clamp(3rem, min(5vw, 8.5svh), 7rem);
@@ -147,7 +147,6 @@
   [data-landing-prompt] { grid-area: 1 / 1; width: min(94%, 36rem); }
   [data-caption] { flex-wrap: wrap; gap: 1.5rem; margin: 0 5vw; }
   [data-caption] h1 { font-size: clamp(2.65rem, 13vw, 4.5rem); }
-  [data-caption] button { display: none; }
 }
 @media (max-width: 799px), (prefers-reduced-motion: reduce) {
   [data-rotor], [data-counter] { animation: none; }

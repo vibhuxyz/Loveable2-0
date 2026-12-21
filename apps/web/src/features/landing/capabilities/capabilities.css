@@ -36,9 +36,6 @@
     animation-timing-function: linear;
     animation-iteration-count: infinite;
   }
-  [data-connectors][data-paused="true"] [data-scroll-card] {
-    animation-play-state: paused;
-  }
 }
 @media (hover: hover) {
   [data-connectors]:hover [data-scroll-card] { animation-play-state: paused; }
