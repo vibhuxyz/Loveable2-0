@@ -33,6 +33,7 @@
     "@repo/tools": "workspace:*",
     "@repo/ui-system": "workspace:*",
     "@repo/verify": "workspace:*",
-    "@repo/workspace": "workspace:*"
+    "@repo/workspace": "workspace:*",
+    "zod": "^4.4.3"
   }
 }
