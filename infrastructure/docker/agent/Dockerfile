@@ -1,8 +1,11 @@
 # Build context is the REPO ROOT, not this directory.
 #   docker build -f infrastructure/docker/agent/Dockerfile .
-FROM oven/bun:1.4.2-alpine
+FROM oven/bun:1.4.2-slim
 
-RUN apk add --no-cache git
+ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
+
+RUN apt-get update && apt-get install -y --no-install-recommends git ca-certificates \
+  && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 
@@ -51,14 +54,16 @@ COPY apps/orchestrator apps/orchestrator
 COPY packages packages
 
 RUN DATABASE_URL=postgresql://localhost:5432/generate bun run --filter @repo/db db:generate
+RUN cd packages/browser && bunx playwright-core install --with-deps chromium \
+  && rm -rf /var/lib/apt/lists/*
 
-RUN addgroup -S appwright && adduser -S appwright -G appwright \
+RUN groupadd --gid 101 appwright && useradd --uid 100 --gid appwright --create-home appwright \
   && mkdir -p /app/.workspaces && chown -R appwright:appwright /app/.workspaces
 USER appwright
 
 ENV HEALTH_PORT=3003
 EXPOSE 3003
 HEALTHCHECK --interval=10s --timeout=3s --retries=5 \
-  CMD wget -qO- http://127.0.0.1:3003/healthz || exit 1
+  CMD bun -e "process.exit((await fetch('http://127.0.0.1:3003/healthz')).ok ? 0 : 1)"
 
 CMD ["bun", "--filter", "agent-worker", "start"]

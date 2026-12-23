@@ -99,6 +99,8 @@ projectRouter.post("/project", async (req, res) => {
     log.error("project create failed", {
       projectId: project.id,
       code,
+      err: err instanceof Error ? err.message : String(err),
+      stderr: err instanceof Error && "stderr" in err ? String(err.stderr).trim() : undefined,
     });
     res.status(status).json({
       error: { code, message, details: {}, requestId: "" },

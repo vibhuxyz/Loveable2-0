@@ -2,6 +2,8 @@
 #   docker build -f infrastructure/docker/api/Dockerfile .
 FROM oven/bun:1.4.2-alpine
 
+RUN apk add --no-cache git rsync
+
 WORKDIR /app
 
 # Every workspace manifest is copied before installing: Bun resolves the whole
@@ -50,7 +52,7 @@ COPY packages packages
 COPY templates templates
 RUN DATABASE_URL=postgresql://localhost:5432/generate bun run --filter @repo/db db:generate
 
-RUN addgroup -S appwright && adduser -S appwright -G appwright \
+RUN addgroup -S -g 101 appwright && adduser -S -u 100 appwright -G appwright \
   && mkdir -p /app/.workspaces && chown -R appwright:appwright /app/.workspaces
 USER appwright
 
