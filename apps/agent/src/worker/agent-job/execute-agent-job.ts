@@ -5,7 +5,7 @@ import { createLogger } from "@repo/logger";
 import type { Sandbox, SandboxProvider } from "@repo/sandbox";
 import { publishStatus } from "../persist";
 import { reportSandboxStartFailure } from "../report-sandbox-start-failure";
-import type { AgentJobResult } from "../types";
+import { STALE_LEASE_STOP_REASON, type AgentJobResult } from "../types";
 import { handleJobFailure } from "./fail-job";
 import { JobLease } from "./job-lease";
 import { prepareJob } from "./prepare-job";
@@ -50,9 +50,16 @@ export async function executeAgentJob(
   publishStatus(context.session.id, "RUNNING", "Analyzing request…");
   const lease = new JobLease(context.session.id);
   const sandboxStartedAt = Date.now();
-  const sandbox = await attachSandbox(context, lease, sandboxProvider);
-  if (!sandbox) return resultFor(job, "fatalError");
   lease.start(renewLease);
+  const sandbox = await attachSandbox(context, lease, sandboxProvider).catch((error: unknown) => {
+    lease.stop();
+    throw error;
+  });
+  if (!sandbox || lease.isLost) {
+    lease.stop();
+    if (sandbox) await sandboxProvider.destroy(sandbox.id);
+    return resultFor(job, lease.isLost ? STALE_LEASE_STOP_REASON : "fatalError");
+  }
 
   let stopReason = "fatalError";
   try {

@@ -1,8 +1,8 @@
 import { create } from "zustand";
 
 export const WORKSPACE_TABS = [
-  "code",
   "preview",
+  "code",
   "plan",
   "diff",
   "assets",
@@ -51,7 +51,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set) => ({
         state.selectedFile === path ? (openFiles.at(-1) ?? null) : state.selectedFile;
       return { openFiles, selectedFile };
     }),
-  activeTab: "code",
+  activeTab: "preview",
   setActiveTab: (activeTab) => set({ activeTab }),
   previewDevice: "desktop",
   setPreviewDevice: (previewDevice) => set({ previewDevice }),

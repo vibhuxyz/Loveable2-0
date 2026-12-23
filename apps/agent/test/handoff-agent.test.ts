@@ -88,6 +88,7 @@ describe("runHandoffAgent", () => {
     });
     expect(runtimeWrites).toEqual([]);
     expect(saved).toEqual(["# PRD\nBuilt the shop."]);
+    expect(events.filter((event) => event.type === "text_delta")).toEqual([]);
     expect(rows.every((row) => row.transcriptOnly === true)).toBe(true);
     expect(events.filter((event) => event.type === "usage").map((event) => event.purpose)).toEqual(["handoff"]);
     expect(published).toEqual(["Delegated to Handoff Agent", "Handoff Agent finished"]);

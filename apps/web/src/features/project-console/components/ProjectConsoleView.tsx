@@ -1,19 +1,15 @@
-import { useState } from "react";
-import { Link } from "@tanstack/react-router";
+import type { ConsoleTab } from "../navigation";
 import type { Project } from "@/features/projects/schemas/projectSchemas";
+import { AppConnections } from "../connections";
 import { SettingsPanel } from "../settings";
 import { ProjectConsoleSidebar } from "./ProjectConsoleSidebar";
 import { ProjectConsoleHeader } from "./ProjectConsoleHeader";
 import { ProjectConsoleProjectHeader } from "./ProjectConsoleProjectHeader";
-import { ProjectConsoleMetrics } from "./ProjectConsoleMetrics";
-import { ProjectConsoleHealth } from "./ProjectConsoleHealth";
 import { ProjectConsoleLivePreview } from "./ProjectConsoleLivePreview";
-import { ProjectConsoleBottomGrid } from "./ProjectConsoleBottomGrid";
 import { useBillingModalStore } from "@/features/billing/store/billingModalStore";
 import { UpgradeModal } from "@/features/billing/components/UpgradeModal";
 import { AddCreditsModal } from "@/features/billing/components/AddCreditsModal";
 import { useBalance } from "@/features/billing/hooks/useCredits";
-import { useProjectConsoleOverview } from "../hooks/useProjectConsoleOverview";
 import {
   useConnectVercel,
   useDeploy,
@@ -21,21 +17,43 @@ import {
 } from "@/features/deployments/hooks/useDeployment";
 import { ProjectDatabaseView } from "@/features/database";
 import { ProjectEnvironmentView } from "@/features/environment";
+import "./console.css";
+
+function usePublishing(projectId: string) {
+  const hosting = useVercelStatus();
+  const connectVercel = useConnectVercel();
+  const deploy = useDeploy(projectId);
+
+  const handleDeploy = () => {
+    if (!hosting.data?.connected) {
+      connectVercel.mutate(projectId);
+    } else {
+      deploy.mutate({});
+    }
+  };
+
+  const error = hosting.error ?? connectVercel.error ?? deploy.error;
+  return {
+    onPublish: handleDeploy,
+    isPending: hosting.isLoading || connectVercel.isPending || deploy.isPending,
+    publishLabel: hosting.data?.connected ? "Publish" : "Set up publishing",
+    notice: error?.message ?? (deploy.isSuccess ? "Publishing started." : undefined),
+  };
+}
 
 export function ProjectConsoleView({
-  initialTab = "overview",
+  activeTab,
+  onSelectTab,
   projectName,
   project,
   onOpenSandbox,
 }: {
-  initialTab?: "overview" | "settings";
+  activeTab: ConsoleTab;
+  onSelectTab: (tab: ConsoleTab) => void;
   projectName: string;
-  project?: Project;
+  project: Project;
   onOpenSandbox: () => void;
 }) {
-  const [activeTab, setActiveTab] = useState<string>(initialTab);
-  const [searchQuery, setSearchQuery] = useState("");
-
   const credits = useBalance();
 
   const {
@@ -47,121 +65,63 @@ export function ProjectConsoleView({
     closeUpgrade,
   } = useBillingModalStore();
 
-  const { data: overview, isLoading } = useProjectConsoleOverview(project?.id);
-  const { data: vercelStatus } = useVercelStatus();
-  const connectVercel = useConnectVercel();
-  const deploy = useDeploy(project?.id ?? "");
-
-  const handleDeploy = () => {
-    if (!project?.id) return;
-    if (!vercelStatus?.connected) {
-      connectVercel.mutate(project.id);
-    } else {
-      deploy.mutate({});
-    }
-  };
+  const publishing = usePublishing(project.id);
+  const isSettings = activeTab === "settings";
+  const projectHeader = (
+    <ProjectConsoleProjectHeader
+      heading={isSettings ? "h2" : "h1"}
+      projectName={projectName}
+      project={project}
+      onOpenSandbox={onOpenSandbox}
+      onOpenDeploy={publishing.onPublish}
+    />
+  );
 
   return (
-    <div className="flex h-screen w-full overflow-hidden bg-[#0A0D14] text-foreground">
-      <div className="hidden shrink-0 lg:flex">
+    <div className="flex h-dvh w-full overflow-hidden">
+      <div data-console-theme className="hidden shrink-0 lg:flex">
         <ProjectConsoleSidebar
           projectName={projectName}
           activeTab={activeTab}
-          onSelectTab={setActiveTab}
+          projectId={project.id}
           onOpenUpgrade={openUpgrade}
           onOpenAddCredits={openAddCredits}
         />
       </div>
-      <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-        <nav className="flex items-center justify-between border-b border-border p-4 text-sm lg:hidden">
-          <Link to="/">← All apps</Link>
-          <button onClick={() => setActiveTab("settings")}>Project settings</button>
-        </nav>
-        <div className="hidden lg:block">
-          <ProjectConsoleHeader
-            searchQuery={searchQuery}
-            onSearchChange={setSearchQuery}
-            onOpenAddCredits={openAddCredits}
-          />
-        </div>
-        <div className="flex-1 overflow-y-auto">
-          <ProjectConsoleProjectHeader
-            projectName={projectName}
-            project={project}
-            onOpenSandbox={onOpenSandbox}
-            onOpenDeploy={handleDeploy}
-          />
-
-          {activeTab === "settings" && (
-            <SettingsPanel project={project} onSelect={setActiveTab} />
+      <div data-console-theme className="flex min-w-0 flex-1 flex-col overflow-hidden">
+        <ProjectConsoleHeader activeTab={activeTab} onSelect={onSelectTab} onOpenAddCredits={openAddCredits} />
+        <div className="flex-1 overflow-y-auto bg-slate-50">
+          {activeTab === "console" && (
+            <ProjectConsoleLivePreview
+              project={project}
+              onEdit={onOpenSandbox}
+              {...publishing}
+            />
           )}
-
-          {activeTab === "overview" && (
-            <div className="space-y-6 px-8 py-6">
-              <ProjectConsoleMetrics
-                metrics={overview?.metrics}
-                database={overview?.database}
-                templateId={project?.templateId}
-                isLoading={isLoading}
-              />
-
-              <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-                <ProjectConsoleHealth
-                  projectId={project?.id}
-                  templateId={project?.templateId}
-                  health={overview?.health}
-                  database={overview?.database}
-                  previewUrl={project?.previewUrl ?? overview?.previewUrl}
-                  onOpenDatabase={() => setActiveTab("databases")}
-                  onOpenEnvironment={() => setActiveTab("environment")}
-                />
-                <ProjectConsoleLivePreview
-                  projectName={projectName}
-                  project={project}
-                  onOpenSandbox={onOpenSandbox}
-                />
-              </div>
-
-              <ProjectConsoleBottomGrid
-                recentCommits={overview?.recentCommits}
-                recentActivity={overview?.recentActivity}
-                previewUrl={project?.previewUrl ?? overview?.previewUrl}
-                onOpenSandbox={onOpenSandbox}
-                onOpenDeploy={handleDeploy}
-                onOpenDatabase={() => setActiveTab("databases")}
-              />
-            </div>
+          {isSettings && (
+            <SettingsPanel project={project} onSelect={onSelectTab}>
+              {projectHeader}
+            </SettingsPanel>
           )}
+          {activeTab === "connectors" && (
+            <AppConnections projectId={project.id} projectName={projectName} onIntegrate={onOpenSandbox} />
+          )}
+          {!isSettings && activeTab !== "console" && activeTab !== "connectors" && projectHeader}
 
           {activeTab === "databases" && (
-            <div className="px-8 py-6">
+            <div data-console-tools className="p-4 sm:p-6">
               <ProjectDatabaseView
-                projectId={project?.id}
+                projectId={project.id}
                 projectName={projectName}
-                templateId={project?.templateId}
+                templateId={project.templateId}
               />
             </div>
           )}
 
-          {(activeTab === "connectors" ||
-            activeTab === "payments" ||
-            activeTab === "environment" ||
-            activeTab === "auth" ||
-            activeTab === "storage" ||
-            activeTab === "messaging" ||
-            activeTab === "realtime") && (
-            <div className="px-8 py-6">
-              <ProjectEnvironmentView
-                projectId={project?.id}
-                projectName={projectName}
-                section={activeTab === "connectors"
-                  ? "connectors"
-                  : activeTab === "payments"
-                    ? "payments"
-                    : activeTab === "environment"
-                      ? "secrets"
-                      : "environment"}
-              />
+          {(activeTab === "environment" || activeTab === "secrets") && (
+            <div data-console-tools className="p-4 sm:p-6">
+              <ProjectEnvironmentView projectId={project.id} projectName={projectName}
+                section={activeTab} />
             </div>
           )}
         </div>

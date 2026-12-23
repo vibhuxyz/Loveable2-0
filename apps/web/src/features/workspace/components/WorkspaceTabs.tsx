@@ -36,7 +36,7 @@ export function WorkspaceTabs() {
     <div
       role="tablist"
       aria-label="Workspace view"
-      className="flex shrink-0 scrollbar-none items-center gap-1 overflow-x-auto rounded-xl border border-border-soft bg-surface p-1 [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+      className="flex shrink-0 items-center gap-1 overflow-x-auto rounded-xl border border-border-soft bg-surface p-1 shadow-xs"
     >
       {WORKSPACE_TABS.map((tab) => {
         const active = tab === activeTab;
@@ -49,13 +49,13 @@ export function WorkspaceTabs() {
             className={cn(
               "flex shrink-0 cursor-pointer items-center rounded-lg px-4 py-1.5 text-[13px] font-medium transition-colors",
               active
-                ? "bg-surface-3 text-foreground"
-                : "text-muted hover:text-foreground-secondary",
+                ? "bg-blue-50 text-blue-700"
+                : "text-muted hover:bg-surface-2 hover:text-foreground",
             )}
           >
             <span>{LABEL[tab]}</span>
             {tab === "code" && isFree && (
-              <span className="ml-1.5 rounded-sm bg-[#E3FC18]/15 px-1 py-0.5 text-[10px] font-bold text-[#E3FC18]">
+              <span className="ml-1.5 rounded-sm bg-blue-50 px-1 py-0.5 text-[10px] font-bold text-blue-700">
                 Standard
               </span>
             )}

@@ -1,27 +1,19 @@
 import { useState, type MouseEvent } from "react";
 import { ChevronDown } from "lucide-react";
 import {
+  AVAILABLE_MODELS,
   canUseModel,
   DEFAULT_EFFORT_LEVEL,
-  MODEL_CATEGORIES,
-  MODEL_CATEGORY_LABEL,
   MODEL_MODE_IDS,
   MODEL_MODES,
-  modelCategory,
   modelModeOf,
-  modelsForCategory,
   parseEffortLevel,
   type EffortLevel,
 } from "@repo/contracts";
-import { useAvailableModels } from "@/features/agent/hooks/useAvailableModels";
-import type { AvailableModel, ModelCategory } from "@/features/agent/schemas/agentSchemas";
 import { useAuthStore } from "@/stores/authStore";
-import { CategoryTabs } from "./CategoryTabs";
 import { EFFORT_LABEL, EFFORT_LEVELS } from "./constants";
 import { EffortRow } from "./EffortRow";
 import { ModelOptionRow } from "./ModelOptionRow";
-
-const NO_MODELS: readonly AvailableModel[] = [];
 
 export function ModelSelect({
   value,
@@ -38,21 +30,12 @@ export function ModelSelect({
 }) {
   const plan = useAuthStore((state) => state.user?.plan ?? "FREE");
   const [open, setOpen] = useState(false);
-  const [tab, setTab] = useState<ModelCategory>("efficient");
-  const { data: models = NO_MODELS, isError, isPending } = useAvailableModels();
 
   const currentEffort = parseEffortLevel(effort ?? DEFAULT_EFFORT_LEVEL);
   const selectedMode = modelModeOf(value);
-  const activeModel = selectedMode
-    ? MODEL_MODES[selectedMode]
-    : (models.find((m) => m.id === value) ?? models.find((m) => m.isDefault) ?? models[0]);
-  const selectedId = activeModel?.id ?? value;
-  const visibleModels = modelsForCategory(models, tab);
-
-  const openPicker = () => {
-    if (!selectedMode && activeModel) setTab(modelCategory(activeModel));
-    setOpen(true);
-  };
+  const activeName = selectedMode
+    ? MODEL_MODES[selectedMode].name
+    : (AVAILABLE_MODELS.find((model) => model.id === value)?.name ?? value);
 
   const select = (modelId: string) => {
     onChange(modelId);
@@ -66,12 +49,6 @@ export function ModelSelect({
     if (next) onEffortChange(next);
   };
 
-  const moveTab = (direction: 1 | -1) => {
-    const index = MODEL_CATEGORIES.indexOf(tab);
-    const next = MODEL_CATEGORIES[(index + direction + MODEL_CATEGORIES.length) % MODEL_CATEGORIES.length];
-    if (next) setTab(next);
-  };
-
   return (
     <div className="relative">
       <button
@@ -81,10 +58,10 @@ export function ModelSelect({
         aria-expanded={open}
         aria-label="Select model"
         title={selectedMode ? MODEL_MODES[selectedMode].description : undefined}
-        onClick={() => (open ? setOpen(false) : openPicker())}
+        onClick={() => setOpen(!open)}
         className="flex cursor-pointer items-center gap-1 rounded-xl px-2 py-1 text-xs text-foreground-secondary transition-colors hover:bg-surface-3 hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
       >
-        <span className="font-medium text-foreground">{activeModel?.name ?? "Model"}</span>
+        <span className="font-medium text-foreground">{activeName}</span>
         <span className="text-muted">{EFFORT_LABEL[currentEffort]}</span>
         <ChevronDown className="size-3 text-muted" />
       </button>
@@ -109,42 +86,6 @@ export function ModelSelect({
                 />
               ))}
             </div>
-            <div className="my-1 border-t border-border-soft" />
-            <CategoryTabs tab={tab} onTab={setTab} onMove={moveTab} />
-
-            <div
-              role="tabpanel"
-              id={`model-panel-${tab}`}
-              aria-labelledby={`model-tab-${tab}`}
-              className="max-h-64 space-y-0.5 overflow-y-auto pr-1"
-            >
-              {isError && (
-                <p className="px-3 py-2 text-[11px] text-muted">Couldn't refresh models. Showing the last known list.</p>
-              )}
-              {isPending && models.length === 0 && (
-                <p className="px-3 py-2 text-[11px] text-muted">Loading models…</p>
-              )}
-              {!isError && !isPending && models.length === 0 && (
-                <p className="px-3 py-2 text-[11px] text-muted">No models available.</p>
-              )}
-              {models.length > 0 && visibleModels.length === 0 && (
-                <p className="px-3 py-2 text-[11px] text-muted">
-                  No {MODEL_CATEGORY_LABEL[tab].toLowerCase()} models.
-                </p>
-              )}
-              <div role="listbox" aria-label={MODEL_CATEGORY_LABEL[tab]}>
-                {visibleModels.map((item) => (
-                  <ModelOptionRow
-                    key={item.id}
-                    item={item}
-                    isSelected={selectedId === item.id}
-                    isLocked={!canUseModel(plan, item.id)}
-                    onSelect={() => select(item.id)}
-                  />
-                ))}
-              </div>
-            </div>
-
             <div className="my-1 border-t border-border-soft" />
             <EffortRow effort={currentEffort} onCycle={cycleEffort} />
           </div>

@@ -12,6 +12,7 @@ import { recordTurnCommit } from "../record-turn-commit";
 import { worktreeHeadSha } from "../replay-turn";
 import type { ReviewOutcome } from "../testing-agent";
 import { decideVerdict } from "../turn-verdict";
+import { saveThumbnail } from "../thumbnail";
 import { mergeCandidate, type CandidateTurn } from "../verified-merge";
 import { clearRevisions, collectIdentity, revisionState, revisionVerdict, treeHashOf } from "../workspace-revision";
 import type { JobLease } from "./job-lease";
@@ -135,6 +136,7 @@ export async function finishTurn(env: TurnEnv, input: FinishInput): Promise<stri
   const triggeringPrompt = priorRows.at(-1)?.content ?? "";
   await commitAndMergeLocked(env, input, { stopReason, prompt: triggeringPrompt });
   clearRevisions(worktreeDir);
+  if (outcome.verificationPassed) await saveThumbnail(env.context.job.projectId, worktreeDir);
   await assertFenceCurrent(fence);
   await prisma.session.update({
     where: { id: session.id },

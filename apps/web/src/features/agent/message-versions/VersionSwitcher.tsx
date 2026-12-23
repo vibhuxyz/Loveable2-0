@@ -2,7 +2,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { VersionInfo } from "./apply-version-view";
 
 const ARROW_CLASS =
-  "grid size-5 cursor-pointer place-items-center rounded-md text-muted transition-colors hover:text-white disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:text-muted";
+  "grid size-5 cursor-pointer place-items-center rounded-md text-muted transition-colors hover:text-foreground disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:text-muted";
 
 export function VersionSwitcher({ info, onSelect }: { info: VersionInfo; onSelect: (seq: number) => void }) {
   const { previousSeq, nextSeq } = info;

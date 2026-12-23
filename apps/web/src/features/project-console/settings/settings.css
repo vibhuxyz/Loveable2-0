@@ -1,0 +1,7 @@
+[data-settings-panel] {
+  background: var(--color-slate-50) url("../../../assets/dashboard-sky.webp") center top / 100% 25rem no-repeat;
+}
+
+@media (width < 40rem) {
+  [data-settings-panel] { background-size: 150% 22rem; }
+}

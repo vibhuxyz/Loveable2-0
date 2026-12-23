@@ -10,11 +10,13 @@ import { RuntimeEnvironmentBadge } from "@/features/projects/runtime-environment
 import type { Project } from "@/features/projects/schemas/projectSchemas";
 
 export function ProjectConsoleProjectHeader({
+  heading: Heading,
   projectName,
   project,
   onOpenSandbox,
   onOpenDeploy,
 }: {
+  heading: "h1" | "h2";
   projectName: string;
   project?: Project;
   onOpenSandbox: () => void;
@@ -53,9 +55,9 @@ export function ProjectConsoleProjectHeader({
           </div>
           <div className="min-w-0 wrap-break-word">
             <div className="flex flex-wrap items-center gap-2.5">
-              <h1 className="text-xl font-extrabold tracking-tight text-white sm:text-2xl">
+              <Heading className="min-w-0 text-xl font-extrabold tracking-tight wrap-anywhere text-console-label sm:text-2xl">
                 {projectName}
-              </h1>
+              </Heading>
               <RuntimeEnvironmentBadge
                 status={status}
                 hasProductionDeployment={project?.hasProductionDeployment ?? false}
@@ -67,7 +69,7 @@ export function ProjectConsoleProjectHeader({
                 href={preview}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center gap-1 text-muted transition-colors hover:text-foreground hover:underline"
+                className="flex min-w-0 items-center gap-1 text-muted transition-colors hover:text-foreground hover:underline"
               >
                 <span className="break-all">{domain}</span>
                 <ExternalLink className="size-3" />
@@ -111,9 +113,10 @@ export function ProjectConsoleProjectHeader({
           <button
             type="button"
             onClick={onOpenDeploy}
+            data-deploy
             className="flex cursor-pointer items-center gap-1.5 rounded-xl bg-lime px-4 py-2 text-xs font-black text-black shadow-lg shadow-lime/20 transition-all hover:bg-lime/90"
           >
-            <Rocket className="size-3.5 fill-black" />
+            <Rocket className="size-3.5 fill-current" />
             <span>Deploy</span>
           </button>
         </div>

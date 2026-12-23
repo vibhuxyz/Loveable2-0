@@ -25,7 +25,7 @@ export function DeviceSwitcher({ device, onSelect }: DeviceSwitcherProps) {
           className={cn(
             "grid size-7 cursor-pointer place-items-center rounded-md transition-colors",
             device === id
-              ? "bg-surface-3 text-foreground"
+              ? "bg-white text-blue-700 shadow-xs"
               : "text-muted hover:text-foreground-secondary",
           )}
         >

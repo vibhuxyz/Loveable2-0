@@ -40,6 +40,7 @@ import { approvalRouter } from "./routes/approval";
 import { startAutomaticPhotos } from "./assets";
 import { assetsRouter } from "./routes/assets";
 import { browserScreenshotsRouter } from "./routes/browser-screenshots";
+import { projectThumbnailRouter } from "./routes/project-thumbnail";
 import { unsplashRouter } from "./routes/unsplash";
 import { handlePreviewUpgrade } from "./preview";
 import { previewRouter, sessionPort } from "./routes/preview";
@@ -166,6 +167,7 @@ app.use(approvalRouter);
 app.use(assetsRouter);
 app.use(attachmentRouter);
 app.use(browserScreenshotsRouter);
+app.use(projectThumbnailRouter);
 app.use(unsplashRouter);
 
 app.use(

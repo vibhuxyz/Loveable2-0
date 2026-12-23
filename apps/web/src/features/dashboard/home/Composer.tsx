@@ -33,13 +33,13 @@ function useStartProject() {
   const create = useCreateProject();
   const navigate = useNavigate();
   const [failure, setFailure] = useState("");
-  function start(description: string, prefix: string) {
+  function start(description: string) {
     const prompt = description.trim();
-    if (!prompt || create.isPending || prompt.length + prefix.length > MAX_PROMPT_LENGTH) return;
+    if (!prompt || create.isPending || prompt.length > MAX_PROMPT_LENGTH) return;
     setFailure("");
     create.mutate({ name: projectName(prompt), templateId: "nextjs-fullstack", starterId: null, integrations: [] }, {
       onSuccess(project) {
-        pendingPromptStore.getState().request({ projectId: project.id, prompt: prefix + prompt });
+        pendingPromptStore.getState().request({ projectId: project.id, prompt });
         void navigate({ to: "/p/$projectId", params: { projectId: project.id }, search: { view: "editor" } })
           .catch(() => setFailure("Project created. Open it from your apps to continue."));
       },
@@ -51,10 +51,10 @@ function useStartProject() {
 export function Composer({ openTools }: { openTools: (prompt: string) => void }) {
   const [initial] = useState(readDraft);
   const box = usePromptBox(initial);
-  const { mode, description } = box;
+  const { description } = box;
   useEffect(() => { if (initial) clearDraft(); }, [initial]);
   const { start, isPending, error } = useStartProject();
-  const configure = () => openTools(description.trim() ? mode.prefix + description.trim() : "");
+  const configure = () => openTools(description.trim());
   return (
     <section className="mx-auto w-full max-w-4xl px-4 pb-9 text-center">
       <button type="button" disabled={isPending} onClick={configure}
@@ -70,7 +70,7 @@ export function Composer({ openTools }: { openTools: (prompt: string) => void })
       <h1 className="mt-14 mb-7 text-2xl font-medium tracking-[-0.045em] text-white text-shadow-sm sm:mt-20 sm:text-[clamp(1.5rem,1.7vw,2rem)]">
         Start with one prompt. You can change everything later.
       </h1>
-      <PromptBox box={box} onSubmit={() => start(description, mode.prefix)} onTools={configure}
+      <PromptBox box={box} onSubmit={() => start(description)} onTools={configure}
         toolsLabel="Choose a starter or connect tools" isPending={isPending} error={error} />
       <Suggestions choose={box.choose} />
     </section>

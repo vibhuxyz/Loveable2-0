@@ -28,10 +28,10 @@ async function render(projects: readonly Project[]) {
   );
 }
 
-test("signed-in home links each project to its own settings and editor", async () => {
+test("signed-in home links each project to its own console and editor", async () => {
   const html = await render([APP, { ...APP, id: "cafe", name: "Bean Lane", previewUrl: null }]);
   for (const id of [APP.id, "cafe"]) {
-    expect(html).toContain(`href="/p/${id}?view=settings"`);
+    expect(html).toContain(`href="/p/${id}?view=console"`);
     expect(html).toContain(`href="/p/${id}?view=editor"`);
   }
   expect(html).toContain("Ghar Ka Naksha");

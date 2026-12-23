@@ -6,6 +6,7 @@ import {
   createWorkspace,
   deleteWorkspace,
   getDevServerPort,
+  getLivePreviewPort,
   startDevServer,
   stopDevServer,
 } from "../workspace/manager";
@@ -22,7 +23,7 @@ function serializeProject(p: {
   vercelProjectId: string | null;
   createdAt: Date;
 }): ProjectResponse {
-  const port = getDevServerPort(p.id);
+  const port = getLivePreviewPort(p.id);
   return {
     id: p.id,
     name: p.name,

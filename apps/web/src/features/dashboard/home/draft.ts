@@ -1,18 +1,17 @@
 import { z } from "zod";
-import { MAX_PROMPT_LENGTH, MODES } from "./ideas";
+import { MAX_PROMPT_LENGTH } from "./ideas";
 
 const KEY = "landing.build-draft";
 const LIFETIME_MS = 15 * 60 * 1000;
 const Draft = z.object({
   description: z.string().max(MAX_PROMPT_LENGTH),
-  mode: z.string().max(32),
   expires: z.number(),
 });
 
-export function saveDraft(description: string, mode: string) {
+export function saveDraft(description: string) {
   const expires = Date.now() + LIFETIME_MS;
   try {
-    sessionStorage.setItem(KEY, JSON.stringify({ description, mode, expires }));
+    sessionStorage.setItem(KEY, JSON.stringify({ description, expires }));
     return true;
   } catch (error) {
     if (!(error instanceof DOMException)) throw error;
@@ -27,9 +26,7 @@ export function readDraft() {
     if (!raw || raw.length > MAX_PROMPT_LENGTH * 6 + 256) return undefined;
     const parsed = Draft.safeParse(JSON.parse(raw));
     if (!parsed.success || parsed.data.expires <= Date.now()) return undefined;
-    const mode = MODES.find((item) => item.label === parsed.data.mode);
-    if (!mode || mode.prefix.length + parsed.data.description.length > MAX_PROMPT_LENGTH) return undefined;
-    return { mode, description: parsed.data.description };
+    return parsed.data.description;
   } catch (error) {
     if (error instanceof SyntaxError || error instanceof DOMException) return undefined;
     throw error;

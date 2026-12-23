@@ -10,6 +10,8 @@ const API_BASE = (import.meta.env.VITE_API_URL ?? "http://localhost:3001").repla
 );
 
 const TOKEN_STORAGE_KEY = "appwright.token";
+const LOGIN_PATH = "/auth/login";
+const UNREACHABLE_MESSAGE = "Cannot reach the server. Check your connection and try again.";
 
 export function apiUrl(path: string): string {
   return `${API_BASE}${path}`;
@@ -44,7 +46,7 @@ function messageFromErrorBody(body: unknown, fallback: string): string {
 }
 
 async function rejectIfBad(res: Response): Promise<void> {
-  if (res.status === 401) {
+  if (res.status === 401 && !res.url.endsWith(LOGIN_PATH)) {
     setToken(null);
     window.dispatchEvent(new Event("appwright:unauthorized"));
     throw new Error("Your session expired. Please sign in again.");
@@ -68,7 +70,12 @@ function request(path: string, init: RequestInit = {}): Promise<Response> {
   return fetch(`${API_BASE}${path}`, {
     ...init,
     headers: authHeaders(init.headers as Record<string, string> | undefined),
-  });
+  }).catch(rethrowAsUnreachable);
+}
+
+function rethrowAsUnreachable(error: unknown): never {
+  if (error instanceof TypeError) throw new Error(UNREACHABLE_MESSAGE, { cause: error });
+  throw error;
 }
 
 // Centralized client every feature's api module goes through — one place to

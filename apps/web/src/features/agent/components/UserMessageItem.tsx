@@ -15,9 +15,9 @@ export function UserMessageItem({ msg, editing }: { msg: Msg; editing?: UserMess
   return (
     <div className="flex max-w-[88%] flex-col items-end gap-1.5 self-end sm:max-w-[80%]">
       <div className="flex items-center gap-1.5 text-[11px] font-medium text-muted">
-        <span className="font-semibold text-[#E3FC18]">You</span>
-        <div className="grid size-5.5 place-items-center rounded-full bg-[#E3FC18] text-black shadow-xs">
-          <User className="size-3 text-black" />
+        <span className="font-semibold text-lime">You</span>
+        <div className="grid size-5.5 place-items-center rounded-full bg-blue-100 text-blue-700 shadow-xs">
+          <User className="size-3" />
         </div>
       </div>
 

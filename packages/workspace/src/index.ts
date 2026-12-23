@@ -27,6 +27,10 @@ export function sessionBrowserReportPath(
   return path.join(workspacePath(projectId), "browser-reports", sessionId);
 }
 
+export function projectThumbnailPath(projectId: string): string {
+  return path.join(workspacePath(projectId), "thumbnail.png");
+}
+
 export {
   applyComposition,
   planComposition,

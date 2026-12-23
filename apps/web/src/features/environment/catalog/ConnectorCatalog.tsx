@@ -21,6 +21,7 @@ const FILTERS: { id: CatalogFilter; label: string }[] = [
 interface ConnectorCatalogProps {
   projectId: string;
   environment: IntegrationEnvironment;
+  onIntegrate?: () => void;
   initialCategory?: CatalogFilter;
 }
 
@@ -33,7 +34,7 @@ function startIntegration(entry: IntegrationCatalogEntry) {
   useWorkspaceStore.getState().setActiveTab("preview");
 }
 
-export function ConnectorCatalog({ projectId, environment, initialCategory = "all" }: ConnectorCatalogProps) {
+export function ConnectorCatalog({ projectId, environment, onIntegrate, initialCategory = "all" }: ConnectorCatalogProps) {
   const [filter, setFilter] = useState<CatalogFilter>(initialCategory);
   const [searchText, setSearchText] = useState("");
   const [selectedProvider, setSelectedProvider] = useState<string | null>(null);
@@ -85,7 +86,10 @@ export function ConnectorCatalog({ projectId, environment, initialCategory = "al
             configuration={data?.configurations.find(
               (item) => item.provider === entry.provider && item.environment === environment,
             )}
-            onIntegrate={() => startIntegration(entry)}
+            onIntegrate={() => {
+              startIntegration(entry);
+              onIntegrate?.();
+            }}
             onConfigure={() => setSelectedProvider(entry.provider)}
           />
         ))}

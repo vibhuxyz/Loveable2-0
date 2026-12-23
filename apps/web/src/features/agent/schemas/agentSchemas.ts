@@ -78,6 +78,7 @@ export const msgSchema = z.object({
       summaryTitle: z.string().optional(),
       summaryBullets: z.array(z.string()).optional(),
       summaryNote: z.string().optional(),
+      merge: z.object({ merged: z.boolean() }).optional().catch(undefined),
     })
     .nullable(),
   createdAt: z.string(),

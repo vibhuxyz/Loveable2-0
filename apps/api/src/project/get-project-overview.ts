@@ -2,7 +2,7 @@ import type { ProjectOverviewResponse } from "@repo/contracts";
 import { listProjectPaths } from "@repo/contracts/files";
 import { prisma } from "@repo/db";
 import { getRecentCommits } from "@repo/tools";
-import { getDevServerPort, projectRepoPath } from "../workspace/manager";
+import { getLivePreviewPort, projectRepoPath } from "../workspace/manager";
 
 interface ActivityItem {
   id: string;
@@ -50,7 +50,7 @@ export async function getProjectOverview(
     getRecentCommits(repoDir, 5),
   ]);
 
-  const devPort = getDevServerPort(project.id);
+  const devPort = getLivePreviewPort(project.id);
   const isDevRunning = Boolean(devPort);
   const devUrl = devPort ? `http://localhost:${devPort}` : null;
 

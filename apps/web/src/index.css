@@ -9,6 +9,10 @@
  * The mistake this palette is built to prevent is lime/pink everywhere.
  */
 @theme {
+  --color-console-chrome: #0c0f16;
+  --color-console-inset: #121622;
+  --color-console-selected: #181d2c;
+  --color-console-label: white;
   /* Marketing landing page typeface — kept off the app shell's font-family */
   --font-geist: "Geist", system-ui, sans-serif;
   --font-geist-mono: "Geist Mono", ui-monospace, monospace;

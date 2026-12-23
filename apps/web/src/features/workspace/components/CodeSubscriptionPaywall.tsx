@@ -4,11 +4,11 @@ export function CodeSubscriptionPaywall({ onUpgrade }: { onUpgrade: () => void }
   return (
     <div className="flex min-h-0 flex-1 items-center justify-center p-6">
       <div className="flex max-w-md flex-col items-center rounded-2xl border border-border-soft bg-surface-2 p-8 text-center shadow-xl">
-        <div className="relative mb-4 grid size-14 place-items-center rounded-2xl border border-[#E3FC18]/30 bg-[#E3FC18]/10 text-[#E3FC18]">
+        <div className="relative mb-4 grid size-14 place-items-center rounded-2xl border border-lime/30 bg-lime/10 text-lime">
           <Lock className="size-7" />
         </div>
 
-        <span className="mb-2 rounded-full border border-[#E3FC18]/30 bg-[#E3FC18]/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#E3FC18]">
+        <span className="mb-2 rounded-full border border-lime/30 bg-lime/10 px-2.5 py-0.5 text-[11px] font-semibold text-lime">
           PAID FEATURE
         </span>
 
@@ -24,15 +24,15 @@ export function CodeSubscriptionPaywall({ onUpgrade }: { onUpgrade: () => void }
 
         <div className="my-6 flex w-full flex-col gap-2.5 rounded-xl border border-border-soft/60 bg-surface/60 p-4 text-left text-xs text-foreground-secondary">
           <div className="flex items-center gap-2.5">
-            <Code2 className="size-4 shrink-0 text-[#E3FC18]" />
+            <Code2 className="size-4 shrink-0 text-lime" />
             <span>Full project file tree & Monaco editor</span>
           </div>
           <div className="flex items-center gap-2.5">
-            <Download className="size-4 shrink-0 text-[#E3FC18]" />
+            <Download className="size-4 shrink-0 text-lime" />
             <span>Download complete codebase as a .zip archive</span>
           </div>
           <div className="flex items-center gap-2.5">
-            <GitBranch className="size-4 shrink-0 text-[#E3FC18]" />
+            <GitBranch className="size-4 shrink-0 text-lime" />
             <span>Inspect git branches, isolated worktrees & diffs</span>
           </div>
         </div>
@@ -40,7 +40,7 @@ export function CodeSubscriptionPaywall({ onUpgrade }: { onUpgrade: () => void }
         <button
           type="button"
           onClick={onUpgrade}
-          className="flex cursor-pointer items-center gap-2 rounded-xl bg-[#E3FC18] px-6 py-2.5 text-xs font-bold text-black shadow-md transition-all hover:brightness-105 active:scale-95"
+          className="flex cursor-pointer items-center gap-2 rounded-xl bg-lime px-6 py-2.5 text-xs font-bold text-white shadow-md transition-all hover:brightness-105 active:scale-95"
         >
           <Sparkles className="size-4 fill-current" />
           <span>Upgrade to Standard — See & Download Code</span>

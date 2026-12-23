@@ -18,7 +18,7 @@ export function DatabasePane({
         title="Database"
         badge={projectName && <span className="truncate text-xs text-muted">{projectName}</span>}
       />
-      <div className="min-h-0 flex-1 overflow-y-auto p-4">
+      <div data-console-tools className="min-h-0 flex-1 overflow-y-auto p-4">
         <ProjectDatabaseView projectId={projectId} projectName={projectName} templateId={templateId} />
       </div>
     </Panel>

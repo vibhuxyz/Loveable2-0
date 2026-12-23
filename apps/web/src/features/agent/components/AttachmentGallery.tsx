@@ -65,7 +65,7 @@ export function AttachmentGallery({
                 key={img.id}
                 type="button"
                 onClick={() => src && setActiveImage(src)}
-                className="group relative size-16 cursor-pointer overflow-hidden rounded-xl border border-white/10 bg-black/40 transition hover:border-[#E3FC18]/60 focus:outline-none"
+                className="group relative size-16 cursor-pointer overflow-hidden rounded-xl border border-white/10 bg-black/40 transition hover:border-lime/60 focus:outline-none"
               >
                 {src ? (
                   <img
@@ -89,13 +89,13 @@ export function AttachmentGallery({
           {documents.map((doc) => (
             <div
               key={doc.id}
-              className="flex items-center gap-2 rounded-xl border border-white/10 bg-black/30 px-2.5 py-1.5 text-xs text-white/90 shadow-xs"
+              className="flex items-center gap-2 rounded-xl border border-border bg-surface px-2.5 py-1.5 text-xs text-foreground shadow-xs"
             >
-              <div className="grid size-6 place-items-center rounded-md bg-[#E3FC18]/10 text-[#E3FC18]">
+              <div className="grid size-6 place-items-center rounded-md bg-lime/10 text-lime">
                 <FileText className="size-3.5" />
               </div>
-              <div className="flex flex-col min-w-0 max-w-44">
-                <span className="truncate text-[11px] font-medium leading-tight">
+              <div className="flex max-w-44 min-w-0 flex-col">
+                <span className="truncate text-[11px] leading-tight font-medium">
                   {doc.name}
                 </span>
                 <span className="text-[10px] text-muted">

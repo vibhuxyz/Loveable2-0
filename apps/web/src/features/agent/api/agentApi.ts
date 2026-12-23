@@ -13,7 +13,6 @@ import {
 } from "@repo/contracts";
 import { httpClient } from "@/shared/lib/httpClient";
 import {
-  availableModelSchema,
   msgSchema,
   sessionPreviewSchema,
   sessionSchema,
@@ -39,10 +38,6 @@ export interface SendMessagePayload {
 }
 
 export const agentApi = {
-  getAvailableModels: (signal?: AbortSignal) =>
-    httpClient
-      .get("/models", signal)
-      .then((r) => z.array(availableModelSchema).parse(r)),
   listSessions: (projectId: string) =>
     httpClient
       .get(`/project/${projectId}/sessions`)

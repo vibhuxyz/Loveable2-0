@@ -55,7 +55,7 @@ export async function renewJobLease(
   leaseDurationMs: number,
 ): Promise<void> {
   const renewed = await prisma.job.updateMany({
-    where: { id: jobId, workerId, fencingToken },
+    where: { id: jobId, workerId, fencingToken, status: { notIn: TERMINAL_STATUSES } },
     data: { leaseExpiresAt: new Date(Date.now() + leaseDurationMs) },
   });
   if (renewed.count === 0) throw new StaleLeaseError(jobId, fencingToken);

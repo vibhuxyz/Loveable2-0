@@ -1,0 +1,15 @@
+[data-console-theme] button:enabled { cursor: pointer; }
+[data-console-theme] aside button:hover { background: var(--color-console-selected); }
+[data-console-theme] aside [aria-current] { color: var(--color-blue-700); }
+[data-console-theme] [data-deploy] {
+  background: var(--color-zinc-900);
+  color: var(--color-white);
+  box-shadow: var(--shadow-sm);
+}
+
+[data-console-theme] [data-deploy]:hover { background: var(--color-zinc-700); }
+
+@media (width < 40rem) {
+  [data-console-theme] [aria-label="User menu"] > :not(:first-child) { display: none; }
+  [data-console-theme] [aria-label="User menu"] { padding: 0; }
+}

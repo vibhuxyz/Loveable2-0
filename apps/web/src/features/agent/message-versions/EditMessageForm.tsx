@@ -30,7 +30,7 @@ export function EditMessageForm({
         onChange={(event) => setText(event.target.value)}
         onKeyDown={handleKeyDown}
         rows={Math.min(10, Math.max(3, text.split("\n").length))}
-        className="w-full resize-none rounded-lg border border-border bg-background px-3 py-2 text-[13px] leading-relaxed text-white outline-none focus:border-lime"
+        className="w-full resize-none rounded-lg border border-border bg-background px-3 py-2 text-[13px] leading-relaxed text-foreground outline-none focus:border-lime"
       />
       <div className="flex justify-end gap-2">
         <Button variant="outline" size="sm" onClick={onCancel}>Cancel</Button>

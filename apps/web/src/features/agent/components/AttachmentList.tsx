@@ -36,13 +36,13 @@ export function AttachmentList({
               className="size-7 rounded-md object-cover"
             />
           ) : (
-            <div className="grid size-7 place-items-center rounded-md bg-surface-2 text-[#E3FC18]">
+            <div className="grid size-7 place-items-center rounded-md bg-surface-2 text-lime">
               <FileText className="size-4" />
             </div>
           )}
 
-          <div className="flex flex-col min-w-0 max-w-36">
-            <span className="truncate text-[11px] font-medium leading-tight">
+          <div className="flex max-w-36 min-w-0 flex-col">
+            <span className="truncate text-[11px] leading-tight font-medium">
               {att.name}
             </span>
             <span className="text-[10px] text-muted">
@@ -64,7 +64,7 @@ export function AttachmentList({
 
       {isUploading && (
         <div className="flex items-center gap-1.5 rounded-xl border border-border-soft bg-surface px-2.5 py-1.5 text-xs text-muted">
-          <Loader2 className="size-3.5 animate-spin text-[#E3FC18]" />
+          <Loader2 className="size-3.5 animate-spin text-lime" />
           <span className="text-[11px]">Uploading…</span>
         </div>
       )}

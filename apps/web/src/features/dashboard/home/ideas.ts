@@ -1,11 +1,3 @@
-import { Layers, Smartphone, Video } from "lucide-react";
-
-export const MODES = [
-  { label: "Web app", icon: Layers, prefix: "" },
-  { label: "Mobile web", icon: Smartphone, prefix: "Build a mobile-first responsive web app. " },
-  { label: "Video site", icon: Video, prefix: "Build a video showcase website. " },
-] as const;
-
 export const IDEAS = [
   ["Wholesale order form for an indie food brand", "Digital menu for a coffee shop",
     "Client gallery for a wedding photographer", "Directory site for cafes in a city", "Listing site for a real estate agent"],

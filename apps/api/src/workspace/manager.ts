@@ -82,6 +82,7 @@ interface DevServer {
   port: number;
   envFingerprint: string;
   proc: ReturnType<typeof Bun.spawn>;
+  projectId: string;
 }
 
 const servers = new Map<string, DevServer>();
@@ -235,7 +236,7 @@ async function startServerAt(
         );
         logSystem(serverKey, `Starting dev server on port ${port}`);
         captureServerLogs(serverKey, proc);
-        servers.set(serverKey, { port, proc, envFingerprint: envFingerprint(runtimeEnv) });
+        servers.set(serverKey, { port, proc, envFingerprint: envFingerprint(runtimeEnv), projectId: envProjectId });
 
         const healthy = await waitForServer(port);
         if (!healthy) {
@@ -259,6 +260,12 @@ async function startServerAt(
 
 export function getDevServerPort(projectId: string): number | undefined {
   return servers.get(projectId)?.port;
+}
+
+export function getLivePreviewPort(projectId: string): number | undefined {
+  const running = [...servers.entries()].filter(([, server]) => server.projectId === projectId && server.proc.exitCode === null);
+  const main = running.find(([key]) => key === projectId);
+  return (main ?? running.at(-1))?.[1].port;
 }
 
 export function stopDevServer(projectId: string): void {

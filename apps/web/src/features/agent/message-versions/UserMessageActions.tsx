@@ -5,7 +5,7 @@ import type { VersionInfo } from "./apply-version-view";
 
 const COPIED_RESET_MS = 1500;
 const ICON_BUTTON_CLASS =
-  "grid size-6 cursor-pointer place-items-center rounded-md text-muted transition-colors hover:bg-surface-3 hover:text-white";
+  "grid size-6 cursor-pointer place-items-center rounded-md text-muted transition-colors hover:bg-surface-3 hover:text-foreground";
 
 export interface UserMessageControls {
   readonly version: VersionInfo | null;

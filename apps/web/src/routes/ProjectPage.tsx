@@ -1,19 +1,20 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useProject, useProjects } from "@/features/projects/hooks/useProjects";
 import { ProjectWorkspace } from "@/features/workspace";
-import { ProjectConsoleView } from "@/features/project-console";
+import { ProjectConsoleView, type ConsoleTab } from "@/features/project-console";
 import { DeployPreflightHost } from "@/features/deployments";
+import "@/app/layouts/project-theme.css";
 
 export function ProjectPage({
   projectId,
   initialView,
 }: {
   projectId: string;
-  initialView?: "editor" | "console" | "settings";
+  initialView?: "editor" | ConsoleTab;
 }) {
   const navigate = useNavigate();
   const viewMode = initialView ?? "editor";
-  const openView = (view: "editor" | "console") =>
+  const openView = (view: "editor" | ConsoleTab) =>
     navigate({ to: "/p/$projectId", params: { projectId }, search: { view } });
 
   const { data: singleProject, error } = useProject(projectId);
@@ -28,7 +29,7 @@ export function ProjectPage({
 
   return (
     <>
-      {viewMode === "editor" ? (
+      {viewMode === "editor" || !currentProject ? (
         <ProjectWorkspace
           projectId={projectId}
           onOpenConsole={() => void openView("console")}
@@ -36,7 +37,8 @@ export function ProjectPage({
       ) : (
         <ProjectConsoleView
           key={projectId + viewMode}
-          initialTab={viewMode === "settings" ? "settings" : "overview"}
+          activeTab={viewMode}
+          onSelectTab={(tab) => void openView(tab)}
           projectName={projectName}
           project={currentProject}
           onOpenSandbox={() => void openView("editor")}

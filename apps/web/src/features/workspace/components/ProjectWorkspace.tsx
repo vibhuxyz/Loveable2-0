@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAuthStore } from "@/stores/authStore";
 import { setBalance, useBalance } from "@/features/billing/hooks/useCredits";
@@ -24,6 +25,7 @@ import { DatabasePane } from "./DatabasePane";
 import { PlaceholderPane } from "./PlaceholderPane";
 import { useTouchedFiles } from "../hooks/useTouchedFiles";
 import { ProjectEnvironmentView } from "@/features/environment";
+import "./editor.css";
 
 export function ProjectWorkspace({
   projectId,
@@ -32,6 +34,7 @@ export function ProjectWorkspace({
   projectId: string;
   onOpenConsole?: () => void;
 }) {
+  const [mobilePane, setMobilePane] = useState<"Chat" | "Workspace">("Chat");
   const { data: project } = useProject(projectId);
   const { data: session } = useSession(projectId);
   const user = useAuthStore((s) => s.user);
@@ -95,13 +98,13 @@ export function ProjectWorkspace({
         );
       case "connectors":
         return (
-          <div className="min-h-0 flex-1 overflow-y-auto">
-            <ProjectEnvironmentView projectId={projectId} projectName={project?.name ?? projectId} section="connectors" />
+          <div data-console-tools className="min-h-0 flex-1 overflow-y-auto rounded-2xl border border-border bg-surface p-4">
+            <ProjectEnvironmentView projectId={projectId} projectName={project?.name ?? projectId} section="connectors" onIntegrate={() => setMobilePane("Chat")} />
           </div>
         );
       case "secrets":
         return (
-          <div className="min-h-0 flex-1 overflow-y-auto">
+          <div data-console-tools className="min-h-0 flex-1 overflow-y-auto rounded-2xl border border-border bg-surface p-4">
             <ProjectEnvironmentView projectId={projectId} projectName={project?.name ?? projectId} section="secrets" />
           </div>
         );
@@ -109,7 +112,7 @@ export function ProjectWorkspace({
   };
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col bg-background text-foreground">
+    <div data-editor className="flex min-h-0 flex-1 flex-col">
       <ProjectHeader
         projectId={projectId}
         project={project}
@@ -121,7 +124,15 @@ export function ProjectWorkspace({
         onNewChat={newChat.start}
       />
 
-      <div className="flex min-h-0 flex-1 p-4">
+      <div data-editor-body data-pane={mobilePane} className="flex min-h-0 flex-1 flex-col gap-2 p-2 lg:p-4">
+        <div role="group" aria-label="Editor panels" className="grid grid-cols-2 rounded-xl bg-surface-2 p-1 lg:hidden">
+          {(["Chat", "Workspace"] as const).map((pane) => (
+            <button key={pane} type="button" aria-pressed={mobilePane === pane} onClick={() => setMobilePane(pane)}
+              className="rounded-lg py-2 text-sm font-semibold text-muted aria-pressed:bg-white aria-pressed:text-blue-700 aria-pressed:shadow-xs">
+              {pane}
+            </button>
+          ))}
+        </div>
         <SplitPane
           storageKey="workspace"
           defaultRatio={0.3}

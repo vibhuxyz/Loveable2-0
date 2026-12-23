@@ -27,7 +27,7 @@ export async function runInstall(
     return { ok: true, check: "install", errors: [] };
   }
   await unlinkNodeModulesSymlink(cwd);
-  const proc = Bun.spawn(["bun", "install"], {
+  const proc = Bun.spawn(["bun", "install", "--no-save"], {
     cwd,
     stdout: "ignore",
     stderr: "pipe",

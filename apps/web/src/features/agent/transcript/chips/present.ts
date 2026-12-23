@@ -1,15 +1,8 @@
 import type { Msg } from "../../schemas/agentSchemas";
-import type { TranscriptItem } from "../types";
+import type { HandoffCard, TranscriptItem } from "../types";
 
 const DELEGATED = /^Delegated to ([^:]+?)(?::|$)/;
 const STATUS_LABELS: ReadonlySet<string> = new Set(["Memory Fetched", "Listing your available API keys"]);
-
-export interface HandoffCard {
-  readonly title: string;
-  readonly bullets: readonly string[];
-  readonly note?: string;
-  readonly createdPath?: string;
-}
 
 export interface AgentPresentation {
   readonly text: string | null;
@@ -45,11 +38,29 @@ function agentName(item: Extract<TranscriptItem, { kind: "agent" }>): string | u
   return item.text.data?.delegation ?? delegationAgent(item.text.content);
 }
 
+function placeSummaryAfterMerge(items: readonly TranscriptItem[]): TranscriptItem[] {
+  const placed = [...items];
+  let pending: { index: number; card: HandoffCard } | null = null;
+  for (const [index, item] of items.entries()) {
+    if (item.kind === "user") pending = null;
+    if (item.kind !== "agent" || !item.text) continue;
+    const card = handoffCard(item.text);
+    if (card) pending = { index, card };
+    if (!pending || !item.text.data?.merge?.merged) continue;
+    const source = placed[pending.index];
+    if (source?.kind === "agent") placed[pending.index] = { ...source, isSummaryMoved: true };
+    placed[index] = { ...item, movedSummary: pending.card };
+    pending = null;
+  }
+  return placed;
+}
+
 export function visibleTranscriptItems(items: readonly TranscriptItem[], agent: string | null): TranscriptItem[] {
-  if (!agent) return [...items];
+  const placed = placeSummaryAfterMerge(items);
+  if (!agent) return placed;
   const kept: TranscriptItem[] = [];
   let active = false;
-  for (const item of items) {
+  for (const item of placed) {
     if (item.kind !== "agent") {
       kept.push(item);
       continue;

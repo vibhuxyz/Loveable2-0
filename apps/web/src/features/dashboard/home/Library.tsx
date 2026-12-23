@@ -1,8 +1,9 @@
 import { lazy, Suspense, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { AppWindow, Ellipsis, Hammer, Laptop, LayoutGrid, Radio, Search } from "lucide-react";
+import { Ellipsis, Hammer, Laptop, LayoutGrid, Radio, Search } from "lucide-react";
 import { useProjects } from "@/features/projects/hooks/useProjects";
 import type { Project } from "@/features/projects/schemas/projectSchemas";
+import { ProjectThumbnail } from "./thumbnail";
 
 const DeleteModal = lazy(() => import("@/features/projects/components/DeleteProjectModal").then((module) => ({ default: module.DeleteProjectModal })));
 const FILTERS = [
@@ -14,32 +15,14 @@ const FILTERS = [
 const DATE = new Intl.DateTimeFormat(undefined, { dateStyle: "medium" });
 const PAGE_SIZE = 20;
 
-function Thumbnail({ project }: { project: Project }) {
-  const url = project.previewUrl;
-  return (
-    <span aria-hidden="true" className="pointer-events-none grid aspect-8/5 w-24 shrink-0 place-items-center overflow-hidden rounded-xl border border-black/5 bg-white shadow-xs sm:w-36">
-      {url && /^https?:\/\//i.test(url) ? (
-        <span className="relative size-full overflow-hidden">
-          <iframe src={url} title={project.name} loading="lazy" sandbox="allow-scripts" tabIndex={-1}
-            className="absolute top-0 left-0 size-[1000%] origin-top-left scale-10 border-0" />
-        </span>
-      ) : (
-        <span className="grid size-full place-items-center bg-linear-to-br from-sky-100 via-white to-indigo-100 text-sky-800">
-          <AppWindow size={28} />
-        </span>
-      )}
-    </span>
-  );
-}
-
 function ProjectRow({ project, remove }: { project: Project; remove: () => void }) {
   const params = { projectId: project.id };
   const created = Date.parse(project.createdAt);
   return (
     <li className="relative flex items-center gap-2 rounded-2xl p-2 focus-within:bg-white hover:bg-white">
-      <Link to="/p/$projectId" params={params} search={{ view: "settings" }}
+      <Link to="/p/$projectId" params={params} search={{ view: "console" }}
         className="flex min-w-0 flex-1 items-center gap-3 rounded-xl sm:gap-4">
-        <Thumbnail project={project} />
+        <ProjectThumbnail project={project} />
         <span className="min-w-0">
           <span className="block truncate text-sm font-semibold">{project.name}</span>
           <span className="mt-1 block text-xs text-zinc-600">

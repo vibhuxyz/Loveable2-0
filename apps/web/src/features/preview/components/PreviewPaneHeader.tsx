@@ -27,6 +27,7 @@ export function PreviewPaneHeader({
   const active = running || checking;
   return (
     <PanelHeader
+      className="h-auto min-h-13 flex-wrap py-2"
       title="Live Preview"
       badge={<PreviewBadge active={active} text={badgeText} />}
       actions={

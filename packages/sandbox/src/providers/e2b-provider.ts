@@ -5,6 +5,7 @@ import { WarmPool } from "../pool";
 import { getSupervisorBundle } from "./e2b-bundle";
 import { collectUploadEntries } from "./e2b-upload";
 import { readWarmPoolSize } from "./e2b-warm-size";
+import { retryTransient } from "./retry-transient";
 import type { CreateSandboxOptions, SandboxProvider, SandboxProviderOptions } from "./types";
 
 const log = createLogger("e2b");
@@ -119,7 +120,13 @@ export class E2BSandboxProvider implements SandboxProvider {
     this.pool.refill();
   }
 
-  async create(opts: CreateSandboxOptions): Promise<SandboxClient> {
+  create(opts: CreateSandboxOptions): Promise<SandboxClient> {
+    return retryTransient(() => this.createOnce(opts), {
+      onRetry: (attempt, error) => log.warn("sandbox start hit a transient error, retrying", { projectId: opts.projectId, attempt, err: String(error) }),
+    });
+  }
+
+  private async createOnce(opts: CreateSandboxOptions): Promise<SandboxClient> {
     requireApiKey();
     const warm = this.pool.take() ?? (await this.bootBox(opts.maxWallClockMs));
     try {

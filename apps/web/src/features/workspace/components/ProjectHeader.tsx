@@ -49,10 +49,11 @@ function ProjectChip({
     <div className="relative flex min-w-0 items-center gap-2 rounded-full border border-border-soft bg-surface p-1">
       <button
         type="button"
+        aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
         className="flex min-w-0 cursor-pointer items-center gap-2 rounded-full py-0.5 pr-2 pl-0.5"
       >
-        <span className="grid size-7 shrink-0 place-items-center rounded-full bg-linear-to-br from-pink-light to-pink text-xs font-semibold text-white">
+        <span className="grid size-7 shrink-0 place-items-center rounded-full bg-linear-to-br from-indigo-500 to-blue-700 text-xs font-semibold text-white">
           {name.charAt(0).toLowerCase()}
         </span>
         <span className="max-w-45 truncate text-sm text-foreground">{name}</span>
@@ -69,7 +70,7 @@ function ProjectChip({
       {open && (
         <>
           <div className="fixed inset-0 z-10" onClick={() => setOpen(false)} />
-          <div className="absolute top-full left-0 z-20 mt-2 w-72 rounded-xl border border-border bg-surface p-1.5 shadow-2xl shadow-black/60">
+          <div className="absolute top-full left-0 z-20 mt-2 max-h-[75dvh] w-72 max-w-[80vw] overflow-y-auto rounded-xl border border-border bg-surface p-1.5 shadow-lg">
             <div className="truncate px-2.5 py-2 text-xs text-muted">
               {url ? host(url) : "preview starting…"}
             </div>
@@ -82,7 +83,7 @@ function ProjectChip({
                 }}
                 className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-sm text-foreground-secondary transition-colors hover:bg-surface-3 hover:text-foreground"
               >
-                <LayoutDashboard className="size-4" /> Project Console
+                <LayoutDashboard className="size-4" /> App overview
               </button>
             )}
             <a
@@ -123,10 +124,10 @@ function ProjectChip({
               className="flex w-full cursor-pointer items-center justify-between rounded-lg px-2.5 py-2 text-sm text-foreground-secondary transition-colors hover:bg-surface-3 hover:text-foreground"
             >
               <span className="flex items-center gap-2">
-                <Download className="size-4 text-[#E3FC18]" /> Download Codebase
+                <Download className="size-4 text-blue-700" /> Download Codebase
               </span>
               {user?.plan === "FREE" && (
-                <span className="rounded-sm bg-[#E3FC18]/15 px-1 py-0.5 text-[10px] font-bold text-[#E3FC18]">
+                <span className="rounded-sm bg-blue-50 px-1 py-0.5 text-[10px] font-bold text-blue-700">
                   Standard
                 </span>
               )}
@@ -168,7 +169,6 @@ export function ProjectHeader({
 }) {
   return (
     <AppHeader
-      session={session}
       onAddCredits={onAddCredits}
       onUpgrade={onUpgrade}
       project={
@@ -183,7 +183,7 @@ export function ProjectHeader({
           <NewChatButton isBusy={isNewChatBusy} onNewChat={onNewChat} />
         </div>
       }
-      actions={<DeployButton projectId={projectId} icon={<Rocket className="size-4 text-lime" />} />}
+      actions={<DeployButton projectId={projectId} icon={<Rocket className="size-4" />} />}
     />
   );
 }

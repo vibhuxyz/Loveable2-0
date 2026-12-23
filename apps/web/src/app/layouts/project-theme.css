@@ -1,0 +1,52 @@
+:is([data-console-theme], [data-editor] > header, [data-editor-body]) {
+  --color-console-chrome: var(--color-white);
+  --color-console-inset: var(--color-zinc-50);
+  --color-console-selected: var(--color-blue-50);
+  --color-console-label: var(--color-zinc-900);
+  --color-background: var(--color-white);
+  --color-surface: var(--color-white);
+  --color-surface-2: var(--color-zinc-100);
+  --color-surface-3: var(--color-zinc-200);
+  --color-foreground: var(--color-zinc-900);
+  --color-muted: var(--color-zinc-600);
+  --color-border: var(--color-zinc-200);
+  --color-border-soft: var(--color-zinc-200);
+  --color-lime: var(--color-blue-700);
+  --color-info: var(--color-blue-700);
+  --color-success: var(--color-emerald-700);
+  --color-danger: var(--color-red-700);
+  --color-warning: var(--color-amber-800);
+  --color-foreground-secondary: var(--color-zinc-600);
+  --color-background-deep: var(--color-slate-50);
+  --color-surface-elevated: var(--color-white);
+  --color-emerald-400: var(--color-emerald-700);
+  --color-amber-400: var(--color-amber-800);
+  --color-sky-400: var(--color-sky-800);
+  --color-rose-400: var(--color-rose-700);
+  --color-purple-400: var(--color-purple-700);
+  --color-indigo-400: var(--color-indigo-700);
+  --color-cyan-400: var(--color-cyan-800);
+  --color-primary: var(--color-blue-700);
+  --color-primary-foreground: var(--color-white);
+  --color-blue-bright: var(--color-blue-700);
+  --color-emerald-300: var(--color-emerald-700);
+  --color-rose-300: var(--color-rose-700);
+  --color-rose-200: var(--color-rose-800);
+  color-scheme: light;
+  background: var(--color-console-chrome);
+  color: var(--color-foreground);
+}
+
+:is([data-console-theme], [data-editor] > header, [data-editor-body]) [aria-label="User menu"] > :first-child {
+  background: var(--color-amber-200);
+  color: var(--color-zinc-900);
+}
+
+[data-console-tools] [class*="bg-[#121622]"] { background-color: var(--color-white); }
+[data-console-tools] [class*="bg-[#0A0D14]"] { background-color: var(--color-slate-50); }
+[data-console-tools] .text-white { color: var(--color-foreground); }
+[data-console-tools] .bg-lime.text-black { color: var(--color-white); }
+[data-console-tools] button:hover:not(.bg-lime) {
+  color: var(--color-foreground);
+  background-color: var(--color-blue-50);
+}

@@ -19,25 +19,25 @@ const HIGHLIGHTED_TIPS: TipItem[] = [
   {
     prefix: "Tip: Click ",
     highlight: "✨ Enhance",
-    suffix: " to generate a complete component spec",
-    color: "text-[#E3FC18]",
+    suffix: " to improve your request",
+    color: "text-lime",
   },
   {
     prefix: "Tip: Be specific with ",
-    highlight: "Tailwind UI & state models",
+    highlight: "colors and layout",
     suffix: " for best output",
     color: "text-cyan-400",
   },
   {
     prefix: "Tip: Ask AI to ",
-    highlight: "refactor code",
+    highlight: "simplify a page",
     suffix: " or add interactive animations",
-    color: "text-pink-400",
+    color: "text-blue-700",
   },
   {
     prefix: "Tip: Request ",
-    highlight: "REST API endpoints",
-    suffix: " with full CRUD & schema validation",
+    highlight: "a contact form",
+    suffix: " with a thank-you message",
     color: "text-amber-400",
   },
 ];
@@ -82,6 +82,7 @@ export function ChatTipsHeader({
   }, []);
 
   const current = HIGHLIGHTED_TIPS[index];
+  if (!current) return null;
   const isEnhancementNeeded = quality === "needs_detail" && Boolean(hasInput);
 
   return (
@@ -91,7 +92,7 @@ export function ChatTipsHeader({
         type="button"
         onClick={() => setIndex((i) => (i + 1) % HIGHLIGHTED_TIPS.length)}
         title="Click to cycle next tip"
-        className="group flex cursor-pointer items-center gap-1.5 text-left text-muted transition-colors hover:text-foreground"
+        className="group flex min-w-0 cursor-pointer items-center gap-1.5 text-left text-muted transition-colors hover:text-foreground"
       >
         <Sparkles className="size-3.5 shrink-0 text-lime transition-transform group-hover:scale-110" />
         <span className="truncate">
@@ -125,7 +126,7 @@ export function ChatTipsHeader({
             <Sparkles
               className={`size-3.5 transition-transform ${
                 hasInput
-                  ? "text-lime drop-shadow-[0_0_6px_rgba(227,252,24,0.6)] group-hover:scale-110"
+                  ? "text-lime group-hover:scale-110"
                   : "text-muted"
               }`}
             />

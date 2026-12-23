@@ -115,8 +115,8 @@ export function ChatInput({
         onDrop={handleDrop}
         className={`flex flex-col gap-2.5 rounded-2xl border p-3 transition-colors ${
           isDragging
-            ? "border-[#E3FC18] bg-surface-3/60"
-            : "border-border bg-surface-2 focus-within:border-surface-3"
+            ? "border-blue-600 bg-blue-50"
+            : "border-border bg-white shadow-sm focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-100"
         }`}
       >
         <ChatTipsHeader
@@ -131,6 +131,7 @@ export function ChatInput({
           <EnhancingDisplay text={input} />
         ) : (
           <textarea
+            aria-label="Describe a change to your app"
             rows={Math.min(9, Math.max(3, input.split("\n").length))}
             className="max-h-56 min-h-18 w-full resize-none overflow-y-auto bg-transparent text-[13px] leading-relaxed text-foreground placeholder-muted outline-none"
             placeholder={placeholderFor(running, isPaused)}

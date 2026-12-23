@@ -59,7 +59,10 @@ function captureFinalText(forward: AgentEventSink): { emit: AgentEventSink; fina
   let current = "";
   let finalText = "";
   const emit: AgentEventSink = (event) => {
-    if (event.type === "text_delta") current += event.delta;
+    if (event.type === "text_delta") {
+      current += event.delta;
+      return;
+    }
     if (event.type === "tool_call_start") current = "";
     if (event.type === "agent_end" && event.stopReason === "completed") finalText = current;
     return forward(event);

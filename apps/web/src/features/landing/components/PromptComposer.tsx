@@ -7,7 +7,7 @@ export function PromptComposer({ onSubmit }: { onSubmit: () => void }) {
   const [isOpen, setOpen] = useState(false);
   const [error, setError] = useState("");
   function submit() {
-    if (!saveDraft(box.description.trim(), box.mode.label)) {
+    if (!saveDraft(box.description.trim())) {
       setError("Enable session storage to keep your prompt through sign-in.");
       return;
     }
@@ -16,7 +16,7 @@ export function PromptComposer({ onSubmit }: { onSubmit: () => void }) {
   }
   return (
     <div data-landing-prompt onKeyDown={(event) => { if (event.key === "Escape") setOpen(false); }}>
-      <PromptBox isModeFixed box={box} onSubmit={submit} toolsLabel="Show prompt ideas"
+      <PromptBox box={box} onSubmit={submit} toolsLabel="Show prompt ideas"
         onTools={() => setOpen(!isOpen)} error={error} />
       {isOpen && (
         <div className="absolute top-full left-2 z-10 mt-2 grid rounded-2xl border border-zinc-200 bg-stone-100 p-2 text-sm shadow-lg">

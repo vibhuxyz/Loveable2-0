@@ -4,6 +4,7 @@ export { formatReport, hasErrors } from "./report";
 export type { ExploreReport, PageShot } from "./explore";
 export type { Finding, FindingKind, FindingSeverity } from "./findings";
 export { BrowserUnavailableError, launchPlaywrightSession } from "./session";
+export { captureHomeShot, type HomeShotOptions } from "./home-shot";
 export { createBrowserTools } from "./agent-tools";
 export { BrowserController, checkNavigation, checkSubresource, isInternalHost, resolveBrowserMode } from "./controller";
 export type {

@@ -61,6 +61,8 @@ function TranscriptRowView({ item, responses, showMeta, projectId, versions, onV
           {...(projectId ? { projectId } : {})}
           verification={verificationOf(item.text)}
           isSuperseded={item.isSuperseded === true}
+          {...(item.movedSummary ? { movedSummary: item.movedSummary } : {})}
+          isSummaryMoved={item.isSummaryMoved === true}
           onViewAgent={onViewAgent}
         />
       );

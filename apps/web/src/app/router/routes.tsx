@@ -2,6 +2,7 @@ import { createRootRoute, createRoute, createRouter, lazyRouteComponent, redirec
 import { RootLayout } from "@/app/layouts/RootLayout";
 import { DashboardPage } from "@/routes/DashboardPage";
 import { OpsPage } from "@/routes/OpsPage";
+import { parseConsoleTab, type ConsoleTab } from "@/features/project-console";
 import { ProjectPage } from "@/routes/ProjectPage";
 import { SectionCatalogRoute } from "@/routes/SectionCatalogRoute";
 
@@ -22,14 +23,14 @@ const dashboardRedirectRoute = createRoute({
 });
 
 interface ProjectSearch {
-  view?: "editor" | "console" | "settings";
+  view?: "editor" | ConsoleTab;
 }
 
 const projectRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/p/$projectId",
   validateSearch: (search: Record<string, unknown>): ProjectSearch => ({
-    view: search.view === "editor" || search.view === "console" || search.view === "settings" ? search.view : undefined,
+    view: search.view === "editor" ? "editor" : parseConsoleTab(search.view),
   }),
   component: () => {
     const { projectId } = projectRoute.useParams();
