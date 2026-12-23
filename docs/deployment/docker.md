@@ -47,7 +47,6 @@ Never copy a `.env` file into an image; the server passes it in at run time.
 | --- | --- | --- |
 | `api` | `${DOCKERHUB_USERNAME}/appwright-api:${TAG}` | published on `127.0.0.1:3001` only, so only nginx reaches it |
 | `agent` | `${DOCKERHUB_USERNAME}/appwright-agent:${TAG}` | `EXECUTION_MODE=sandboxed`, `SANDBOX_PROVIDER=e2b` |
-| `caddy` | `caddy:2-alpine` | cannot start on this host, see [troubleshooting](troubleshooting.md) |
 
 `api` and `agent` share the `workspaces` volume. `TAG` is the commit SHA.
 

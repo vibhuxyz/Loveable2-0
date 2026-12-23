@@ -25,16 +25,5 @@ services:
       - workspaces:/app/.workspaces
     restart: unless-stopped
 
-  caddy:
-    image: caddy:2-alpine
-    network_mode: host
-    environment:
-      API_DOMAIN: ${API_DOMAIN}
-    volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - caddy_data:/data
-    restart: unless-stopped
-
 volumes:
   workspaces:
-  caddy_data:

@@ -12,7 +12,7 @@ function modelInMode(input: ResolveRunModelInput): string {
 export function resolveRunModel(input: ResolveRunModelInput): string {
   const pinned = pinnedModel(input.profile, input.env ?? process.env);
   if (pinned) return pinned;
-  if (!isModelMode(input.sessionModel)) return resolveModelForPlan(input.plan, input.sessionModel);
+  if (!isModelMode(input.sessionModel)) return resolveModelForPlan(input.plan, input.sessionModel, input.env);
   return modelInMode(input);
 }
 

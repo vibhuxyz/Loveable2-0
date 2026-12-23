@@ -19,8 +19,8 @@ The deploy still passed, because it only health-checks `api` and `agent`.
 sudo docker stop appwright-caddy-1
 ```
 
-**Still open:** the next deploy starts Caddy again. It fails without affecting nginx, but the
-`caddy` service should be removed from `infrastructure/ec2/docker-compose.yml`.
+**Since then:** the `caddy` service was removed from `infrastructure/ec2/docker-compose.yml`. The
+next deploy removes its stopped container.
 
 ## Checks, from the outside in
 

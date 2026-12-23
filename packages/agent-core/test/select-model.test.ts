@@ -48,8 +48,15 @@ describe("resolveRunModel", () => {
     expect(resolveRunModel({ ...ui, sessionModel: "best", plan: "GO" })).toBe(MODEL_LINEUPS.standard.ui);
   });
 
-  it("keeps a concrete session model the plan allows", () => {
-    expect(resolveRunModel({ ...ui, sessionModel: "claude-haiku-5-5", plan: "FREE" })).toBe("claude-haiku-5-5");
+  it("keeps a concrete session model the plan allows and has a key for", () => {
+    const env = { ...KEYS, ANTHROPIC_API_KEY: "x" };
+    expect(resolveRunModel({ ...ui, env, sessionModel: "claude-haiku-5-5", plan: "FREE" })).toBe("claude-haiku-5-5");
+  });
+
+  it("swaps a session model with no key for a reachable one of the same tier", () => {
+    const env = { OPENROUTER_API_KEY: "x" };
+    const model = resolveRunModel({ ...ui, env, sessionModel: "gpt-5.4-mini", plan: "FREE" });
+    expect(model).toBe("openrouter/minimax/minimax-m3.1-flash");
   });
 
   it("uses the strongest model of the mode for hard or high-effort work", () => {

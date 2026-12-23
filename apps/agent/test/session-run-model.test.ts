@@ -1,4 +1,4 @@
-import { describe, expect, it } from "bun:test";
+import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import { autoRouteFields, effortLoopBudget, runModelFor, sessionEffort } from "../src/worker/session-run-model";
 
 describe("sessionEffort", () => {
@@ -9,6 +9,17 @@ describe("sessionEffort", () => {
 });
 
 describe("runModelFor", () => {
+  const originalKey = process.env.ANTHROPIC_API_KEY;
+
+  beforeAll(() => {
+    process.env.ANTHROPIC_API_KEY = "test-key";
+  });
+
+  afterAll(() => {
+    if (originalKey === undefined) delete process.env.ANTHROPIC_API_KEY;
+    else process.env.ANTHROPIC_API_KEY = originalKey;
+  });
+
   it("keeps a manual model", () => {
     expect(
       runModelFor({

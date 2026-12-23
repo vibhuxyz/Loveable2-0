@@ -1,5 +1,10 @@
 import { MODEL_CATEGORIES, canUseModel, modelCategory, type PlanId } from "@repo/contracts";
-import { bestAvailableModel, bestAvailableModels } from "./best-available-model";
+import {
+  bestAvailableModel,
+  bestAvailableModelForCategory,
+  bestAvailableModels,
+  hasKeyFor,
+} from "./best-available-model";
 
 type Env = NodeJS.Dict<string>;
 
@@ -16,6 +21,9 @@ export function fallbackModels(plan: PlanId, primary: string, env: Env = process
   return bestAvailableModels(env, isAllowed).filter((modelId) => modelId !== primary);
 }
 
-export function resolveModelForPlan(plan: PlanId, requestedModel: string): string {
-  return canUseModel(plan, requestedModel) ? requestedModel : bestAvailableModel(process.env, modelAllowedForPlan(plan));
+export function resolveModelForPlan(plan: PlanId, requestedModel: string, env: Env = process.env): string {
+  const isAllowed = modelAllowedForPlan(plan);
+  if (isAllowed(requestedModel) && hasKeyFor(requestedModel, env)) return requestedModel;
+  const category = modelCategory({ id: requestedModel });
+  return bestAvailableModelForCategory(category, env, isAllowed) ?? bestAvailableModel(env, isAllowed);
 }
