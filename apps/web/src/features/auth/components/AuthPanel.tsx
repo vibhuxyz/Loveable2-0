@@ -8,7 +8,8 @@ import { PasswordStep } from "./PasswordStep";
 type Step = { kind: "email"; email: string } | { kind: "password"; email: string };
 
 interface AuthPanelProps {
-  readonly initialMode: CredentialsMode;
+  readonly mode: CredentialsMode;
+  readonly onModeChange: (mode: CredentialsMode) => void;
   readonly oauthStatus: OAuthReturnStatus;
 }
 
@@ -21,9 +22,8 @@ function SigningIn() {
   );
 }
 
-export function AuthPanel({ initialMode, oauthStatus }: AuthPanelProps) {
+export function AuthPanel({ mode, onModeChange, oauthStatus }: AuthPanelProps) {
   const [step, setStep] = useState<Step>({ kind: "email", email: "" });
-  const [mode, setMode] = useState<CredentialsMode>(initialMode);
 
   if (oauthStatus.kind === "signing-in") return <SigningIn />;
 
@@ -40,7 +40,7 @@ export function AuthPanel({ initialMode, oauthStatus }: AuthPanelProps) {
         <PasswordStep
           email={step.email}
           mode={mode}
-          onModeChange={setMode}
+          onModeChange={onModeChange}
           onBack={() => setStep({ kind: "email", email: step.email })}
         />
       )}

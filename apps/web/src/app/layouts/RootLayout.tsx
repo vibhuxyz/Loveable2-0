@@ -4,7 +4,7 @@ import { Outlet } from "@tanstack/react-router";
 import { useAuthStore } from "@/stores/authStore";
 import { getToken } from "@/shared/lib/httpClient";
 import { authApi } from "@/features/auth/api/authApi";
-import { AuthScreen } from "@/features/auth/components/AuthScreen";
+import { SessionGate } from "@/app/layouts/SessionGate";
 import { toSessionUser } from "@/features/auth/schemas/authSchemas";
 import { setBalance } from "@/features/billing/hooks/useCredits";
 import { ErrorBoundary } from "@/shared/components/ErrorBoundary";
@@ -40,24 +40,17 @@ export function RootLayout() {
     return () => window.removeEventListener("appwright:unauthorized", signOut);
   }, [signOut]);
 
-  // Ensure /dashboard redirects to root "/" after login or direct navigation
-  useEffect(() => {
-    if (typeof window !== "undefined" && window.location.pathname === "/dashboard") {
-      window.history.replaceState(null, "", "/");
-    }
-  }, [user]);
-
   if (checking) return null;
-  if (!user) return <AuthScreen />;
-
   return (
-    <div className="flex h-screen flex-col bg-background text-foreground">
-      <main className="flex min-h-0 flex-1 flex-col overflow-hidden">
-        <ErrorBoundary>
-          <Outlet />
-        </ErrorBoundary>
-      </main>
-      <Toaster />
-    </div>
+    <SessionGate isSignedIn={user !== null}>
+      <div className="flex h-screen flex-col bg-background text-foreground">
+        <main className="flex min-h-0 flex-1 flex-col overflow-hidden">
+          <ErrorBoundary>
+            <Outlet />
+          </ErrorBoundary>
+        </main>
+        <Toaster />
+      </div>
+    </SessionGate>
   );
 }

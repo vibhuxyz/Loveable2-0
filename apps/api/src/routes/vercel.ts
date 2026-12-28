@@ -82,7 +82,7 @@ vercelRouter.post("/project/:id/vercel/connect", async (req, res) => {
   authorizeUrl.searchParams.set("state", makeState(req.userId!, projectId));
   authorizeUrl.searchParams.set(
     "next",
-    `${WEB_APP_URL}/#/project/${projectId}`,
+    `${WEB_APP_URL}/projects/${projectId}`,
   );
 
   res.json({ url: authorizeUrl.toString() });
@@ -148,7 +148,7 @@ vercelCallbackRouter.get("/vercel/callback", async (req, res) => {
     update: { encryptedToken, teamId: effectiveTeamId, configurationId },
   });
 
-  res.redirect(`${WEB_APP_URL}/#/project/${projectId}?vercel=connected`);
+  res.redirect(`${WEB_APP_URL}/projects/${projectId}?vercel=connected`);
 });
 
 vercelRouter.get("/vercel/status", async (req, res) => {

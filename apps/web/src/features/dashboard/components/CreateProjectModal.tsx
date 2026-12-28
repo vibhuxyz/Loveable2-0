@@ -13,6 +13,7 @@ import {
   type StarterTemplate,
 } from "../data/starterTemplates";
 import { OptionalConnectors, ProjectCreateBubbles, TemplatePreview } from "./project-create";
+import { projectLink } from "@/features/project-console";
 
 export function CreateProjectModal({
   isOpen,
@@ -76,9 +77,9 @@ export function CreateProjectModal({
       });
       if (prompt) pendingPromptStore.getState().request({ projectId: project.id, prompt });
       try {
-        await navigate({ to: "/p/$projectId", params: { projectId: project.id }, search: { view: "editor" } });
+        await navigate(projectLink(project.id, "editor"));
       } catch {
-        window.location.href = `/p/${project.id}?view=editor`;
+        window.location.href = `/projects/${project.id}`;
       }
       onClose();
     } catch (cause) {

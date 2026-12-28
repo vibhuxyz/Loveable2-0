@@ -3,9 +3,6 @@ import { BrandMark, BrandName } from "@/shared/components/brand";
 const FOOTER_LINKS = [
   { label: "Platform", href: "#platform" },
   { label: "Pricing", href: "#pricing" },
-  { label: "Changelog", href: "#how" },
-  { label: "Docs", href: "#top" },
-  { label: "Status", href: "#top" },
 ];
 
 export function LandingFooter() {

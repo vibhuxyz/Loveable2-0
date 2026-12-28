@@ -20,3 +20,5 @@ export const SHOWCASE_COLUMNS: readonly (readonly ShowcaseShot[])[] = [
 ] as const;
 
 export const PROVIDER_LABELS = { google: "Google", github: "GitHub" } as const;
+
+export const AUTH_PATHS = { login: "/sign-in", register: "/sign-up" } as const;

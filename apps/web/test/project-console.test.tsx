@@ -39,6 +39,8 @@ async function renderConsole(activeTab: ConsoleTab, project = PROJECT, client = 
   );
 }
 
+const SECTION_SLUGS: Readonly<Record<string, string>> = { console: "overview", environment: "services" };
+
 for (const [id, title] of Object.entries(DESTINATIONS)) {
   test(`project console renders ${id} with navigation`, async () => {
     const tab = parseConsoleTab(id);
@@ -49,7 +51,7 @@ for (const [id, title] of Object.entries(DESTINATIONS)) {
     expect(html).toContain('aria-label="Project section"');
     for (const section of Object.keys(DESTINATIONS)) {
       expect(html).toContain(`<option value="${section}"`);
-      expect(html).toContain(`href="/p/example?view=${section}"`);
+      expect(html).toContain(`href="/projects/example/${SECTION_SLUGS[section] ?? section}"`);
     }
     expect(html).not.toContain("Live &amp; Deployed");
     expect(html).not.toContain("Webhooks");

@@ -1,29 +1,46 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect } from "react";
+import { useNavigate } from "@tanstack/react-router";
 import { LandingPage } from "@/features/landing/components/LandingPage";
+import { AUTH_PATHS } from "../constants";
 import type { CredentialsMode } from "../hooks/useCredentialsAuth";
 import { useOAuthReturn } from "../hooks/useOAuthReturn";
+import { rememberReturnPath } from "../return-path";
 import { AuthPage } from "./AuthPage";
+import { useDocumentTitle } from "@/shared/hooks";
 
-type AuthPageState = { isOpen: false } | { isOpen: true; mode: CredentialsMode };
+const AUTH_TITLES = { login: "Sign in", register: "Sign up" } as const satisfies Record<CredentialsMode, string>;
 
-export function AuthScreen() {
+interface AuthScreenProps {
+  readonly mode: CredentialsMode | null;
+}
+
+export function AuthScreen({ mode }: AuthScreenProps) {
+  const navigate = useNavigate();
   const oauthStatus = useOAuthReturn();
-  const [authPage, setAuthPage] = useState<AuthPageState>(() =>
-    oauthStatus.kind === "idle" ? { isOpen: false } : { isOpen: true, mode: "login" },
-  );
-  const close = useCallback(() => setAuthPage({ isOpen: false }), []);
+  const isOAuthReturn = oauthStatus.kind !== "idle";
+  useDocumentTitle(mode ? AUTH_TITLES[mode] : undefined);
+
+  useEffect(() => {
+    if (!isOAuthReturn) return;
+    void navigate({ to: AUTH_PATHS.login, replace: true });
+  }, [isOAuthReturn, navigate]);
+
+  const isPlainLanding = mode === null && !isOAuthReturn;
+  useEffect(() => {
+    if (isPlainLanding) rememberReturnPath(undefined);
+  }, [isPlainLanding]);
+
+  const openAuth = (next: CredentialsMode) => void navigate({ to: AUTH_PATHS[next] });
+  const close = useCallback(() => void navigate({ to: "/" }), [navigate]);
 
   return (
     <>
-      <LandingPage
-        onLoginClick={() => setAuthPage({ isOpen: true, mode: "login" })}
-        onGetStartedClick={() => setAuthPage({ isOpen: true, mode: "register" })}
-      />
-      {authPage.isOpen && (
+      <LandingPage onGetStartedClick={() => openAuth("register")} />
+      {mode && (
         <AuthPage
-          key={authPage.mode}
-          initialMode={authPage.mode}
-          oauthStatus={authPage.mode === "login" ? oauthStatus : { kind: "idle" }}
+          mode={mode}
+          onModeChange={openAuth}
+          oauthStatus={mode === "login" ? oauthStatus : { kind: "idle" }}
           onClose={close}
         />
       )}

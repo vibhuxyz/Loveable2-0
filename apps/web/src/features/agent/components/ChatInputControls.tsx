@@ -1,4 +1,4 @@
-import { AudioLines, Paperclip } from "lucide-react";
+import { Paperclip } from "lucide-react";
 import type { EffortLevel } from "@repo/contracts";
 import { ModelSelect } from "@/features/workspace/components/model-select";
 import {
@@ -47,16 +47,6 @@ export function ChatInputControls({
           className="grid size-7 cursor-pointer place-items-center rounded-lg border border-border-soft bg-surface text-muted transition-colors hover:border-lime/60 hover:text-foreground active:scale-95"
         >
           <Paperclip className="size-3.5" />
-        </button>
-
-        <button
-          type="button"
-          disabled
-          aria-label="Voice prompt"
-          title="Voice prompt"
-          className="grid size-7 cursor-not-allowed place-items-center rounded-lg border border-border-soft bg-surface text-muted opacity-60"
-        >
-          <AudioLines className="size-3.5" />
         </button>
 
         {quality && !running && (

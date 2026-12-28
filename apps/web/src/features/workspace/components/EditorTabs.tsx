@@ -1,4 +1,4 @@
-import { File, MoreHorizontal, Plus, X } from "lucide-react";
+import { File, X } from "lucide-react";
 import { cn } from "@/shared/lib/cn";
 
 export function EditorTabs({
@@ -45,21 +45,6 @@ export function EditorTabs({
           );
         })}
       </div>
-
-      <button
-        type="button"
-        title="Open a file from the tree"
-        className="grid size-7 shrink-0 cursor-default place-items-center rounded-md text-muted"
-      >
-        <Plus className="size-4" />
-      </button>
-      <button
-        type="button"
-        title="More"
-        className="grid size-7 shrink-0 cursor-default place-items-center rounded-md text-muted"
-      >
-        <MoreHorizontal className="size-4" />
-      </button>
     </div>
   );
 }

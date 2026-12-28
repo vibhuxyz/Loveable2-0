@@ -6,12 +6,14 @@ export function DatabaseEmptyState({
   isReady = true,
   errorMessage,
   onRetry,
+  isRetrying,
 }: {
   templateId?: string;
   isFailed?: boolean;
   isReady?: boolean;
   errorMessage?: string;
   onRetry?: () => void;
+  isRetrying?: boolean;
 }) {
   const isClientOnly = templateId === "vite-react";
 
@@ -49,9 +51,10 @@ export function DatabaseEmptyState({
         <button
           type="button"
           onClick={onRetry}
-          className="mt-5 rounded-xl bg-lime px-4 py-2 text-xs font-bold text-black shadow-md hover:bg-lime/90"
+          disabled={isRetrying}
+          className="mt-5 rounded-xl bg-lime px-4 py-2 text-xs font-bold text-black shadow-md hover:bg-lime/90 disabled:cursor-not-allowed disabled:opacity-60"
         >
-          Retry Provisioning
+          {isRetrying ? "Retrying…" : "Retry Provisioning"}
         </button>
       )}
 

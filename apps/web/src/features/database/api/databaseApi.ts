@@ -1,3 +1,4 @@
+import { ProjectDatabaseResponse, type ProjectDatabaseEnvironment } from "@repo/contracts";
 import { httpClient } from "@/shared/lib/httpClient";
 import {
   databaseDocumentsResponseSchema,
@@ -7,6 +8,14 @@ import {
 } from "../schemas/databaseSchemas";
 
 export const databaseApi = {
+  retryProvisioning: (
+    projectId: string,
+    environment: ProjectDatabaseEnvironment,
+  ): Promise<ProjectDatabaseResponse> =>
+    httpClient
+      .post(`/v1/projects/${encodeURIComponent(projectId)}/databases/retry`, { environment })
+      .then((res) => ProjectDatabaseResponse.parse(res)),
+
   getOverview: (
     projectId: string,
     signal?: AbortSignal,

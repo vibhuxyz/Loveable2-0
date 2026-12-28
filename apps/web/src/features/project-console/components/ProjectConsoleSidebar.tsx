@@ -10,6 +10,7 @@ import { formatCreditsToDollars } from "@/features/billing/schemas/billingSchema
 import { BrandMark, BrandName } from "@/shared/components/brand";
 
 import { CONSOLE_TABS, type ConsoleTab } from "../navigation";
+import { projectLink } from "../navigation";
 
 export function ProjectConsoleSidebar({
   projectName,
@@ -66,9 +67,7 @@ export function ProjectConsoleSidebar({
               {projects.map((p) => (
                 <Link
                   key={p.id}
-                  to="/p/$projectId"
-                  params={{ projectId: p.id }}
-                  search={{ view: "console" }}
+                  {...projectLink(p.id, "console")}
                   onClick={() => setIsProjectsOpen(false)}
                   className="flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs text-foreground transition-colors hover:bg-surface-2"
                 >
@@ -99,9 +98,7 @@ export function ProjectConsoleSidebar({
             return (
               <Link
                 key={item.id}
-                to="/p/$projectId"
-                params={{ projectId }}
-                search={{ view: item.id }}
+                {...projectLink(projectId, item.id)}
                 aria-current={isSelected ? "page" : undefined}
                 activeOptions={{ exact: true }}
                 className={cn(

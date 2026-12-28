@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { createMemoryHistory, createRootRoute, createRouter, RouterContextProvider } from "@tanstack/react-router";
 import { renderToStaticMarkup } from "react-dom/server";
 import { PlanComparison } from "@/shared/plan-comparison";
 import { LandingPage } from "@/features/landing/components/LandingPage";
@@ -16,7 +17,9 @@ function renderLanding(count: number, content = <ShowcaseStrip onSubmit={() => u
   client.setQueryData(["projects"], [{ id: "private", name: "Private project" }]);
   return renderToStaticMarkup(
     <QueryClientProvider client={client}>
-      {content}
+      <RouterContextProvider router={createRouter({ routeTree: createRootRoute(), history: createMemoryHistory() })}>
+        {content}
+      </RouterContextProvider>
     </QueryClientProvider>,
   );
 }
@@ -82,7 +85,7 @@ test("the project wall shows six examples and links only to public projects", ()
 });
 
 test("the public page opens with a skippable intro and no template catalog", () => {
-  const html = renderLanding(0, <LandingPage onLoginClick={() => undefined} onGetStartedClick={() => undefined} />);
+  const html = renderLanding(0, <LandingPage onGetStartedClick={() => undefined} />);
   expect(html).toContain('aria-label="Skip introduction"');
   expect(html).toContain("data-intro-bar");
   expect(html).not.toContain("#templates");
@@ -90,7 +93,7 @@ test("the public page opens with a skippable intro and no template catalog", () 
 });
 
 test("models show the provider grid and platform keeps its project preview", () => {
-  const html = renderLanding(0, <LandingPage onLoginClick={() => undefined} onGetStartedClick={() => undefined} />);
+  const html = renderLanding(0, <LandingPage onGetStartedClick={() => undefined} />);
   const models = html.match(/<section id="how"[^>]*>.*?<\/section>/s)?.[0] ?? "";
   const platform = html.match(/<section id="platform"[^>]*>.*?<\/section>/s)?.[0] ?? "";
   expect(models).toContain("Every frontier model,");

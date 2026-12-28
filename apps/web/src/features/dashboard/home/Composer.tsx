@@ -8,6 +8,7 @@ import { clearDraft, readDraft } from "./draft";
 import { PromptBox } from "./PromptBox";
 import { usePromptBox } from "./use-prompt-box";
 import { IDEAS, MAX_PROMPT_LENGTH, projectName } from "./ideas";
+import { projectLink } from "@/features/project-console";
 
 function Suggestions({ choose }: { choose: (idea: string) => void }) {
   const [group, setGroup] = useState(0);
@@ -40,7 +41,7 @@ function useStartProject() {
     create.mutate({ name: projectName(prompt), templateId: "nextjs-fullstack", starterId: null, integrations: [] }, {
       onSuccess(project) {
         pendingPromptStore.getState().request({ projectId: project.id, prompt });
-        void navigate({ to: "/p/$projectId", params: { projectId: project.id }, search: { view: "editor" } })
+        void navigate(projectLink(project.id, "editor"))
           .catch(() => setFailure("Project created. Open it from your apps to continue."));
       },
     });

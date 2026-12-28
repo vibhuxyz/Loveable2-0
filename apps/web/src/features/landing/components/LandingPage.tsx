@@ -1,5 +1,6 @@
 import { LandingIntro } from "../intro";
 import { Capabilities } from "../capabilities";
+import { scrollToAnchor } from "../navigation";
 import { LandingHeader } from "./LandingHeader";
 import { ShowcaseStrip } from "./ShowcaseStrip";
 import { ModelsSection } from "./ModelsSection";
@@ -10,15 +11,14 @@ import { FinalCtaSection } from "./FinalCtaSection";
 import { LandingFooter } from "./LandingFooter";
 
 interface LandingPageProps {
-  onLoginClick: () => void;
   onGetStartedClick: () => void;
 }
 
-export function LandingPage({ onLoginClick, onGetStartedClick }: LandingPageProps) {
+export function LandingPage({ onGetStartedClick }: LandingPageProps) {
   return (
-    <div className="fixed inset-0 overflow-x-clip overflow-y-auto bg-stone-200 font-geist text-zinc-950 antialiased">
+    <div onClick={scrollToAnchor} className="fixed inset-0 overflow-x-clip overflow-y-auto bg-stone-200 font-geist text-zinc-950 antialiased">
       <LandingIntro />
-      <LandingHeader onLoginClick={onLoginClick} onSignupClick={onGetStartedClick} />
+      <LandingHeader />
       <ShowcaseStrip onSubmit={onGetStartedClick} />
       <Capabilities />
       <div className="bg-background text-foreground [&_a]:text-foreground [&_a:hover]:text-lime">

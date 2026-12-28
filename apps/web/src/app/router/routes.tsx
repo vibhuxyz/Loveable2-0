@@ -1,12 +1,14 @@
 import { createRootRoute, createRoute, createRouter, lazyRouteComponent, redirect } from "@tanstack/react-router";
 import { RootLayout } from "@/app/layouts/RootLayout";
+import { AUTH_PATHS } from "@/features/auth/constants";
+import { parseConsoleTab, parseProjectSection, projectLink } from "@/features/project-console";
 import { DashboardPage } from "@/routes/DashboardPage";
+import { NotFoundPage } from "@/routes/NotFoundPage";
 import { OpsPage } from "@/routes/OpsPage";
-import { parseConsoleTab, type ConsoleTab } from "@/features/project-console";
 import { ProjectPage } from "@/routes/ProjectPage";
 import { SectionCatalogRoute } from "@/routes/SectionCatalogRoute";
 
-const rootRoute = createRootRoute({ component: RootLayout });
+const rootRoute = createRootRoute({ component: RootLayout, notFoundComponent: NotFoundPage });
 
 const dashboardRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -18,24 +20,40 @@ const dashboardRedirectRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/dashboard",
   beforeLoad: () => {
-    throw redirect({ to: "/" });
+    throw redirect({ to: "/", replace: true });
   },
 });
 
-interface ProjectSearch {
-  view?: "editor" | ConsoleTab;
-}
+const signInRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: AUTH_PATHS.login,
+});
+
+const signUpRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: AUTH_PATHS.register,
+});
 
 const projectRoute = createRoute({
   getParentRoute: () => rootRoute,
-  path: "/p/$projectId",
-  validateSearch: (search: Record<string, unknown>): ProjectSearch => ({
-    view: search.view === "editor" ? "editor" : parseConsoleTab(search.view),
-  }),
+  path: "/projects/$projectId/{-$section}",
+  beforeLoad: ({ params }) => {
+    if (!parseProjectSection(params.section)) {
+      throw redirect({ ...projectLink(params.projectId, "editor"), replace: true });
+    }
+  },
   component: () => {
-    const { projectId } = projectRoute.useParams();
-    const search = projectRoute.useSearch();
-    return <ProjectPage projectId={projectId} initialView={search.view} />;
+    const { projectId, section } = projectRoute.useParams();
+    return <ProjectPage projectId={projectId} view={parseProjectSection(section) ?? "editor"} />;
+  },
+});
+
+const legacyProjectRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/p/$projectId",
+  validateSearch: (search: Record<string, unknown>) => ({ view: parseConsoleTab(search.view) }),
+  beforeLoad: ({ params, search }) => {
+    throw redirect({ ...projectLink(params.projectId, search.view ?? "editor"), replace: true });
   },
 });
 
@@ -60,7 +78,10 @@ const adminRoute = createRoute({
 const routeTree = rootRoute.addChildren([
   dashboardRoute,
   dashboardRedirectRoute,
+  signInRoute,
+  signUpRoute,
   projectRoute,
+  legacyProjectRoute,
   sectionCatalogRoute,
   opsRoute,
   adminRoute,

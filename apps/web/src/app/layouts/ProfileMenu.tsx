@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react";
+import { useNavigate } from "@tanstack/react-router";
 import { PLAN_CATALOG } from "@repo/contracts";
 import { LogOut, Crown, Coins, ChevronDown } from "lucide-react";
 import { useAuthStore } from "@/stores/authStore";
@@ -11,6 +12,11 @@ export function ProfileMenu({ onAddCredits }: { onAddCredits?: () => void }) {
   const user = useAuthStore((s) => s.user);
   const signOut = useAuthStore((s) => s.signOut);
   const balance = useBalance();
+  const navigate = useNavigate();
+  const signOutToHome = async () => {
+    await navigate({ to: "/" });
+    signOut();
+  };
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -103,7 +109,7 @@ export function ProfileMenu({ onAddCredits }: { onAddCredits?: () => void }) {
 
           <div className="border-t border-border-soft pt-1">
             <button
-              onClick={signOut}
+              onClick={() => void signOutToHome()}
               className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-1.5 text-xs text-danger hover:bg-danger/10"
             >
               <LogOut className="size-3.5" />

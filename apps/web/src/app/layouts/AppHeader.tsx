@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { Plus, Search } from "lucide-react";
 import { canUpgradePlan } from "@repo/contracts";
 import { useAuthStore } from "@/stores/authStore";
 import { CreditsBadge } from "@/features/billing/components/CreditsBadge";
@@ -33,9 +32,6 @@ export function AppHeader({
   project,
   session,
   actions,
-  searchQuery,
-  onSearchChange,
-  onNewProject,
   onAddCredits,
   onUpgrade,
 }: {
@@ -43,9 +39,6 @@ export function AppHeader({
   project?: ReactNode;
   session?: Session;
   actions?: ReactNode;
-  searchQuery?: string;
-  onSearchChange?: (query: string) => void;
-  onNewProject?: () => void;
   onAddCredits?: () => void;
   onUpgrade?: () => void;
 }) {
@@ -97,24 +90,6 @@ export function AppHeader({
           {project}
         </div>}
 
-        {!homeTabs && !project && (
-          <div className="mx-4 hidden min-w-0 max-w-md flex-1 items-center justify-between rounded-xl border border-border/80 bg-surface/90 px-3.5 py-2 text-xs text-muted shadow-xs transition-colors focus-within:border-border lg:flex">
-            <div className="flex flex-1 items-center gap-2.5">
-              <Search className="size-4 shrink-0 text-muted" />
-              <input
-                type="text"
-                value={searchQuery ?? ""}
-                onChange={(e) => onSearchChange?.(e.target.value)}
-                placeholder="Search projects, templates, docs…"
-                className="w-full bg-transparent text-xs text-foreground placeholder-muted outline-none"
-              />
-            </div>
-            <kbd className="rounded border border-border/80 bg-surface-2 px-1.5 py-0.5 font-mono text-[10px] text-muted">
-              ⌘K
-            </kbd>
-          </div>
-        )}
-
         {/* Right: Actions, Credits, Upgrade, Profile */}
         <div className="flex shrink-0 items-center gap-2.5 md:gap-3">
           {/* Session spend & token stats */}
@@ -125,18 +100,6 @@ export function AppHeader({
             className={homeTabs ? "border-transparent bg-transparent px-1 hover:bg-white/30 [&>span]:text-slate-900 [&>span:not(:first-of-type)]:hidden [&>svg]:text-slate-900" : undefined} />
 
           {!homeTabs && canUpgrade && <UpgradeButton onClick={handleOpenUpgrade} />}
-
-          {/* New Project CTA for dashboard */}
-          {onNewProject && (
-            <button
-              type="button"
-              onClick={onNewProject}
-              className="flex cursor-pointer items-center gap-1.5 rounded-xl bg-lime px-3.5 py-2 text-xs font-bold text-black shadow-xs transition-all hover:bg-lime/90"
-            >
-              <Plus className="size-3.5 stroke-2" />
-              <span>New Project</span>
-            </button>
-          )}
 
           {actions}
 

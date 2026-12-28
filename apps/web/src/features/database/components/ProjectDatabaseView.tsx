@@ -6,6 +6,7 @@ import { DatabaseHeaderBanner } from "./DatabaseHeaderBanner";
 import { DatabaseCollectionsList } from "./DatabaseCollectionsList";
 import { DatabaseCollectionDetail } from "./DatabaseCollectionDetail";
 import { DatabaseEmptyState } from "./DatabaseEmptyState";
+import { useRetryProvisioning } from "../hooks/useRetryProvisioning";
 
 export function ProjectDatabaseView({
   projectId,
@@ -20,6 +21,7 @@ export function ProjectDatabaseView({
 
   const queryClient = useQueryClient();
   const { data: overview, isLoading, refetch } = useDatabaseOverview(projectId);
+  const retry = useRetryProvisioning(projectId ?? "");
   const refreshAll = () => {
     void refetch();
     void queryClient.invalidateQueries({ queryKey: ["collection-documents", projectId] });
@@ -57,8 +59,9 @@ export function ProjectDatabaseView({
       {overview?.status === "failed" ? (
         <DatabaseEmptyState
           isFailed
-          errorMessage="Could not connect to the database instance."
-          onRetry={() => void refetch()}
+          errorMessage={retry.error?.message ?? "The database could not be provisioned."}
+          isRetrying={retry.isPending}
+          onRetry={() => retry.mutate(overview.environment ?? "development")}
         />
       ) : collections.length === 0 ? (
         <DatabaseEmptyState

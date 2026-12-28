@@ -4,6 +4,7 @@ import { Ellipsis, Hammer, Laptop, LayoutGrid, Radio, Search } from "lucide-reac
 import { useProjects } from "@/features/projects/hooks/useProjects";
 import type { Project } from "@/features/projects/schemas/projectSchemas";
 import { ProjectThumbnail } from "./thumbnail";
+import { projectLink } from "@/features/project-console";
 
 const DeleteModal = lazy(() => import("@/features/projects/components/DeleteProjectModal").then((module) => ({ default: module.DeleteProjectModal })));
 const FILTERS = [
@@ -16,11 +17,10 @@ const DATE = new Intl.DateTimeFormat(undefined, { dateStyle: "medium" });
 const PAGE_SIZE = 20;
 
 function ProjectRow({ project, remove }: { project: Project; remove: () => void }) {
-  const params = { projectId: project.id };
   const created = Date.parse(project.createdAt);
   return (
     <li className="relative flex items-center gap-2 rounded-2xl p-2 focus-within:bg-white hover:bg-white">
-      <Link to="/p/$projectId" params={params} search={{ view: "console" }}
+      <Link {...projectLink(project.id, "console")}
         className="flex min-w-0 flex-1 items-center gap-3 rounded-xl sm:gap-4">
         <ProjectThumbnail project={project} />
         <span className="min-w-0">
@@ -39,7 +39,7 @@ function ProjectRow({ project, remove }: { project: Project; remove: () => void 
           <Ellipsis size={17} />
         </summary>
         <div className="absolute right-0 z-10 grid w-40 rounded-xl border border-black/5 bg-white p-2 text-sm shadow-lg">
-          <Link to="/p/$projectId" params={params} search={{ view: "editor" }} className="rounded-lg p-2 hover:bg-zinc-100">Open editor</Link>
+          <Link {...projectLink(project.id, "editor")} className="rounded-lg p-2 hover:bg-zinc-100">Open editor</Link>
           <button onClick={remove} className="rounded-lg p-2 text-left text-red-700 hover:bg-red-50">Delete project</button>
         </div>
       </details>

@@ -7,12 +7,13 @@ import { AuthPanel } from "./AuthPanel";
 import { AuthShowcase } from "./AuthShowcase";
 
 interface AuthPageProps {
-  readonly initialMode: CredentialsMode;
+  readonly mode: CredentialsMode;
+  readonly onModeChange: (mode: CredentialsMode) => void;
   readonly oauthStatus: OAuthReturnStatus;
   readonly onClose: () => void;
 }
 
-export function AuthPage({ initialMode, oauthStatus, onClose }: AuthPageProps) {
+export function AuthPage({ mode, onModeChange, oauthStatus, onClose }: AuthPageProps) {
   useAuthOverlay(onClose);
 
   return (
@@ -20,7 +21,10 @@ export function AuthPage({ initialMode, oauthStatus, onClose }: AuthPageProps) {
       role="dialog"
       aria-modal="true"
       aria-labelledby="auth-title"
-      className="fixed inset-0 isolate z-50 flex items-center justify-center overflow-y-auto bg-background-deep p-3 before:absolute before:inset-0 before:-z-10 before:bg-grid-soft before:opacity-35 sm:p-6"
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/60 p-3 backdrop-blur-sm sm:p-6"
     >
       <button
         type="button"
@@ -35,7 +39,7 @@ export function AuthPage({ initialMode, oauthStatus, onClose }: AuthPageProps) {
         <div className="flex flex-col items-center overflow-y-auto bg-background bg-radial-[ellipse_at_top] from-brand-via/10 to-transparent to-60% px-5 py-14 sm:px-10">
           <BrandMark className="mt-auto mb-6 size-12 shrink-0 shadow-lg shadow-brand-via/20" />
           <div className="mb-auto w-full max-w-100">
-            <AuthPanel initialMode={initialMode} oauthStatus={oauthStatus} />
+            <AuthPanel mode={mode} onModeChange={onModeChange} oauthStatus={oauthStatus} />
           </div>
         </div>
       </div>
