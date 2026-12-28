@@ -3,7 +3,6 @@ import { useNavigate } from "@tanstack/react-router";
 import { Shuffle } from "lucide-react";
 import { pendingPromptStore } from "@/features/agent/pending-prompt";
 import { useCreateProject } from "@/features/projects/hooks/useProjects";
-import { IntegrationLogo } from "@/shared/components/integration-logo";
 import { clearDraft, readDraft } from "./draft";
 import { PromptBox } from "./PromptBox";
 import { usePromptBox } from "./use-prompt-box";
@@ -49,30 +48,18 @@ function useStartProject() {
   return { start, isPending: create.isPending, error: create.error?.message ?? failure };
 }
 
-export function Composer({ openTools }: { openTools: (prompt: string) => void }) {
+export function Composer() {
   const [initial] = useState(readDraft);
   const box = usePromptBox(initial);
   const { description } = box;
   useEffect(() => { if (initial) clearDraft(); }, [initial]);
   const { start, isPending, error } = useStartProject();
-  const configure = () => openTools(description.trim());
   return (
     <section className="mx-auto w-full max-w-4xl px-4 pb-9 text-center">
-      <button type="button" disabled={isPending} onClick={configure}
-        className="mt-3 inline-flex items-center gap-2 rounded-full bg-white py-1 pr-1.5 pl-3 text-[11px] font-medium shadow-sm sm:text-xs">
-        <span className="flex -space-x-1" aria-hidden="true">
-          {["mongodb", "google-oauth", "cloudinary"].map((provider) => (
-            <IntegrationLogo key={provider} provider={provider} className="size-5 rounded-full bg-white p-0.5 shadow-xs" />
-          ))}
-        </span>
-        Connect external tools to your website
-        <span className="rounded-lg bg-zinc-900 px-2 py-1 text-white">Explore</span>
-      </button>
       <h1 className="mt-14 mb-7 text-2xl font-medium tracking-[-0.045em] text-white text-shadow-sm sm:mt-20 sm:text-[clamp(1.5rem,1.7vw,2rem)]">
         Start with one prompt. You can change everything later.
       </h1>
-      <PromptBox box={box} onSubmit={() => start(description)} onTools={configure}
-        toolsLabel="Choose a starter or connect tools" isPending={isPending} error={error} />
+      <PromptBox box={box} onSubmit={() => start(description)} isPending={isPending} error={error} />
       <Suggestions choose={box.choose} />
     </section>
   );

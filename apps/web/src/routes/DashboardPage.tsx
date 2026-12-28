@@ -1,12 +1,9 @@
-import { lazy, Suspense, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { LayoutGrid } from "lucide-react";
 import { AppHeader } from "@/app/layouts/AppHeader";
 import { Composer, Library } from "@/features/dashboard/home";
 import { useProjects } from "@/features/projects/hooks/useProjects";
 import { projectLink } from "@/features/project-console";
-
-const CreateModal = lazy(() => import("@/features/dashboard/components/CreateProjectModal").then((module) => ({ default: module.CreateProjectModal })));
 
 function HomeTabs() {
   const recent = useProjects().data?.[0];
@@ -22,19 +19,13 @@ function HomeTabs() {
 }
 
 export function DashboardPage() {
-  const [setupPrompt, setSetupPrompt] = useState<string | null>(null);
   return (
     <div data-dashboard-home className="h-full overflow-y-auto">
       <div data-dashboard-sky>
         <AppHeader homeTabs={<HomeTabs />} />
-        <Composer openTools={setSetupPrompt} />
+        <Composer />
       </div>
       <Library />
-      {setupPrompt !== null && (
-        <Suspense fallback={<p role="status">Loading project setup…</p>}>
-          <CreateModal isOpen prompt={setupPrompt} onClose={() => setSetupPrompt(null)} />
-        </Suspense>
-      )}
     </div>
   );
 }

@@ -6,13 +6,12 @@ import type { usePromptBox } from "./use-prompt-box";
 interface Props {
   box: ReturnType<typeof usePromptBox>;
   onSubmit: () => void;
-  onTools: () => void;
-  toolsLabel: string;
+  tools?: { label: string; toggle: () => void };
   isPending?: boolean;
   error?: string;
 }
 
-export function PromptBox({ box, onSubmit, onTools, toolsLabel, isPending = false, error }: Props) {
+export function PromptBox({ box, onSubmit, tools, isPending = false, error }: Props) {
   const { description, setDescription, field } = box;
   return (
     <form className="mx-auto max-w-3xl text-left" onSubmit={(event) => {
@@ -36,9 +35,11 @@ export function PromptBox({ box, onSubmit, onTools, toolsLabel, isPending = fals
             placeholder="Describe your idea and we’ll bring it to life…"
             className="block h-24 w-full resize-none p-1 text-base outline-none placeholder:text-zinc-400" />
           <div className="flex items-center justify-between">
-            <button type="button" aria-label={toolsLabel} disabled={isPending} onClick={onTools} className="grid size-9 place-items-center rounded-full hover:bg-zinc-100">
-              <Plus size={19} />
-            </button>
+            {tools && (
+              <button type="button" aria-label={tools.label} disabled={isPending} onClick={tools.toggle} className="grid size-9 place-items-center rounded-full hover:bg-zinc-100">
+                <Plus size={19} />
+              </button>
+            )}
             <div className="mr-1 ml-auto flex items-center gap-2">
               {!isPending && <Dictation append={(words) => setDescription((text) => [text, words].filter(Boolean).join(" ").slice(0, MAX_PROMPT_LENGTH))} />}
             </div>
