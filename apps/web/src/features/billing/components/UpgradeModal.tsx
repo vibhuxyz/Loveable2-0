@@ -64,25 +64,27 @@ export function UpgradeModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex overflow-y-auto bg-black/70 p-3 backdrop-blur-md sm:p-6">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-3 backdrop-blur-md sm:p-6">
       <div role="dialog" aria-modal="true" aria-labelledby="upgrade-title"
-        className="relative m-auto w-full max-w-7xl rounded-3xl bg-stone-200 p-4 text-stone-950 shadow-2xl sm:p-8">
+        className="relative flex max-h-full w-full max-w-7xl flex-col overflow-hidden rounded-3xl bg-stone-200 py-5 text-stone-950 shadow-2xl">
         <button type="button" onClick={handleClose} disabled={isPending} aria-label="Close"
           className="absolute top-4 right-4 cursor-pointer rounded-full p-2 hover:bg-stone-300 disabled:opacity-40">
           <X className="size-5" />
         </button>
-        <h2 id="upgrade-title" className="mb-6 px-10 text-center text-2xl font-semibold tracking-tight">Choose your plan</h2>
-        {successMessage && <p role="status" className="mb-5 text-center text-emerald-900">{successMessage}</p>}
-        {errorMessage && <p role="alert" className="mb-5 text-center text-red-800">{errorMessage}</p>}
-        <PlanComparison kind="upgrade" currentPlan={currentPlan} isPending={isPending} onSelect={handleSelectOffer} />
-        {onOpenAddCredits && (
-          <div className="mt-4 text-center">
-            <button type="button" disabled={isPending} onClick={() => { handleClose(); onOpenAddCredits(); }}
-              className="cursor-pointer text-sm font-medium underline underline-offset-4">
-              Add building credits instead
-            </button>
-          </div>
-        )}
+        <h2 id="upgrade-title" className="shrink-0 px-12 pb-4 text-center text-2xl font-semibold tracking-tight">Choose your plan</h2>
+        <div className="min-h-0 overflow-y-auto px-4 sm:px-8">
+          {successMessage && <p role="status" className="mb-5 text-center text-emerald-900">{successMessage}</p>}
+          {errorMessage && <p role="alert" className="mb-5 text-center text-red-800">{errorMessage}</p>}
+          <PlanComparison kind="upgrade" currentPlan={currentPlan} isPending={isPending} onSelect={handleSelectOffer} />
+          {onOpenAddCredits && (
+            <div className="mt-3 text-center">
+              <button type="button" disabled={isPending} onClick={() => { handleClose(); onOpenAddCredits(); }}
+                className="cursor-pointer text-sm font-medium underline underline-offset-4">
+                Add building credits instead
+              </button>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
